@@ -759,6 +759,7 @@ window.createLessonReader = function ({
         l.title,
         m.title + " · 第 " + (li + 1) + " 课",
         '<div class="btn-row">' + button("在全景中定位", "#concepts/" + encodeURIComponent(id), "back") +
+          (l.practice_board ? button("动手摆卡", "/boards/" + encodeURIComponent(id), "layers") : "") +
           button("本课练习", lessonHref(id), "checklist") + "</div>",
       ) +
       '<div class="reading-grid"><article class="reader-paper"><div id="study-unit" data-lesson="' +
@@ -891,7 +892,7 @@ window.createLessonReader = function ({
         "PUT",
         { step },
       );
-      if (s.step === 2 && step === 1) s.canvasView = "prediction";
+      if ((s.step === 0 || s.step === 2) && step === 1) s.canvasView = "prediction";
       s.step = step;
       s.submitted = null;
       if (step === 1) await markWalk(s);

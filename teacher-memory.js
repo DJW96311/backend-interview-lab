@@ -17,6 +17,7 @@
     if (line.startsWith("预测「")) return line.endsWith("判断正确。") ? "预测 · 判断正确" : line.endsWith("判断有误，系统给出线索。") ? "预测 · 收到纠错线索" : "预测";
     if (line.startsWith("主动打开线索")) return "查看线索";
     if (line.startsWith("看过本课分步推演")) return "查看分步推演";
+    if (line.startsWith("操作卡「")) return "操作卡练习";
     if (line.startsWith("口述题「")) return "口述作答";
     if (line.startsWith("随课追问「")) return "向老师提问";
     return "学习记录";

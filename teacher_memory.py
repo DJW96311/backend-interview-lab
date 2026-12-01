@@ -1,5 +1,6 @@
 """Local learning episodes, correctable preferences and retrieval for the tutor."""
 
+import json
 import re
 import sqlite3
 from datetime import datetime, timedelta, timezone
@@ -10,6 +11,7 @@ from fastapi import HTTPException
 
 import teacher_index
 from classroom import CONFIDENCE_LABELS
+from practice_boards import arrangement_summary, init_boards
 from storage import database
 
 TZ = timezone(timedelta(hours=8))
@@ -37,6 +39,7 @@ def compact(value, limit=260):
 
 def init_memory():
     with database() as db:
+        init_boards(db)
         db.executescript("""
         CREATE TABLE IF NOT EXISTS teacher_help (
             id INTEGER PRIMARY KEY, event_id TEXT NOT NULL UNIQUE, lesson_id TEXT NOT NULL,
@@ -71,6 +74,7 @@ def init_memory():
         for source, table in (
             ("check", "classroom_checks"),
             ("grade", "attempts"),
+            ("board", "board_answers"),
             ("help", "teacher_help"),
             ("chat", "tutor_turns"),
         ):
@@ -104,10 +108,12 @@ def episode_url(key):
 def recent_events(db, row):
     return db.execute(
         """SELECT e.source,e.source_id,e.stamp,c.choice,c.correct,c.confidence,
-          a.prompt,a.answer AS written,a.score,a.mode,t.question,h.kind
+          a.prompt,a.answer AS written,a.score,a.mode,t.question,h.kind,
+          b.board_id,b.placement,b.correct AS board_correct,b.feedback AS board_feedback
         FROM teacher_events e
         LEFT JOIN classroom_checks c ON e.source='check' AND c.id=e.source_id
         LEFT JOIN teacher_help h ON e.source='help' AND h.id=e.source_id
+        LEFT JOIN board_answers b ON e.source='board' AND b.id=e.source_id
         LEFT JOIN attempts a ON e.source='grade' AND a.id=e.source_id
         LEFT JOIN tutor_turns t ON e.source='chat' AND t.id=e.source_id
         WHERE e.lesson=? AND e.day=? AND e.seq>?
@@ -138,6 +144,14 @@ def episode(db, row, get_lesson, get_activity):
                 lines.append("看过本课分步推演和示例。")
             else:
                 lines.append(f"主动打开线索：{activity['hint']}")
+        elif source == "board":
+            title, arrangement = arrangement_summary(
+                lesson_id, event["board_id"], json.loads(event["placement"])
+            )
+            outcome = "核对通过" if event["board_correct"] else "需调整"
+            lines.append(
+                f"操作卡「{title}」{outcome}。我的安排：{arrangement}。反馈：{event['board_feedback']}"
+            )
         elif source == "grade":
             assessor = "自评" if event["mode"] == "self" else "AI 评阅"
             lines.append(

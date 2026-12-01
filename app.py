@@ -34,6 +34,8 @@ from classroom import (
 from home_delivery import HomeCompression
 from library import router as library_router
 from planner import SCORES, learning_progress, make_plan
+from practice_boards import boards_router
+from practice_boards import by_lesson as boards_by_lesson
 from reading_progress import init_reading_db, reading_router
 from section_tutor import tutor_router
 from storage import database
@@ -77,6 +79,8 @@ def catalog():
         for module in course["modules"]
         for lesson in module["lessons"]
     }
+    for key in boards_by_lesson():
+        lessons[key]["practice_board"] = True
     for key, activity in activities().items():
         if "transfer" in activity:
             lessons[key].update(
@@ -148,6 +152,7 @@ app.add_middleware(
 app.include_router(workshop_router)
 app.include_router(library_router)
 app.include_router(reading_router(catalog))
+app.include_router(boards_router(get_lesson, lambda: now()))
 
 
 @app.middleware("http")
