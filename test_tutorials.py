@@ -11,6 +11,16 @@ class TutorialTests(unittest.TestCase):
         self.assertEqual(set(readings), set(lessons))
         for key, text in readings.items():
             with self.subTest(key=key):
+                if text.get("format") == "concept":
+                    for field in ("concept", "strategy", "handling", "check", "answer"):
+                        self.assertTrue(text[field].strip())
+                    self.assertGreaterEqual(len(text["visual"]), 2)
+                    self.assertTrue(all(label.strip() for label in text["visual"]))
+                    self.assertTrue(lessons[key]["sources"])
+                    self.assertTrue(text["related"])
+                    self.assertNotIn(key, text["related"])
+                    self.assertTrue(set(text["related"]).issubset(lessons))
+                    continue
                 for field in ("intro", "example", "explain", "check", "answer"):
                     self.assertTrue(text[field].strip())
                 diagram = text["diagram"]

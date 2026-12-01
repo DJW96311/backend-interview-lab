@@ -1,0 +1,2375 @@
+[
+  {
+    "id": "infra-os",
+    "title": "操作系统、Linux 与 I/O",
+    "summary": "从 CPU 如何分配时间，到内核怎样搬运数据。围绕进程、内存、文件和设备建立一条可观测的排障路径。",
+    "lessons": [
+      {
+        "id": "infra-os-01",
+        "title": "程序、进程、线程与协程各自保存什么",
+        "concept": "磁盘上的程序是指令集合。进程给运行中的程序一套地址空间和资源；同进程的线程共享堆和文件描述符，各有自己的栈。协程保存可暂停的执行位置。",
+        "strategy": "隔离故障时分进程；共享大对象、等待阻塞调用时可用线程；大量能主动让出执行权的网络等待适合协程。每种方案都要算内存、切换和通信成本。",
+        "handling": "多个 Web worker 的全局变量互不连通时，应把共享状态放数据库或外部存储；线程之间看到同一个对象时应保护更新过程。",
+        "check": "开四个 worker 后，内存里的计数为何出现四份？",
+        "answer": "每个 worker 有独立地址空间。共享代码文件不会自动共享各自堆中的计数对象。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/process-and-thread.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/memory-management.md"
+          }
+        ],
+        "related": [
+          "m03-01",
+          "m04-02"
+        ],
+        "visual": [
+          "进程独立地址空间",
+          "线程共享堆、各有栈",
+          "协程保存暂停位置"
+        ],
+        "visual_kind": "comparison"
+      },
+      {
+        "id": "infra-os-02",
+        "title": "进程生命周期、僵尸进程与孤儿进程",
+        "concept": "就绪表示只等 CPU，运行表示占用 CPU，阻塞表示还在等某个事件。子进程退出后，内核会暂存退出状态，等待父进程回收。",
+        "strategy": "父进程可等待子进程并处理退出状态。父进程先退出后，存活的子进程由系统中的收养者接管。进程树和状态要一起看。",
+        "handling": "进程表里 Z 状态长期增长，重点查父进程是否执行 wait 类操作；大量 D 状态应结合内核等待和块设备延迟定位。",
+        "check": "僵尸子进程还能继续占着一个 CPU 跑代码吗？",
+        "answer": "不能。已结束执行，留下的是回收所需的状态和进程标识；积压会消耗进程表资源。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/process-and-thread.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/operating-system-basic-questions-01.md"
+          }
+        ],
+        "related": [
+          "m03-01",
+          "m03-05"
+        ],
+        "visual": [
+          "运行中的子进程",
+          "退出留下状态",
+          "父进程 wait 回收"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-os-03",
+        "title": "时间片、抢占、负载平均值与上下文切换",
+        "concept": "一颗逻辑 CPU 同一瞬间执行一条线程。调度器在可运行线程间分配时间，切换时保存寄存器等现场。负载平均值也会计入某些不可中断睡眠任务。",
+        "strategy": "短任务希望响应快，批处理希望总体吞吐高。结合可用核数、运行队列、CPU 使用率和上下文切换率观察，不把负载数值直接换算成 CPU 百分比。",
+        "handling": "负载升高但 CPU 很闲，检查 I/O 等待和 D 状态进程；大量可运行线程且切换频繁，可减少线程数，再对比延迟。",
+        "check": "八核机器的 load 为 8，能断言 CPU 打满了吗？",
+        "answer": "不能。需要分清可运行任务和不可中断等待，看每核利用率与磁盘延迟，并考虑容器配额。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/cpu-scheduling-and-load.md"
+          }
+        ],
+        "related": [
+          "m03-01",
+          "m03-05"
+        ],
+        "visual": [
+          "线程进就绪队列",
+          "取得 CPU 时间片",
+          "抢占后重新排队"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-os-04",
+        "title": "用户态、内核态、中断与异常",
+        "concept": "普通程序以受限权限运行。系统调用请求内核代办文件、网络等操作；设备中断通知完成事件，缺页等异常则由当前指令触发。",
+        "strategy": "一次 read 可能直接命中页缓存返回，也可能进入等待队列。用户态与内核态切换可以发生在同一线程，调度到另一线程才是任务上下文切换。",
+        "handling": "系统调用次数极高又每次只读几个字节，可试缓冲或批量读取；若瓶颈在设备，单纯减少调用次数改善有限。",
+        "check": "每次调用 read 都会切换到另一条线程吗？",
+        "answer": "不一定。缓存命中时，当前线程可进入内核后立即返回。阻塞或调度抢占才可能让别的线程运行。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/interrupt-exception-syscall.md"
+          }
+        ],
+        "related": [
+          "m03-04"
+        ],
+        "visual": [
+          "用户代码调用 read",
+          "内核查页缓存",
+          "命中后原线程返回"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-os-05",
+        "title": "IPC：管道、消息队列、共享内存、套接字与信号",
+        "concept": "进程彼此隔离，需要 IPC 交换数据。管道传字节流，消息队列保留消息边界，共享内存映射同一片数据，信号传递简短事件。",
+        "strategy": "父子任务流水线适合管道；大块本机数据可用共享内存并单独同步；需跨主机通信时用网络套接字。本地也可使用 Unix 域套接字。",
+        "handling": "共享区偶发半条记录要检查读写顺序与同步；管道读不到结束符要检查是否仍有进程持有写端。",
+        "check": "共享内存减少拷贝，为什么仍然需要锁或协议？",
+        "answer": "多个进程可以同时修改内容。必须约定何时发布、读取、回收，才能避免读到不完整或已被覆盖的数据。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/ipc.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/os-lock-and-sync.md"
+          }
+        ],
+        "related": [
+          "m03-01",
+          "m03-03"
+        ],
+        "visual": [
+          "管道按顺序送字节",
+          "共享内存共同访问",
+          "套接字可跨主机"
+        ],
+        "visual_kind": "comparison"
+      },
+      {
+        "id": "infra-os-06",
+        "title": "互斥量、自旋锁、信号量、条件变量与读写锁",
+        "concept": "同步工具回答不同问题：互斥量表示一次一个持有者，信号量限制资源份数，条件变量让任务等待某个谓词成立。自旋等待时仍消耗 CPU。",
+        "strategy": "临界区短且能很快得到锁才考虑自旋。连接池可用计数信号量；生产消费队列用互斥量保护队列并循环检查条件。读多写少时可评估读写锁。",
+        "handling": "锁竞争高时量化持锁和等待时间，挪走临界区中的网络调用；观察写者是否长期得不到机会，防止饥饿。",
+        "check": "条件变量唤醒后为什么还要再检查队列？",
+        "answer": "醒来的线程获得锁之前元素可能被另一个线程取走；也可能发生虚假唤醒，条件要在持锁时重查。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/os-lock-and-sync.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/dead-lock.md"
+          }
+        ],
+        "related": [
+          "m03-03",
+          "m04-05"
+        ],
+        "visual": [
+          "队列为空等待",
+          "被通知后取得锁",
+          "重新检查队列"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-os-07",
+        "title": "分页、分段、TLB 与多级页表",
+        "concept": "虚拟地址要映射到物理地址。分页把空间切成固定块，分段按逻辑区域划分。页表记录映射，TLB 缓存近期地址翻译。",
+        "strategy": "多级页表让稀疏地址空间按需分配表页。更大的页有机会减少 TLB 压力，也可能增加内存浪费。进程给出的虚拟大小不能直接当物理占用。",
+        "handling": "访问大数据集时可比较连续扫描和随机访问的耗时、缺页情况；访问变慢可能来自缓存、TLB 或实际磁盘换入，证据应分开看。",
+        "check": "一次 TLB 未命中一定要读磁盘吗？",
+        "answer": "不一定。CPU 可以查内存中的页表完成翻译；若页确实不在物理内存，才进入缺页处理的后续路径。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/virtual-memory.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/memory-management.md"
+          }
+        ],
+        "related": [
+          "m03-02"
+        ],
+        "visual": [
+          "虚拟页号",
+          "TLB 或页表查询",
+          "页框加偏移"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-os-08",
+        "title": "缺页、页面置换、Swap 与 OOM",
+        "concept": "缺页表示访问的页当前不能直接使用。首次按需分配空白页也会缺页；匿名页换出后，重新访问可能要从交换区读回。",
+        "strategy": "内存压力下，系统可以回收干净文件页、回写脏页或换出匿名页。页面置换希望优先腾出近期少用的页。工作集超过容量时会反复换进换出。",
+        "handling": "观察 RSS、可用内存、换入换出速率、重大缺页与容器上限。若进程被 OOM 终止，核对内核事件、峰值并发和内存配额。",
+        "check": "机器仍有空闲内存，容器为何可能被 OOM 终止？",
+        "answer": "容器受到独立内存上限约束；判断需要看该控制组的限制和实际用量。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/memory-management.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/virtual-memory.md"
+          }
+        ],
+        "related": [
+          "m03-02",
+          "m03-05"
+        ],
+        "visual": [
+          "访问的页未就绪",
+          "处理缺页或换入",
+          "恢复原指令"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-os-09",
+        "title": "堆、栈、mmap、写时复制与内存映射文件",
+        "concept": "栈保存调用帧等局部执行状态；堆用于动态对象。mmap 建立一段虚拟地址映射，可对应文件或匿名内存。fork 后很多页开始时仍共享。",
+        "strategy": "写时复制在某进程首次修改共享页时复制相应页。预加载后再 fork 可共享只读内容；文件映射适合按需访问，但实际读取仍会缺页。",
+        "handling": "worker 越跑越占内存，区分私有脏页和共享页；把各进程 RSS 直接相加会重复计算共享部分。",
+        "check": "映射 10 GB 文件会立即占用 10 GB 物理内存吗？",
+        "answer": "通常不会。映射先建立地址范围，驻留大小取决于实际触碰的页及系统回收。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/virtual-memory.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/memory-management.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/process-and-thread.md"
+          }
+        ],
+        "related": [
+          "m03-02",
+          "m01-04"
+        ],
+        "visual": [
+          "父子进程共用只读页",
+          "子进程修改",
+          "为子进程复制页"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-os-10",
+        "title": "文件描述符、inode、目录与链接",
+        "concept": "文件描述符是进程打开资源后得到的编号。目录把名字映射到 inode，inode 保存文件元数据。硬链接可指向同一 inode；符号链接保存另一条路径。",
+        "strategy": "打开文件后通过描述符访问。删除目录项后，只要仍有打开引用，数据块就可能继续占空间；日志轮转需要让写入进程重新打开文件。",
+        "handling": "删除大日志后磁盘仍满，可核对进程持有的已删除文件；“还有磁盘空间却建不了文件”还应检查 inode 数量。",
+        "check": "同一个文件改名后，已打开的描述符是否必然失效？",
+        "answer": "不会。描述符仍关联打开的文件对象，路径改名改变的是目录中的名字。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/file-system.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/linux-intro.md"
+          }
+        ],
+        "related": [
+          "m03-04",
+          "m03-05",
+          "infra-os-11"
+        ],
+        "visual": [
+          "删除目录项",
+          "进程仍持描述符",
+          "最后关闭才可回收"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-os-11",
+        "title": "页缓存、缓冲写、fsync 与落盘",
+        "concept": "写系统调用返回可能只表示内核已把数据接入页缓存。脏页随后由内核写回；异常断电时，尚未持久化的内容存在丢失风险。",
+        "strategy": "区分应用缓冲、内核缓冲和设备持久化。需要确认文件数据落盘时使用适当同步；涉及新文件或重命名时，也要考虑目录元数据的持久性。",
+        "handling": "写入时延偶发尖刺要检查脏页回写、同步频率和设备延迟；批量同步能摊薄成本，但会扩大尚未确认的窗口。",
+        "check": "日志调用返回成功就能保证机器断电后查到吗？",
+        "answer": "取决于缓冲刷新与持久化策略。应明确成功承诺在哪一层，再用故障恢复实验验证。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/file-system.md"
+          }
+        ],
+        "related": [
+          "m03-04",
+          "m09-04"
+        ],
+        "visual": [
+          "写入页缓存",
+          "内核回写或发起同步",
+          "完成持久化"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-os-12",
+        "title": "阻塞、非阻塞、同步 I/O、select、poll 与 epoll",
+        "concept": "阻塞描述调用遇到未就绪资源时是否等待；I/O 多路复用让一个等待点观察多个描述符。就绪通知表示现在可以试读写。",
+        "strategy": "select/poll 通常要扫描关注集合；Linux epoll 维护关注集合和就绪事件。边缘触发配合非阻塞 I/O，应按协议持续处理直到暂时无数据。",
+        "handling": "连接数很多、CPU 却被空轮询耗尽时，检查循环是否无条件试读；连接已就绪也应控制单次处理量，避免拖慢其他连接。",
+        "check": "epoll 报告可读，是否说明整条 HTTP 消息已经齐了？",
+        "answer": "没有。可能只到达部分字节，或出现关闭事件，应用仍要处理返回值并做消息解析。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/io-multiplexing.md"
+          }
+        ],
+        "related": [
+          "m03-04",
+          "m05-03",
+          "infra-net-05"
+        ],
+        "visual": [
+          "注册描述符",
+          "epoll 返回就绪项",
+          "非阻塞读取并解析"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-os-13",
+        "title": "零拷贝、DMA、sendfile 与传输边界",
+        "concept": "发送文件时，普通路径可能先读到用户缓冲，再写回内核网络缓冲。DMA 让设备与内存之间搬运动作少占 CPU。零拷贝描述减少特定路径上的拷贝。",
+        "strategy": "静态文件直发可评估 sendfile；要在用户空间压缩、转换或解密的内容，路径和收益会不同。应说明减少的是哪次拷贝。",
+        "handling": "对大文件服务比较 CPU、系统调用与吞吐；若瓶颈是网卡带宽，省掉一次用户态拷贝未必提升可见吞吐。",
+        "check": "为什么生成式流式响应通常不能直接套静态文件 sendfile 方案？",
+        "answer": "响应内容正在计算且可能还需编码，未必存在一个可直接从文件描述符发送的完整文件。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/zero-copy.md"
+          }
+        ],
+        "related": [
+          "m03-04",
+          "m05-05"
+        ],
+        "visual": [
+          "设备读入页缓存",
+          "内核安排网络发送",
+          "省去用户缓冲往返"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-os-14",
+        "title": "Linux 诊断与 Shell：按资源缩小范围",
+        "concept": "进程、网络、内存、磁盘各有不同指标。管道可把一个命令的输出交给另一个命令；重定向决定输出、错误输出保存在哪里。",
+        "strategy": "先用进程视图区分 CPU 忙和等待，再看内存、磁盘吞吐与队列、连接状态及应用日志。用时间范围和请求标识把多种证据对齐。",
+        "handling": "CPU 突升先定位具体进程和线程；磁盘满要分别核对空间、inode 与仍打开的已删除文件。修改参数前保留基线以便比较。",
+        "check": "接口慢时只凭一次 top 截图够不够？",
+        "answer": "不够。短时峰值、下游等待和排队可能错过，要结合持续采样、请求耗时与业务流量。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/linux-intro.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/shell-intro.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/cpu-scheduling-and-load.md"
+          }
+        ],
+        "related": [
+          "m03-05",
+          "m11-02"
+        ],
+        "visual": [
+          "发现请求慢",
+          "区分计算与等待",
+          "对齐进程和设备指标"
+        ],
+        "visual_kind": "flow"
+      }
+    ],
+    "after": "m03"
+  },
+  {
+    "id": "infra-net",
+    "title": "网络分层、传输可靠性与 HTTP",
+    "summary": "从相邻设备怎样送帧，到跨网路由、可靠传输、TLS 和 HTTP。分别观察连通、协议协商和业务成功。",
+    "lessons": [
+      {
+        "id": "infra-net-01",
+        "title": "分层、封装、MTU 与路径边界",
+        "concept": "应用消息交给传输层，再装入 IP 数据包与链路层帧。同一段 HTTP 数据经过路由器时，链路层头会随下一跳变化。MTU 是链路承载的最大网络层包长。",
+        "strategy": "将服务端“收到什么”拆成 DNS、IP、端口和应用请求。分片或调整报文大小涉及协议和路径，TCP 通常用 MSS 控制数据段大小。",
+        "handling": "能传小包但大响应卡住时，可核查路径 MTU、丢包与重传；应用读到的单次字节数不能拿来推断链路帧大小。",
+        "check": "每经过一个路由器，HTTP 应用头都必须重新生成吗？",
+        "answer": "通常不需要。路由器按 IP 转发并重建本跳链路头；终止 HTTP 的代理才会解析或重建应用消息。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/osi-and-tcp-ip-model.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/computer-network-xiexiren-summary.md"
+          }
+        ],
+        "related": [
+          "m05-01",
+          "m05-03"
+        ],
+        "visual": [
+          "HTTP 消息",
+          "TCP 段与 IP 包",
+          "本跳链路帧"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-net-02",
+        "title": "IP、子网、网关、路由与 ARP",
+        "concept": "IP 用来跨网络寻址，同一以太网段上还需要链路地址。路由表决定出接口或下一跳；ARP 把本地链路内的 IPv4 地址映射为 MAC 地址。",
+        "strategy": "同一子网通常找目标主机的 MAC，跨子网通常找网关的 MAC。路由采用更具体的匹配。IPv6 邻居发现使用不同机制。",
+        "handling": "局域网内能访问、跨网不可达，可逐层核对地址、子网掩码、默认网关和路由；ARP 表没有远端服务器 MAC 通常是正常现象。",
+        "check": "访问外地服务器时，第一跳以太网帧的目的 MAC 是谁？",
+        "answer": "一般是本机所选下一跳网关的 MAC。IP 目的地址仍指向目标服务器，另有 NAT 等情况需要单独考虑。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/arp.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/osi-and-tcp-ip-model.md"
+          }
+        ],
+        "related": [
+          "m05-01"
+        ],
+        "visual": [
+          "查路由选下一跳",
+          "ARP 查网关 MAC",
+          "向网关发帧"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-net-03",
+        "title": "NAT、端口、连接四元组与容量",
+        "concept": "NAT 可改写报文中的地址，端口转换还用端口区分并发连接。一个 TCP 连接通常由源地址、源端口、目标地址、目标端口区分。",
+        "strategy": "同一个监听端口可以承载很多不同客户端连接。大量客户端共享同一出口访问同一目标时，要同时考虑临时端口、NAT 映射表、内存和文件描述符。",
+        "handling": "短连接高峰出现连接失败，先看客户端临时端口占用、NAT 表和连接状态；配置连接池并限制空闲与最大连接数。",
+        "check": "服务占用 443 端口，最多只能接受 65535 个 TCP 连接吗？",
+        "answer": "不能只按监听端口数计算。还取决于四元组组合、操作系统和资源限制。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/nat.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/maximum-number-of-tcp-connections-per-host.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/can-tcp-and-udp-use-the-same-port.md"
+          }
+        ],
+        "related": [
+          "m05-02",
+          "m11-01"
+        ],
+        "visual": [
+          "内网源地址及端口",
+          "NAT 建映射",
+          "回包按映射送回"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-net-04",
+        "title": "DNS 递归、迭代、记录与缓存",
+        "concept": "DNS 把域名映射到服务信息。A 和 AAAA 指向 IPv4 和 IPv6 地址，CNAME 指示别名。递归解析器代表客户端寻找结果并缓存。",
+        "strategy": "缓存未命中时，解析器可沿根、顶级域、权威服务器寻找答案；缓存命中可跳过多步。TTL 控制可缓存时长，负结果也可能缓存。",
+        "handling": "切流后部分用户仍进旧机房，要核对权威记录和不同解析器缓存。计划迁移时提前降低 TTL，并在旧缓存消退前保留兼容能力。",
+        "check": "改了权威 A 记录，用户立刻得到新 IP 吗？",
+        "answer": "不保证。不同解析器、操作系统和应用缓存可能仍在各自有效期内。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/dns.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/the-whole-process-of-accessing-web-pages.md"
+          }
+        ],
+        "related": [
+          "m05-01",
+          "m09-04"
+        ],
+        "visual": [
+          "递归解析器查缓存",
+          "未命中查权威链",
+          "按 TTL 缓存"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-net-05",
+        "title": "TCP、UDP、ICMP 与连通性判断",
+        "concept": "TCP 提供可靠有序字节流；UDP 传数据报，应用可自行设计可靠性和拥塞控制。ICMP 用于网络控制和诊断，ping 常用它探测回显。",
+        "strategy": "按时延、可靠性、消息边界和协议生态选择。语音可能容忍局部丢包；文件传输需要完整性。HTTP/3 使用 UDP 上的 QUIC 提供可靠流。",
+        "handling": "ping 成功仍要检查 TCP 端口是否监听、握手是否完成、TLS 和应用是否成功；ping 失败也可能只是 ICMP 回显受限。",
+        "check": "同一个数字端口能同时给 TCP 和 UDP 使用吗？",
+        "answer": "一般可以，两者有不同的协议命名空间。还需检查绑定地址与具体系统配置。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/can-ping-but-tcp-may-not-connect.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/can-tcp-and-udp-use-the-same-port.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/tcp-byte-stream-udp-datagram.md"
+          }
+        ],
+        "related": [
+          "m05-01",
+          "m05-03"
+        ],
+        "visual": [
+          "ICMP 回显诊断",
+          "TCP 可靠字节流",
+          "UDP 数据报"
+        ],
+        "visual_kind": "comparison"
+      },
+      {
+        "id": "infra-net-06",
+        "title": "TCP 序号、累计确认、超时与快速重传",
+        "concept": "TCP 对字节编号，接收端通常用累计 ACK 告诉对方“下一段连续期待的字节”。发送端保留未确认数据，必要时重传。",
+        "strategy": "超时重传无需等后续段到来；当后续数据到达导致重复 ACK 等丢包信号时，可提前重传。SACK 能指出已收到的非连续区间，减少多余重传。",
+        "handling": "重传率高时，同时看 RTT、丢包和接收侧压力。网络层重试并不能告诉客户端数据库事务是否成功，业务重试仍需幂等。",
+        "check": "收到 ACK=101 能说明什么？",
+        "answer": "表示序号 101 之前连续字节已被对端 TCP 确认。它不证明对端应用已消费，更不能证明业务提交成功。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/tcp-reliability-guarantee.md"
+          }
+        ],
+        "related": [
+          "m05-02",
+          "m06-04",
+          "infra-net-07"
+        ],
+        "visual": [
+          "接收连续字节",
+          "ACK 指向下个缺口",
+          "恢复未确认数据"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-net-07",
+        "title": "流量控制：接收窗口、滑动窗口与零窗口",
+        "concept": "接收方缓冲有限，会通告自己还能接收多少数据。发送窗口随确认前移，让多个段同时在途。零窗口意味着接收方当前没有可用空间。",
+        "strategy": "发送方须同时受对端窗口和本端拥塞窗口约束。接收端应用及时读取、限制缓冲积压，使通告窗口恢复；零窗口探测可帮助发现窗口更新。",
+        "handling": "抓到零窗口先看接收应用是否忙于计算或堵在慢消费者上；盲目加大发送并发会把等待移到更多连接。",
+        "check": "接收端窗口很大，发送方就能无限提速吗？",
+        "answer": "不能。网络拥塞窗口、应用生产速度、链路容量和已在途数据都会限制发送。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/tcp-reliability-guarantee.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/other-network-questions2.md"
+          }
+        ],
+        "related": [
+          "m04-03",
+          "m05-03",
+          "infra-net-08"
+        ],
+        "visual": [
+          "接收缓冲占满",
+          "通告窗口缩小",
+          "应用读走后恢复"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-net-08",
+        "title": "拥塞控制：慢启动、拥塞避免、快速恢复与 RTT",
+        "concept": "拥塞表示路径中的网络资源承载不足。发送方估计可承受的在途数据量，维护拥塞窗口。往返时延 RTT 是发出并获得反馈所需时间。",
+        "strategy": "经典丢包型算法先较快探增窗口，接近阈值后放缓增长；发现丢包后缩减窗口。具体算法的判断和恢复规则会不同。",
+        "handling": "流量突增后 RTT 和丢包一起上涨，应检查排队与链路容量；接收窗口没降也可能发生拥塞。不要把某一种算法的增长公式套给所有实现。",
+        "check": "一个控制保护接收程序，一个保护整条网络路径，分别叫什么？",
+        "answer": "流量控制保护接收端缓冲；拥塞控制调节对路径施加的负荷。发送速度同时受两者影响。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/tcp-reliability-guarantee.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/computer-network-xiexiren-summary.md"
+          }
+        ],
+        "related": [
+          "m05-02",
+          "m11-03",
+          "infra-net-06"
+        ],
+        "visual": [
+          "增大在途量",
+          "观察 RTT 与丢包",
+          "收缩后重新探测"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-net-09",
+        "title": "半关闭、TIME_WAIT、CLOSE_WAIT 与保活",
+        "concept": "一方发送 FIN 表示结束本方向的发送，另一方向仍可传数据。主动关闭方常进入 TIME_WAIT；收到对端 FIN 后等待本地应用关闭时可见 CLOSE_WAIT。",
+        "strategy": "区分 TCP 保活探测和 HTTP 连接复用。前者检查空闲连接的对端状况，后者让多次 HTTP 交换共享已有传输连接。",
+        "handling": "TIME_WAIT 多要结合短连接速率、端口压力和关闭角色判断；长期 CLOSE_WAIT 积压应检查异常路径的资源释放。",
+        "check": "把 HTTP 连接池的空闲时间拉长，就等同于启用 TCP 保活了吗？",
+        "answer": "不等同。池保留连接用于复用；TCP 保活是否启用、何时探测由套接字和系统设置决定。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/tcp-time-wait.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/tcp-keepalive-vs-http-keepalive.md"
+          }
+        ],
+        "related": [
+          "m05-02",
+          "m11-01"
+        ],
+        "visual": [
+          "一端发送 FIN",
+          "对端确认并继续发",
+          "双方完成关闭"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-net-10",
+        "title": "TLS、证书链、主机名校验与密钥协商",
+        "concept": "TLS 给传输提供保密性、完整性和身份校验。证书把身份与公钥绑定，客户端还需检验证书链、有效期和访问域名。",
+        "strategy": "握手协商参数、验证服务器身份、导出会话密钥，随后主要使用对称加密传输。临时 ECDHE 可提供前向保密，版本差异影响具体流程。",
+        "handling": "HTTPS 握手失败时先区分时间错误、证书链不完整、主机名不匹配和协议不兼容；修复可信链，不通过关闭校验解决。",
+        "check": "TLS 证书校验通过，能说明这位用户有权限查看订单吗？",
+        "answer": "不能。它帮助客户端确认服务端身份。用户身份、租户和资源授权仍由应用检查。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/http-vs-https.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/https-rsa-vs-ecdhe.md"
+          }
+        ],
+        "related": [
+          "m05-01",
+          "m06-02",
+          "infra-net-04"
+        ],
+        "visual": [
+          "验证证书与域名",
+          "协商会话密钥",
+          "加密保护应用数据"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-net-11",
+        "title": "HTTP 方法、状态码、重定向与条件请求",
+        "concept": "GET 用于读取，PUT 面向目标资源的替换语义，POST 的语义由接口定义。状态码区分成功、重定向、客户端问题和服务端问题。",
+        "strategy": "读取接口可使用 ETag 与 If-None-Match 验证缓存。更新可用 If-Match 检查资源版本。区分 401 身份认证问题、403 禁止访问、409 状态冲突和 429 限流。",
+        "handling": "处理 307/308 重定向时注意保持请求方法；遇到 5xx 先判定操作能否安全重试并限制总时长。304 通知客户端复用已缓存内容。",
+        "check": "接口第二次 DELETE 返回 404，会破坏幂等性吗？",
+        "answer": "通常不会。幂等性看重复调用对目标状态的预期效果，返回状态码可以不同。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/http-status-codes.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/http1.0-vs-http1.1.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/other-network-questions.md"
+          }
+        ],
+        "related": [
+          "m05-04",
+          "m06-04"
+        ],
+        "visual": [
+          "携 ETag 请求",
+          "比较版本",
+          "未变返回 304"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-net-12",
+        "title": "HTTP/1.1、HTTP/2、HTTP/3 与队头阻塞",
+        "concept": "HTTP/1.1 默认支持持久连接。HTTP/2 用二进制帧和流在单个连接上复用请求；HTTP/3 在 QUIC 上承载 HTTP 语义。",
+        "strategy": "HTTP/2 缓解应用层队头阻塞，但 TCP 丢失字节可能让同连接的多个流等待。QUIC 对流分别保证有序交付，连接级拥塞仍会共同影响吞吐。",
+        "handling": "优化前确认浏览器、网关和源站各段实际协商的协议；页面慢可能来自大资源、优先级和服务端排队，升级协议无法单独解决。",
+        "check": "HTTP/3 是否意味着所有数据包都不会重传？",
+        "answer": "不是。可靠流仍需恢复丢失数据，但一个流缺少字节通常不要求其他独立流停下交付。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/other-network-questions.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/http1.0-vs-http1.1.md"
+          }
+        ],
+        "related": [
+          "m05-03",
+          "m05-04",
+          "infra-net-06"
+        ],
+        "visual": [
+          "HTTP/1.1 复用连接",
+          "HTTP/2 在 TCP 上复用流",
+          "HTTP/3 在 QUIC 上复用流"
+        ],
+        "visual_kind": "comparison"
+      },
+      {
+        "id": "infra-net-13",
+        "title": "正向代理、反向代理、负载均衡与 CDN",
+        "concept": "正向代理代表客户端访问外部服务；反向代理接收请求并转交后端实例。CDN 在靠近用户的节点缓存可复用内容，降低回源流量。",
+        "strategy": "四层均衡主要基于连接，七层可依据域名、路径或请求头分发。静态内容可用版本化 URL；用户私有响应须正确配置缓存可见性和缓存键。",
+        "handling": "发布后只有部分地区看到旧资源，要分别检查边缘缓存、源站版本、失效规则和浏览器缓存；向上游传客户端地址时要有受信代理边界。",
+        "check": "某个节点响应快是否足以证明源站也快？",
+        "answer": "不够。边缘命中时请求可能没有到源站，应看命中率、回源延迟与各段指标。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-performance/cdn.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-performance/load-balancing.md"
+          }
+        ],
+        "related": [
+          "m05-04",
+          "m11-02"
+        ],
+        "visual": [
+          "客户端访问边缘",
+          "命中直接返回",
+          "未命中访问源站"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-net-14",
+        "title": "HTTP、RPC、序列化、长轮询、SSE 与 WebSocket",
+        "concept": "RPC 把跨进程请求组织成“调用方法”的接口风格；HTTP 是可承载请求的协议，两者可以组合。服务推动进度还可选轮询、SSE 或双向 WebSocket。",
+        "strategy": "内部强类型接口可使用契约描述和紧凑序列化；浏览器单向进度流可用 SSE；双向高频交互可用 WebSocket。无论哪种都需定义超时和版本兼容。",
+        "handling": "服务升级时新增可选字段并保持旧字段含义；推送断连时用游标恢复并限制慢客户端积压。流已断开也不自动证明后台任务已取消。",
+        "check": "用了 RPC 框架，远程调用能像本地函数一样忽略失败吗？",
+        "answer": "不能。网络超时可能发生在服务端已执行之后，需要超时预算、幂等与错误分类。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/network/http-vs-rpc.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/distributed-system/rpc/rpc-intro.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/system-design/web-real-time-message-push.md"
+          }
+        ],
+        "related": [
+          "m05-05",
+          "m06-04"
+        ],
+        "visual": [
+          "轮询反复询问",
+          "SSE 单向推送",
+          "WebSocket 双向消息"
+        ],
+        "visual_kind": "comparison"
+      }
+    ],
+    "after": "m05"
+  },
+  {
+    "id": "infra-sql",
+    "title": "关系数据库、InnoDB 与数据恢复",
+    "summary": "沿着一次读写深入理解执行引擎、索引、日志、隔离与恢复，区分 SQL 结果正确、执行高效和数据可靠。",
+    "lessons": [
+      {
+        "id": "infra-sql-01",
+        "title": "关系模型、候选键、范式与反范式",
+        "concept": "表中的一行代表一个实体或关系。候选键能唯一标识一行，主键从中选出。将重复事实拆到独立表，能减少修改一处却漏掉另一处的异常。",
+        "strategy": "一对多用外键关联，多对多用中间表并对关联组合加唯一约束。以范式作为建模起点，再按测量出的读取瓶颈有控制地冗余。",
+        "handling": "订单中保存下单时单价可作为历史快照；若冗余“用户当前头像”，要说清谁负责同步、允许过期多久。",
+        "check": "相同客户的收货地址在历史订单里重复，是否一定要删除？",
+        "answer": "取决于语义。历史成交时地址是订单自己的事实；当前默认地址则更适合维护在用户资料中。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/basis.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/sql/sql-syntax-summary.md"
+          }
+        ],
+        "related": [
+          "m07-01"
+        ],
+        "visual": [
+          "识别实体与主键",
+          "拆分重复事实",
+          "按语义保留快照"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-sql-02",
+        "title": "数据类型、字符集、排序规则与时间",
+        "concept": "类型既影响存储也影响比较语义。精确金额常用定点数或最小货币单位整数；字符集决定可表示字符，排序规则决定大小写等比较行为。",
+        "strategy": "按取值范围选整数宽度，按业务精度选 DECIMAL。统一应用与数据库的字符编码；定义时间字段表示绝对时刻还是本地日历，并约定时区。",
+        "handling": "唯一索引判定两个名字相同时，检查列排序规则和规范化方式；报表跨天偏移时检查会话时区、参数格式和显示层转换。",
+        "check": "数据库存下时间字符串，是否就解决了跨时区问题？",
+        "answer": "没有。必须明确字符串代表哪个时区、排序和范围比较如何执行，并选择能表达业务语义的类型。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/character-set.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/some-thoughts-on-database-storage-time.md"
+          }
+        ],
+        "related": [
+          "m07-01",
+          "m08-02"
+        ],
+        "visual": [
+          "金额选精确小数",
+          "文本定编码和排序",
+          "时间定时刻与时区"
+        ],
+        "visual_kind": "comparison"
+      },
+      {
+        "id": "infra-sql-03",
+        "title": "SQL 的逻辑执行顺序、NULL 与集合",
+        "concept": "一条查询先形成数据源和连接，再筛选、分组、过滤分组、投影、排序和限制行数。NULL 表示未知，普通比较遇到它可能得到未知。",
+        "strategy": "WHERE 过滤明细，HAVING 过滤聚合后的组。UNION 去重，UNION ALL 保留重复。窗口函数给每行附计算值，GROUP BY 通常压缩为每组一行。",
+        "handling": "查询行数不符时从原始行、连接倍增、WHERE、分组逐层计数。NOT IN 子查询含 NULL 可能出现意外结果，可按语义评估 NOT EXISTS。",
+        "check": "COUNT(*) 与 COUNT(col) 对左连接补出的空行有什么区别？",
+        "answer": "前者计行，后者只计 col 非空的行；表示“真实匹配数”时可数右表非空主键。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/sql/sql-syntax-summary.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/sql/sql-questions-01.md"
+          }
+        ],
+        "related": [
+          "m07-02",
+          "m07-03"
+        ],
+        "visual": [
+          "连接后 WHERE 筛选",
+          "分组与 HAVING",
+          "排序并分页"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-sql-04",
+        "title": "连接、子查询、CTE 与窗口排名",
+        "concept": "连接把不同表的相关行组成结果。子查询返回标量或集合；CTE 给一段查询命名。窗口函数保留明细，可在组内排序和计算累计值。",
+        "strategy": "求“每个用户最近一条”可用分区排名，再以明确的次级排序打破并列。EXISTS 表达是否有匹配，避免把一对多结果无意放大。",
+        "handling": "分页出现忽多忽少，检查连接前后基数和排序是否唯一；外层过滤窗口结果时核对数据库版本与语法支持。",
+        "check": "先按用户取 MAX(time)，就能同时无歧义取出最新行的全文吗？",
+        "answer": "时间可能并列，而且最大时间与其他列未必来自同一行。应确定稳定的第二排序键并明确选择哪一行。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/sql/sql-questions-02.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/sql/sql-questions-04.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/sql/sql-syntax-summary.md"
+          }
+        ],
+        "related": [
+          "m07-02",
+          "m07-03"
+        ],
+        "visual": [
+          "先按用户分区",
+          "按时间和 ID 排序",
+          "选择组内第一行"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-sql-05",
+        "title": "SQL 从连接器到优化器和存储引擎",
+        "concept": "服务层负责连接、解析 SQL、选择计划和执行。优化器估计不同访问路径的成本，存储引擎通过索引或数据页返回行、管理锁和恢复。",
+        "strategy": "将时间拆成取连接、等待锁、执行、传输和应用反序列化。相同 SQL 在不同统计信息、参数分布和数据库版本下可能走不同计划。",
+        "handling": "请求慢但数据库执行快时，继续查连接池等待和结果体积。MySQL 8.0 已移除旧版查询缓存，排查时区分查询缓存与 InnoDB 缓冲池。",
+        "check": "重启后同一查询变慢，可以直接断定 SQL 结果缓存没命中吗？",
+        "answer": "不能。索引和数据页可能尚未进入 Buffer Pool，且不同版本的查询缓存机制不同。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/how-sql-executed-in-mysql.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/mysql-query-cache.md"
+          }
+        ],
+        "related": [
+          "m07-05",
+          "m11-01"
+        ],
+        "visual": [
+          "解析 SQL",
+          "优化器选择路径",
+          "引擎读取页"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-sql-06",
+        "title": "InnoDB 页、聚簇索引、覆盖索引与主键代价",
+        "concept": "InnoDB 将数据组织成页。聚簇索引的叶子保存行，二级索引叶子保存索引字段和主键。缺少需要的列时通常要用主键再查一次。",
+        "strategy": "按查询过滤、排序和返回字段设计少量索引。覆盖索引可减少回表，但会增加存储、写入和缓冲池压力；较宽主键也会放大二级索引。",
+        "handling": "索引很多仍慢时，比较扫描行数与回表成本。只为覆盖一个宽文本字段创建庞大索引，可能得不偿失。",
+        "check": "用二级索引查到主键后，何时能直接返回？",
+        "answer": "查询所需的列和条件均可由该索引满足时，可能仅访问索引；还应结合实际执行与可见性检查。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/mysql-index.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/mysql-questions-01.md"
+          }
+        ],
+        "related": [
+          "m08-01",
+          "m08-02"
+        ],
+        "visual": [
+          "二级索引定位",
+          "页中取得主键",
+          "需要其余列时回表"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-sql-07",
+        "title": "联合索引、最左前缀、下推与失效",
+        "concept": "联合索引按多列字典序排列。已限定首列时后续列在该范围内有序；范围条件后的列未必能进一步缩小连续扫描区间。",
+        "strategy": "按实际过滤、排序和范围组合选择列顺序。索引条件下推可在存储引擎筛掉部分候选行，减少回表；它不会把无关扫描全部消除。",
+        "handling": "列上套函数、隐式转换、前置通配符或低选择性都可能改变访问路径。用相同参数类型和真实分布检查 EXPLAIN，而非死背“绝对失效”。",
+        "check": "索引 (tenant,time,status) 在 time 范围后还能看到 status 被利用，矛盾吗？",
+        "answer": "不矛盾。用它缩小起止范围、用它过滤扫描出的索引记录、用它覆盖查询，是不同用途。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/mysql-index-invalidation.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/index-invalidation-caused-by-implicit-conversion.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/mysql-index.md"
+          }
+        ],
+        "related": [
+          "m08-02"
+        ],
+        "visual": [
+          "等值匹配首列",
+          "扫描时间范围",
+          "对记录过滤"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-sql-08",
+        "title": "EXPLAIN、统计信息、慢查询与真实耗时",
+        "concept": "执行计划描述访问方式、候选索引、估算行数和额外操作。估算基于统计信息；排序、临时结果和回表都有成本。",
+        "strategy": "先从慢查询日志找频繁或总耗时高的模板，固定参数和数据规模看 EXPLAIN。在支持版本与合适环境下，用 EXPLAIN ANALYZE 对比实际行数和耗时。",
+        "handling": "数据倾斜会让平均估算失真。小表全表扫描可能更划算；先确认结果正确，再比较扫描行数、锁等待和延迟分位数。",
+        "check": "显示使用了索引，是否足以证明查询已优化？",
+        "answer": "不够。索引可能仍扫描大范围或产生大量回表，且总耗时可能主要在锁等待或返回结果。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/mysql-query-execution-plan.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-performance/sql-optimization.md"
+          }
+        ],
+        "related": [
+          "m07-05",
+          "m08-02"
+        ],
+        "visual": [
+          "固定模板与参数",
+          "比较估算和实际行数",
+          "验证改动后延迟"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-sql-09",
+        "title": "Buffer Pool、脏页、刷盘与预读",
+        "concept": "Buffer Pool 缓存数据页和索引页。更新可先修改内存页，使之成为脏页；后台写回将页内容写入数据文件。事务提交通常无需同步写出所有脏页。",
+        "strategy": "用缓存命中与实际 I/O 量估计工作集。刷脏需要平衡后台吞吐和前台延迟；查询缓存即便存在，也是另一种机制。",
+        "handling": "重启后大量物理读可能是冷启动；写入周期性变慢需结合刷脏速率、日志压力和存储延迟，而非只看命中率百分比。",
+        "check": "提交时数据页还在内存，掉电后凭什么恢复？",
+        "answer": "依靠符合相应持久化配置的预写日志与崩溃恢复。能否恢复到承诺的边界取决于日志是否已可靠落盘。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/mysql-questions-01.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/mysql-logs.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/mysql-query-cache.md"
+          }
+        ],
+        "related": [
+          "m07-04",
+          "m08-01",
+          "infra-sql-10"
+        ],
+        "visual": [
+          "读入缓冲池",
+          "更新为脏页",
+          "后台刷回数据文件"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-sql-10",
+        "title": "redo、undo、binlog、WAL 与两阶段协调",
+        "concept": "redo 记录引擎恢复所需的修改；undo 支持回滚和可见旧版本；binlog 记录服务层变更事件，可用于复制或恢复。它们保存的内容和用途不同。",
+        "strategy": "预写日志要求相关日志在脏页持久化前满足顺序约束。InnoDB 和 binlog 的提交路径通过准备、写 binlog、提交等过程协调，降低两份日志不一致风险。",
+        "handling": "故障后分清崩溃恢复、误操作恢复与从库重放。核对日志刷盘配置；恢复误删常需全量备份加连续 binlog，而非从 redo 中挑回某行。",
+        "check": "用户提交后又误删了一行，持有 redo 就等于有可用备份吗？",
+        "answer": "不等于。redo 服务于崩溃恢复，历史恢复还需要可验证的备份、日志保留及目标恢复点。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/mysql-logs.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/mysql-backup-and-restore.md"
+          }
+        ],
+        "related": [
+          "m07-04",
+          "m08-03",
+          "infra-sql-16"
+        ],
+        "visual": [
+          "undo 保存旧版本",
+          "redo 支持崩溃恢复",
+          "binlog 传播变更"
+        ],
+        "visual_kind": "comparison"
+      },
+      {
+        "id": "infra-sql-11",
+        "title": "隔离级别、脏读、不可重复读与幻读",
+        "concept": "事务并发时，可能读到未提交值、重复读取同一行得到变化，或同一条件下出现不同的行集合。隔离级别约束可观察行为。",
+        "strategy": "InnoDB 的普通一致性读与加锁读走不同路径。RC 常按语句建立读视图，RR 的一致性读通常共享事务中的读视图。写入仍应使用约束或条件更新。",
+        "handling": "比较两次查询结果前先说明引擎、隔离级别、是否同一事务、是否加锁。不要将一次快照读的行为推广给所有 UPDATE 或 FOR UPDATE。",
+        "check": "读到库存还有 1 后再扣减，两笔事务是否一定安全？",
+        "answer": "只读快照不能预留库存。可用带库存条件的原子更新并检查影响行数，必要时加锁或引入唯一业务约束。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/transaction-isolation-level.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/innodb-implementation-of-mvcc.md"
+          }
+        ],
+        "related": [
+          "m08-03",
+          "m08-04"
+        ],
+        "visual": [
+          "A 建立读视图",
+          "B 提交更新",
+          "A 按语义再次读取"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-sql-12",
+        "title": "记录锁、间隙锁、临键锁与死锁",
+        "concept": "InnoDB 常沿索引锁定记录。间隙锁约束某段键值间隙的插入；临键锁结合索引记录和相关间隙。锁范围受隔离级别、索引和访问方式影响。",
+        "strategy": "用合适索引尽量缩小扫描与加锁范围；多个事务以一致顺序获取资源，并缩短持锁时长。出现死锁时数据库通常回滚其中一个事务。",
+        "handling": "读取死锁日志，画出“已持有—还在等”的环。重试完整事务且保证操作可安全重做，避免把外部网络调用留在持锁区。",
+        "check": "按商品名更新一条记录，为什么其他请求也可能长时间等待？",
+        "answer": "缺少合适索引时引擎可能扫描并锁住更大范围；还应检查事务是否未及时提交及具体隔离级别。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/mysql-questions-01.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/transaction-isolation-level.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/operating-system/dead-lock.md"
+          }
+        ],
+        "related": [
+          "m08-04",
+          "m08-05"
+        ],
+        "visual": [
+          "事务持有记录锁",
+          "交叉等待成环",
+          "回滚后安全重试"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-sql-13",
+        "title": "自增主键、唯一冲突与幂等落库",
+        "concept": "自增值通常提供唯一性和大体递增趋势；回滚、并发和批量分配都可能留下空洞。唯一索引能让数据库仲裁并发插入。",
+        "strategy": "以租户和业务请求号建立唯一约束；重复请求读取已有事实，必要时核对请求内容一致。展示编号若需连续，应单独评估串行化成本。",
+        "handling": "发现主键不连续无需立刻修复。先区分主键本身、业务编号和丢失的业务记录；重复键错误要判断是正常重试还是请求键复用错误。",
+        "check": "用 SELECT MAX(id) 推算真实行数可靠么？",
+        "answer": "不可靠。删除、回滚和分配间隙都会使最大编号与行数不同。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/mysql-auto-increment-primary-key-continuous.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/mysql-index.md"
+          }
+        ],
+        "related": [
+          "m06-04",
+          "m07-01",
+          "infra-dist-01"
+        ],
+        "visual": [
+          "收到重复请求号",
+          "唯一约束仲裁",
+          "读取原结果"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-sql-14",
+        "title": "主从复制、读写分离、延迟与读己之写",
+        "concept": "复制把主库变更传到副本重放。读写分离可让只读查询走副本，但刚写入的记录可能还没重放。",
+        "strategy": "从库扩读前先定义能接受的陈旧窗口。支付确认、创建后立即详情等路径可暂时读主库，或等待副本追到指定日志位置。",
+        "handling": "排查延迟要拆成日志生成、传输和重放，并查看大事务及副本负载。切主前确认旧主隔离和数据位置。",
+        "check": "新增任务后列表里短暂消失，是否一定是缓存问题？",
+        "answer": "不一定。写主库、查副本也会产生这个现象，先确认实际读路由和复制进度。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-performance/read-and-write-separation-and-library-subtable.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/mysql-logs.md"
+          }
+        ],
+        "related": [
+          "m09-02",
+          "m12-01",
+          "infra-dist-02"
+        ],
+        "visual": [
+          "主库提交",
+          "副本接收日志",
+          "重放后可见"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-sql-15",
+        "title": "分库分表、分片键、热点与深分页",
+        "concept": "水平分片按键把不同记录放到不同节点；垂直拆分按业务或列拆表。分片可扩容，也把跨分片连接、排序、事务和运维变复杂。",
+        "strategy": "优先消除慢 SQL，再按访问模式选能均匀分布且常用于查询的分片键。大 OFFSET 会丢弃许多前置行；稳定游标可减少重复扫描。",
+        "handling": "单个大客户形成热点时，即使整体数据均匀也会失衡。迁移要有双读校验或明确停写窗口、回切策略和一致性核对。",
+        "check": "按用户分片后，全站按时间取最新 20 条有什么新代价？",
+        "answer": "可能需要访问多个分片，再归并有序结果。全局索引或专用汇总读模型能减少扇出，但增加写入维护成本。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-performance/read-and-write-separation-and-library-subtable.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-performance/deep-pagination-optimization.md"
+          }
+        ],
+        "related": [
+          "m06-03",
+          "m08-02"
+        ],
+        "visual": [
+          "分片键路由",
+          "各片本地执行",
+          "归并结果"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-sql-16",
+        "title": "备份、时间点恢复、RPO 与 RTO",
+        "concept": "全量备份提供基线，后续日志把状态重放到目标时刻。RPO 表示可承受的数据损失窗口，RTO 表示期望恢复时间。复制也会传播误删。",
+        "strategy": "明确备份频率、保留周期和异地副本。定期在隔离环境恢复，检查表、约束、业务抽样与耗时；恢复日志时以一致基线和连续日志为前提。",
+        "handling": "误删后保护现场与日志，选择目标点恢复到独立库，再核对并回补需要的数据。先了解恢复目标，避免覆盖之后的合法写入。",
+        "check": "定时备份任务每天成功，能否证明一小时内可恢复？",
+        "answer": "不能。只有恢复演练能验证备份可读、日志完整、数据一致并量出恢复耗时。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/mysql-backup-and-restore.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/mysql-logs.md"
+          }
+        ],
+        "related": [
+          "m11-05",
+          "m07-04"
+        ],
+        "visual": [
+          "建立全量恢复基线",
+          "接续重放日志",
+          "停在目标点并校验"
+        ],
+        "visual_kind": "flow"
+      }
+    ],
+    "after": "m08"
+  },
+  {
+    "id": "infra-cache",
+    "title": "Redis、NoSQL 与检索存储",
+    "summary": "按访问模式选择数据结构，理解缓存变旧、阻塞、复制、故障切换、分片及不同存储模型的边界。",
+    "lessons": [
+      {
+        "id": "infra-cache-01",
+        "title": "String、Hash、Set、List、ZSet 的选择",
+        "concept": "Redis 的值有不同抽象。String 可存字节或计数；Hash 适合字段集合；Set 实现成员去重；List 保留次序；ZSet 用分数给成员排序。",
+        "strategy": "先写出要支持的读写操作。例如排行榜需按分数取前 N 和查询名次，可用 ZSet；只判断是否在某集合中可用 Set。",
+        "handling": "避免把整个大对象塞进单键后每次全量读写。估计成员数、单次返回大小和热点访问率，必要时分页或拆分。",
+        "check": "队列要求消息可追溯、消费后确认，简单 List 是否足够？",
+        "answer": "List 提供顺序操作，但确认、重投、保留历史等语义还要额外设计，可评估 Stream 或专门消息队列。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/redis/redis-data-structures-01.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/redis/redis-stream-mq.md"
+          }
+        ],
+        "related": [
+          "m09-01",
+          "m10-02"
+        ],
+        "visual": [
+          "Set 表达去重",
+          "Hash 表达字段",
+          "ZSet 表达排名"
+        ],
+        "visual_kind": "comparison"
+      },
+      {
+        "id": "infra-cache-02",
+        "title": "Bitmap、HyperLogLog、GEO、Stream 的边界",
+        "concept": "Bitmap 把是非状态压进位；HyperLogLog 估算去重计数；GEO 用于地理位置附近查询；Stream 是带 ID 的追加记录。",
+        "strategy": "签到可用相对紧凑的整数编号映射到位；独立访客数可接受近似时用 HLL。经纬度查附近需要考虑精度、距离和返回数量。",
+        "handling": "先问“是否要求列出具体成员”。HLL 不能返回完整名单。用超大稀疏编号作位偏移时，要估算最高偏移对应的内存。",
+        "check": "同一批去重访客要发奖，可只保存 HLL 吗？",
+        "answer": "不能。它估算基数，不保留可枚举的完整身份集合；发奖需要成员明细和幂等记录。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/redis/redis-data-structures-02.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/redis/redis-stream-mq.md"
+          }
+        ],
+        "related": [
+          "m09-01"
+        ],
+        "visual": [
+          "Bitmap 记录标志",
+          "HLL 估算基数",
+          "GEO 查附近"
+        ],
+        "visual_kind": "comparison"
+      },
+      {
+        "id": "infra-cache-03",
+        "title": "哈希表、跳表、压缩表示与编码转换",
+        "concept": "对外数据类型和内部表示是两层。小集合可以用紧凑连续编码节省内存，较大有序集合可用哈希表配合跳表支持按成员查询和按分数范围扫描。",
+        "strategy": "跳表用多层索引跳过部分节点；成员与分数的映射支持快速按成员找分数。配置与版本会影响编码阈值，分析时检查实际对象编码。",
+        "handling": "成员突然变多导致内存或延迟跳升时，检查编码转换、长字符串及批量范围查询。大范围读取的成本还随返回条数增长。",
+        "check": "有了跳表，取排行榜全部百万条就接近常数时间了吗？",
+        "answer": "不会。定位起点可以较快，但仍需遍历和传输结果，输出量本身就需要时间。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/redis/redis-skiplist.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/redis/redis-data-structures-01.md"
+          }
+        ],
+        "related": [
+          "m09-01",
+          "m02-01"
+        ],
+        "visual": [
+          "哈希按成员找分数",
+          "跳表按范围定位",
+          "遍历结果区间"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-cache-04",
+        "title": "过期删除、内存淘汰与内存碎片",
+        "concept": "TTL 到期解决键的生命周期；内存达到上限时的淘汰处理容量压力。对象已释放也可能因分配器与页粒度使操作系统看到较高 RSS。",
+        "strategy": "按业务选只淘汰有过期时间的键、在全部键中近似 LRU/LFU 或拒绝新增等策略。容量预算应留复制缓冲、持久化和碎片余量。",
+        "handling": "观察过期数、淘汰数、拒写、used_memory 和 RSS。命中率下跌可能源于内存不足触发淘汰，而不是 TTL 一起到期。",
+        "check": "一个没有 TTL 的键能不能消失在淘汰中？",
+        "answer": "取决于策略。allkeys 类策略可能淘汰没有 TTL 的键；仅针对过期候选的策略行为不同。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/redis/redis-memory-fragmentation.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/redis/redis-questions-01.md"
+          }
+        ],
+        "related": [
+          "m09-04"
+        ],
+        "visual": [
+          "TTL 决定过期",
+          "上限触发淘汰",
+          "RSS 包含分配开销"
+        ],
+        "visual_kind": "comparison"
+      },
+      {
+        "id": "infra-cache-05",
+        "title": "RDB、AOF、重写与重启恢复",
+        "concept": "RDB 按时间点生成快照；AOF 记录写命令并可重写为较短的等效历史。刷盘频率左右延迟和故障后的丢失窗口。",
+        "strategy": "根据可接受数据损失、恢复耗时与磁盘预算选择快照、AOF 或组合。后台持久化与重写仍会占 CPU、磁盘和写时复制内存。",
+        "handling": "重启时间异常时核对持久化文件大小、磁盘速度和载入状态；备份快照应独立保存并定期验证能重建期望数据。",
+        "check": "开启 AOF 就一定不会丢任何刚确认的写吗？",
+        "answer": "不能这样承诺。需结合 fsync 策略、系统与存储故障模型、复制及故障切换是否追平。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/redis/redis-persistence.md"
+          }
+        ],
+        "related": [
+          "m09-04",
+          "m11-05"
+        ],
+        "visual": [
+          "RDB 快照",
+          "AOF 追加命令",
+          "重写缩短历史"
+        ],
+        "visual_kind": "comparison"
+      },
+      {
+        "id": "infra-cache-06",
+        "title": "主从同步、复制积压区与读旧数据",
+        "concept": "副本从主节点接收更新。首次或无法补齐缺口时需要全量同步；断线后若历史积压仍覆盖所缺范围，则可能部分重同步。",
+        "strategy": "用副本分摊可容忍旧值的读流量，监控复制偏移和滞后。全量同步会带来额外资源开销；积压区大小应与写速率及预计断线时间匹配。",
+        "handling": "副本频繁全量同步要查网络断连时长、写入峰值和积压区大小。要求读己之写的请求可读主节点或设计确认机制。",
+        "check": "主节点确认写入后立刻故障，任一副本一定已有该值吗？",
+        "answer": "异步复制一般不能保证。副本可能尚未收到或应用那次写，切换策略需要考虑丢失窗口。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/redis/redis-questions-02.md"
+          }
+        ],
+        "related": [
+          "m09-02",
+          "m09-04",
+          "infra-cache-07"
+        ],
+        "visual": [
+          "断线记住偏移",
+          "积压覆盖则增量",
+          "不足时全量同步"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-cache-07",
+        "title": "哨兵监控、客观下线与故障切换",
+        "concept": "Sentinel 监控主从实例。单个哨兵的故障判断与多个哨兵形成的客观下线判断不同。故障转移还需要选出执行者并选择合适的副本。",
+        "strategy": "在独立故障域部署足够哨兵和副本，客户端应能发现新主。合理设置探测超时与 quorum，并区分客观下线门槛和选举所需多数。",
+        "handling": "网络分区时检查哨兵之间是否能形成多数、候选副本是否合适、客户端是否仍连旧主。切主后校验数据和复制关系。",
+        "check": "配置哨兵后，单个键的数据就被水平分片了吗？",
+        "answer": "没有。哨兵主要负责主从部署的监控与故障转移，水平分片要采用 Cluster 等方案。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/redis/redis-questions-02.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/redis/redis-cluster.md"
+          }
+        ],
+        "related": [
+          "m09-04",
+          "m11-04",
+          "infra-cache-08"
+        ],
+        "visual": [
+          "哨兵探测异常",
+          "形成判断并选举",
+          "提升副本更新拓扑"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-cache-08",
+        "title": "Cluster 槽位、重定向、扩容与多键约束",
+        "concept": "Redis Cluster 用 16384 个槽将键分布到主节点。客户端可缓存槽位映射；迁移期间会遇到重定向。副本负责所在分片的冗余。",
+        "strategy": "按槽迁移扩容。需要同槽多键操作时可用合适 hash tag，但将过多键映射到同一 tag 会造成热点。区分持久 MOVED 与迁移中的 ASK。",
+        "handling": "扩容后延迟或重定向次数上升，核对拓扑刷新、迁移进度、客户端兼容性和流量倾斜。单个大热键不会因为加节点自动分散。",
+        "check": "把所有用户键都写成同一个 hash tag 可简化事务，代价是什么？",
+        "answer": "这些键集中到同一槽，吞吐和容量可能被单个分片限制，削弱水平扩展能力。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/redis/redis-cluster.md"
+          }
+        ],
+        "related": [
+          "m09-01",
+          "m12-04"
+        ],
+        "visual": [
+          "键计算槽位",
+          "查负责节点",
+          "重定向更新路由"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-cache-09",
+        "title": "大键、热键、慢命令、管道与阻塞",
+        "concept": "大键强调单个值占用或处理量大，热键强调请求集中。服务在执行昂贵命令、删除大对象或输出大量数据时，其他请求可能排队。",
+        "strategy": "拆分大集合、分批扫描，限制单次返回；将多条独立命令通过 pipeline 批量发送以减少往返。pipeline 本身不提供事务隔离或全成全败。",
+        "handling": "慢日志反映命令执行时间的一部分；还要观察网络输出、客户端积压、持久化和连接抖动。热键可用短时本地缓存，但须处理陈旧值。",
+        "check": "批量发 1000 条命令会自动降低 Redis 要做的计算量吗？",
+        "answer": "通常主要节省网络往返。命令执行和回包数据仍有代价，批次过大还可能增加其他请求尾延迟。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/redis/redis-common-blocking-problems-summary.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/redis/redis-questions-01.md"
+          }
+        ],
+        "related": [
+          "m09-01",
+          "m11-02"
+        ],
+        "visual": [
+          "请求集中于热键",
+          "节点排队上升",
+          "分散负荷限制批量"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-cache-10",
+        "title": "Cache Aside、读写穿透、写回与多级缓存",
+        "concept": "Cache Aside 由应用协调缓存和数据库。Read/Write Through 把读写处理封装在缓存层；Write Behind 延后写入持久层，前台快但故障时有损失风险。",
+        "strategy": "先决定哪处是权威数据，再规定写入成功的条件和允许的过期时间。常见旁路策略更新数据库后删缓存，可用变更通知和重试修复失效失败。",
+        "handling": "数据库已更新但缓存长时间旧，要检查删缓存是否成功、旧读回填竞态和多级缓存各自 TTL。双删不能证明强一致。",
+        "check": "哪些情况下更新成功也可能让用户暂时看到旧值？",
+        "answer": "缓存失效消息延迟、并发旧读回填、客户端本地缓存或读副本落后都可能导致短期陈旧。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/redis/3-commonly-used-cache-read-and-write-strategies.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/redis/cache-basics.md"
+          }
+        ],
+        "related": [
+          "m09-02",
+          "m09-03"
+        ],
+        "visual": [
+          "数据库提交更新",
+          "删除缓存",
+          "失败重试并对账"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-cache-11",
+        "title": "布隆过滤器、空值缓存、请求合并与预热",
+        "concept": "穿透是反复查询根本不存在的键，击穿是某个热点失效后大量并发回源，雪崩是大量键或节点同时失效。相似现象所需措施不同。",
+        "strategy": "布隆过滤器能快速判“肯定不在/可能在”，须随数据更新；短 TTL 的空值可以消化重复无效查询。热点用单飞加载、提前刷新或带版本的旧值降级。",
+        "handling": "后端回源激增时看不存在键占比、单键集中度和节点健康。抖动 TTL 只对成批到期有帮助，整节点故障还需限流、降级和容量余量。",
+        "check": "布隆过滤器说“可能存在”后，能直接返回业务记录吗？",
+        "answer": "不能。它不存储记录且可能误判，需要继续查缓存或权威存储；漏维护新键也会破坏业务判断。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/redis/cache-basics.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/redis/redis-questions-02.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/cs-basics/data-structure/bloom-filter.md"
+          }
+        ],
+        "related": [
+          "m09-03"
+        ],
+        "visual": [
+          "不存在键为穿透",
+          "热点失效为击穿",
+          "大范围失效为雪崩"
+        ],
+        "visual_kind": "comparison"
+      },
+      {
+        "id": "infra-cache-12",
+        "title": "NoSQL 选型、MongoDB 文档建模与副本集",
+        "concept": "键值、文档、宽列和图模型针对不同读写模式。MongoDB 文档可嵌套，副本集提供冗余，分片用于分布数据。",
+        "strategy": "经常一起读取且增长有界的数据可嵌入；高频独立更新或无限增长的集合适合引用。按查询设计索引与分片键，明确读偏好、读关注和写关注。",
+        "handling": "单个文档膨胀或一个分片独热，先检查建模和分片键。业务涉及多文档不变量时需事务或重建聚合边界，不能只依赖“文档数据库”这一名称。",
+        "check": "订单里适合嵌入下单地址吗？用户全部历史订单呢？",
+        "answer": "地址快照通常有限且随订单读取；把无限增长的订单全部嵌进用户文档会增加尺寸、竞争和更新成本。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/nosql.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mongodb/mongodb-questions-01.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mongodb/mongodb-questions-02.md"
+          }
+        ],
+        "related": [
+          "m07-01",
+          "m12-04"
+        ],
+        "visual": [
+          "有界子对象可嵌入",
+          "跨文档关系可引用",
+          "分片键分配数据"
+        ],
+        "visual_kind": "comparison"
+      },
+      {
+        "id": "infra-cache-13",
+        "title": "Elasticsearch 倒排索引、分词、分片与刷新",
+        "concept": "倒排索引从词找到文档；分词器把文本处理成可查的词项。索引被分为主分片及副本，写入成功与新文档可搜索之间存在刷新窗口。",
+        "strategy": "结构化精确过滤选合适的 keyword 或数值映射，全文匹配选 text 和分词器。合理设置分片大小，过多微小分片会浪费内存和调度开销。",
+        "handling": "写入后立刻搜不到，先核对刷新、映射、分词以及条件。检索结果错误要分清索引是否缺文档、查询是否匹配和评分排序是否合适。",
+        "check": "刷新后可搜索，是否就代表已做到与主业务数据库事务一致？",
+        "answer": "不能。刷新只影响该搜索索引的可见性，数据库到索引的传输、重试与版本顺序还要单独保证。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/elasticsearch/elasticsearch-questions-01.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/mysql-to-elasticsearch-sync.md"
+          }
+        ],
+        "related": [
+          "m12-02",
+          "m07-05",
+          "infra-cache-14"
+        ],
+        "visual": [
+          "文本分词",
+          "词项映射文档",
+          "匹配过滤排序"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-cache-14",
+        "title": "CDC、数据库到搜索索引同步与对账",
+        "concept": "CDC 从数据库变更日志获取新增、修改和删除事件。搜索索引或缓存可作为派生读模型；原始数据库仍是权威来源。",
+        "strategy": "先确定全量基线与其日志位置，再接增量。记录消费进度，用幂等主键、版本号和删除标记处理重复、乱序与删除。",
+        "handling": "发现两边数量相同也不能断言内容相同。按分片或时间窗口比对键、版本和字段；修复后确认消费延迟回落。",
+        "check": "数据库更新成功，写搜索引擎失败，直接向用户返回成功有什么前提？",
+        "answer": "需要接受异步可见性，并有可靠事件来源、重试和定期对账。否则两处可能长期不一致。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/mysql-to-elasticsearch-sync.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/mysql/mysql-logs.md"
+          }
+        ],
+        "related": [
+          "m10-04",
+          "m09-02"
+        ],
+        "visual": [
+          "快照建立基线",
+          "接续增量与删除",
+          "版本对账再修复"
+        ],
+        "visual_kind": "flow"
+      }
+    ],
+    "after": "m09"
+  },
+  {
+    "id": "infra-mq",
+    "title": "消息中间件与异步交付",
+    "summary": "用队列解决削峰、解耦或异步处理时，同步说明写入确认、消费确认、重放、容量和顺序的边界。",
+    "lessons": [
+      {
+        "id": "infra-mq-01",
+        "title": "队列、发布订阅、竞争消费与积压",
+        "concept": "消息生产者交给中间件，消费者稍后处理。竞争消费把任务分给同一组成员；发布订阅让不同订阅各自获得事件。积压表示到达速度暂时超过处理速度。",
+        "strategy": "先确定一次任务应由一个 worker 做，还是多个业务方各做一次。估算生产速率、可持续处理速率、保留时间和积压可恢复时长。",
+        "handling": "积压增长时查看最老未处理年龄、速率和下游配额。如果长期每秒来 200 条、只处理 150 条，增加队列容量仅推迟耗尽。",
+        "check": "消息入队成功，可以向用户显示“报告已生成”吗？",
+        "answer": "通常只能表示已受理。生成是否成功应由后台任务状态或结果事件确认。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-performance/message-queue/message-queue.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-performance/message-queue/message-queue-interview-questions.md"
+          }
+        ],
+        "related": [
+          "m10-01",
+          "m12-04"
+        ],
+        "visual": [
+          "生产者写队列",
+          "消费者按能力处理",
+          "最老消息年龄体现滞后"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-mq-02",
+        "title": "投递语义、生产确认、持久化与消费确认",
+        "concept": "至多一次可能丢失，至少一次允许重复。生产者收到确认、中间件持久化、业务副作用提交、消费者确认是不同时间点。",
+        "strategy": "按业务定义确认时机，选择合适的副本与确认配置。对可重复交付，在业务库用事件编号和业务写入同事务去重，确认放在业务提交后。",
+        "handling": "若确认在提交前，崩溃可能丢工作；若在提交后，崩溃可能触发重投。成功标记和外部付费调用之间还需下游幂等或对账。",
+        "check": "中间件宣称支持 exactly-once，能同时保证支付网关只扣一次吗？",
+        "answer": "不能自动跨越外部系统边界。必须明确该语义适用的读写链路、事务参与者和下游幂等能力。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-performance/message-queue/message-queue-interview-questions.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-performance/message-queue/kafka-questions-01.md"
+          }
+        ],
+        "related": [
+          "m10-02",
+          "m06-04",
+          "infra-dist-01"
+        ],
+        "visual": [
+          "生产确认",
+          "业务事务提交",
+          "消费确认"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-mq-03",
+        "title": "RabbitMQ 的 exchange、binding、queue 与 ack",
+        "concept": "生产者将消息发给交换机，绑定规则把消息路由到队列。direct 按键匹配，topic 允许模式，fanout 广播给绑定队列。消费者从队列获取消息。",
+        "strategy": "区分 publisher confirm 与 consumer ack。需要持久化时同时考虑队列类型、消息设置和副本；prefetch 限制未确认消息，避免单消费者囤积。",
+        "handling": "发布确认成功但业务没收到，检查消息能否路由、目标队列、消费确认和死信去向。反复 requeue 可能形成高频失败循环。",
+        "check": "fanout 交换机下一个队列挂了三个消费者，是三份业务副本吗？",
+        "answer": "在该队列内通常是竞争消费；要每个业务方各收一份，应各有自己的绑定队列。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-performance/message-queue/rabbitmq-questions.md"
+          }
+        ],
+        "related": [
+          "m10-01",
+          "m10-02"
+        ],
+        "visual": [
+          "提交给交换机",
+          "匹配绑定",
+          "队列分给消费者"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-mq-04",
+        "title": "Kafka 的分区、消费者组、offset 与再均衡",
+        "concept": "topic 分为有序分区，offset 是分区内位置。一个消费者组共同处理分区，不同组独立记录进度。成员变化或分区调整可能触发再均衡。",
+        "strategy": "按业务键稳定分区以保持同键顺序；提交位置与业务提交顺序要明确。在一个组内，活跃消费并发还受分区数和分配方式约束。",
+        "handling": "某个分区 lag 很高而其他分区正常，应检查热键、大消息和单条卡死。增加消费者数量未必能分摊一个热分区。",
+        "check": "组内有 10 个消费者、3 个分区，就能把同一分区同时有序交给 10 人吗？",
+        "answer": "常规消费者组中每个分区在同一时刻分给一个成员。应用内并行需另行维护顺序与提交水位。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-performance/message-queue/kafka-questions-01.md"
+          }
+        ],
+        "related": [
+          "m10-05",
+          "m04-03",
+          "infra-mq-05"
+        ],
+        "visual": [
+          "同键进分区",
+          "组内分配分区",
+          "提交消费位点"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-mq-05",
+        "title": "Kafka 的副本、ISR、acks、幂等生产与保留",
+        "concept": "分区 leader 接收写入，follower 复制。ISR 是当前满足同步条件的副本集合。acks=all 的确认与 ISR 及最小同步副本数配置共同决定。",
+        "strategy": "按可容忍丢失、延迟与可用性配置副本数和确认。幂等生产可减少重试造成的重复记录；日志按时间或容量清理，压缩主题可按键保留较新值。",
+        "handling": "ISR 缩小要查副本网络、磁盘和复制积压。消费者落后超过保留期时，即使 offset 仍记得，也可能无法重读旧消息。",
+        "check": "acks=all 是否表示集群中所有机器都持有这条消息？",
+        "answer": "不是。它针对该分区的同步副本及相关配置，不涉及其他主题分区、所有机器或消费者业务提交。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-performance/message-queue/kafka-questions-01.md"
+          }
+        ],
+        "related": [
+          "m10-02",
+          "m11-05"
+        ],
+        "visual": [
+          "leader 收写",
+          "同步集合复制",
+          "按约定确认"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-mq-06",
+        "title": "RocketMQ 的队列、顺序、延迟和事务消息",
+        "concept": "topic 下有多个队列，顺序通常要限定到同键和同队列。延迟消息用于在未来触发业务检查。事务消息以中间状态协调本地事务与消息可见性。",
+        "strategy": "生产者先发送暂不可消费的消息，依据本地事务结果提交或回滚；不确定时支持状态回查。消费者仍应幂等。能力和具体参数按产品版本核对。",
+        "handling": "订单取消任务晚到先读最新订单状态；事务回查时以可靠本地事实回答，避免根据临时内存标记误判。",
+        "check": "发了 30 分钟延迟消息，就能保证整点取消所有订单吗？",
+        "answer": "不能保证精确执行时刻；消息到期可投递，消费仍可能排队或重试，业务要按状态和截止时间判断。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-performance/message-queue/rocketmq-questions.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-performance/message-queue/message-queue-interview-questions.md"
+          }
+        ],
+        "related": [
+          "m10-04",
+          "m10-03"
+        ],
+        "visual": [
+          "发送半消息",
+          "检查本地事务",
+          "提交或回滚消息"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-mq-07",
+        "title": "延迟任务、死信、重试退避与补偿",
+        "concept": "延迟任务等到条件时间，重试面对可恢复失败，死信承接超过次数或无法处理的消息。补偿是已经发生部分业务动作后的新动作。",
+        "strategy": "把超时、限流等暂时性问题与数据格式错误等持续性问题分开，设置最大次数、退避和抖动。死信保存来源、失败原因与重放条件。",
+        "handling": "恢复依赖后限速重放，先从小批开始，并核对业务去重。否则大量旧任务与新任务争资源，可能再次压垮下游。",
+        "check": "进入死信队列等不等于原业务已经回滚？",
+        "answer": "不等于。它隔离失败事件。已执行的动作是否需要撤销、人工处理或重做，取决于业务状态。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/redis/redis-delayed-task.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-performance/message-queue/rabbitmq-questions.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-performance/message-queue/rocketmq-questions.md"
+          }
+        ],
+        "related": [
+          "m10-03",
+          "m12-03"
+        ],
+        "visual": [
+          "区分可恢复错误",
+          "有界退避重试",
+          "超过预算进入死信"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-mq-08",
+        "title": "Redis Stream、消费组、待确认清单与重放",
+        "concept": "Stream 中每条记录有 ID。消费组维护交付位置和已交付待确认记录；ACK 从该组的待确认清单移除，并不等同于从流中删除原消息。",
+        "strategy": "为崩溃消费者设置超时接管并重新处理。记录保留、裁剪、持久化、复制和监控要与可重放窗口匹配。",
+        "handling": "组进度在推进但业务缺记录时检查待确认条目是否长期无人接管，以及流是否过早裁剪。接管可能造成并发重复，需要幂等。",
+        "check": "消费者崩溃后，已读取但未 ACK 的条目会怎样？",
+        "answer": "该组通常仍留有待确认记录，其他消费者需按机制接管再处理；能否取得原始内容还取决于保留情况。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/redis/redis-stream-mq.md"
+          }
+        ],
+        "related": [
+          "m10-02",
+          "m09-04"
+        ],
+        "visual": [
+          "登记待确认",
+          "故障后接管",
+          "处理成功再 ACK"
+        ],
+        "visual_kind": "flow"
+      }
+    ],
+    "after": "m10"
+  },
+  {
+    "id": "infra-dist",
+    "title": "分布式协议、服务治理与可靠性",
+    "summary": "把多个节点看作有独立时钟和故障的参与者，逐项处理一致性、协调、可用性和运维取舍。",
+    "lessons": [
+      {
+        "id": "infra-dist-01",
+        "title": "分布式故障、超时、幂等与重试预算",
+        "concept": "多节点中的网络可能丢失、延迟、重复或分区。客户端超时只描述自己没有及时收到结果，无法区分操作未执行、执行中或已完成但响应丢失。",
+        "strategy": "为一次业务操作分配稳定请求号，给链路设置总时限，将预算分到每次调用；只对可重试错误按退避与抖动重试。",
+        "handling": "三层服务若各自重试多次，会放大负载。选定负责重试的层，限总次数和并发，并提供原操作状态查询。",
+        "check": "付费工具调用超时，能直接换新请求号再发吗？",
+        "answer": "可能重复扣费。优先用原幂等键查询或重试，拿到权威状态再决定后续动作。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-availability/timeout-and-retry.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-availability/idempotency.md"
+          }
+        ],
+        "related": [
+          "m06-04",
+          "m12-03"
+        ],
+        "visual": [
+          "客户端超时",
+          "原请求可能已提交",
+          "凭原请求号核实"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-dist-02",
+        "title": "CAP、BASE、一致性模型与读己之写",
+        "concept": "CAP 在可能发生网络分区时讨论线性一致性与可用性的冲突。最终一致允许暂时不同但要求在适当条件下收敛；读己之写约束单个客户端的体验。",
+        "strategy": "先写业务不变量。余额扣减可能宁可暂缓也避免超扣；浏览统计可稍后汇总。BASE 提供允许软状态、最终收敛的设计思路。",
+        "handling": "声称“最终一致”要说明变更来源、失败重试、去重、对账和最大可接受延迟；系统离线后不具备自动收敛渠道就没有保障。",
+        "check": "能否平时就按“随时从 C、A、P 任意选两个”来设计？",
+        "answer": "过度简化。关键问题是分区发生时各类请求能提供什么语义；无分区时仍有延迟、成本和一致性权衡。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/distributed-system/protocol/cap-and-base-theorem.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/distributed-system/distributed-system-intro.md"
+          }
+        ],
+        "related": [
+          "m09-02",
+          "m10-04"
+        ],
+        "visual": [
+          "发生分区",
+          "决定接受哪些操作",
+          "恢复后按约定收敛"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-dist-03",
+        "title": "复制、法定多数、选主与脑裂",
+        "concept": "复制保存多份数据。若隔离的两组机器都认为自己可写，可能形成脑裂。法定多数的相交性质为共识提供基础，但简单计数并不自动构成完整协议。",
+        "strategy": "重要写入由协议约定的合法领导者处理，通过任期、日志规则和多数确认来控制提交。降级到少数派继续写要明确冲突处理。",
+        "handling": "集群三台坏两台，剩余节点仍活也可能停止接受强一致写；优先恢复多数、检查网络和旧主隔离，而不是同时强制多个主。",
+        "check": "三节点集群为什么通常容忍一台故障而非两台？",
+        "answer": "需要至少两台形成多数；多个多数集合会相交，失去两台后无法满足提交或选举所需条件。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/distributed-system/protocol/raft-algorithm.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/distributed-system/distributed-system-intro.md"
+          }
+        ],
+        "related": [
+          "m11-04",
+          "m10-05"
+        ],
+        "visual": [
+          "选举领导者",
+          "复制日志到多数",
+          "按协议提交"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-dist-04",
+        "title": "Raft、Paxos、ZAB、Gossip 与故障模型",
+        "concept": "共识要让节点就某个值或日志顺序达成一致。Raft 组织选举和日志复制，Paxos 类协议用提议、承诺和接受形成决定；ZAB 服务于有序广播。",
+        "strategy": "Gossip 用节点间逐步交换信息传播成员状态，适合可容忍延迟的发现。崩溃故障与任意伪造或矛盾消息的拜占庭故障假设不同。",
+        "handling": "定位一致性问题先问传播的是健康信息还是已提交日志。不能拿“多数节点听说它失联”当作某条业务写入已提交的证据。",
+        "check": "Gossip 传播最终会扩散，可以直接替代事务日志的共识提交吗？",
+        "answer": "通常不行。传播可达与对某个有序决定达成协议解决不同问题，还要区分故障模型和安全性约束。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/distributed-system/protocol/raft-algorithm.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/distributed-system/protocol/paxos-algorithm.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/distributed-system/protocol/zab.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/distributed-system/protocol/gossip-protocol.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/distributed-system/protocol/byzantine-generals-problem.md"
+          }
+        ],
+        "related": [
+          "m10-05",
+          "m11-04",
+          "infra-dist-03"
+        ],
+        "visual": [
+          "共识决定日志顺序",
+          "有序广播传播更新",
+          "Gossip 传播成员信息"
+        ],
+        "visual_kind": "comparison"
+      },
+      {
+        "id": "infra-dist-05",
+        "title": "ZooKeeper：会话、临时节点、顺序节点与 Watch",
+        "concept": "协调服务保存小规模元数据。会话存续期间临时节点存在；顺序节点提供有序编号；Watch 通知数据可能已变化，客户端仍要重新读取。",
+        "strategy": "可用临时顺序节点表达排队和持有者，监听前驱降低惊群。业务大对象不应塞进协调存储；要处理重连、会话过期和观察遗漏。",
+        "handling": "客户端暂停很久后恢复，不能只凭内存中的“我持有锁”继续写。核实会话和持有状态；高风险写入使用下游可校验的代次。",
+        "check": "收到 Watch 通知就等于已经得到最新完整配置吗？",
+        "answer": "不等于。通知是变更信号，客户端应重新读取数据和版本，并按所用 API 语义续订监听。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/distributed-system/distributed-process-coordination/zookeeper/zookeeper-intro.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/distributed-system/distributed-process-coordination/zookeeper/zookeeper-in-action.md"
+          }
+        ],
+        "related": [
+          "m09-05",
+          "m11-04"
+        ],
+        "visual": [
+          "注册临时顺序节点",
+          "监听前驱变化",
+          "恢复后核实会话"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-dist-06",
+        "title": "一致性哈希、虚拟节点与重平衡",
+        "concept": "简单按节点数取模，在节点数变化时可能让大量键重新映射。一致性哈希把键与节点映射到环上，通常沿固定方向寻找负责节点。",
+        "strategy": "给节点分配多个虚拟位置以减少分布不均；扩容时搬迁相邻区间。实际系统也可用固定槽位方案，二者的迁移与路由单位不同。",
+        "handling": "整体容量充足但个别节点过热，检查键分布、虚拟位置、请求频率和大键。虚拟节点能改善分布，不会自动拆散单个热点键。",
+        "check": "为什么节点增减后仍可能有短期缓存雪崩？",
+        "answer": "重映射会造成一部分键冷启动，若无迁移、预热、限流或回源保护，会突然增加数据库压力。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/distributed-system/protocol/consistent-hashing.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/database/redis/redis-cluster.md"
+          }
+        ],
+        "related": [
+          "m09-03",
+          "m09-01"
+        ],
+        "visual": [
+          "键映射到环",
+          "顺向选择虚拟位置",
+          "增减节点时迁移区间"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-dist-07",
+        "title": "分布式 ID：UUID、号段、雪花与时钟回拨",
+        "concept": "唯一、不泄露业务量、趋势递增、全局严格有序是不同目标。UUID 可本地生成，号段服务预分配区间，雪花类 ID 组合时间、节点与序列。",
+        "strategy": "按索引写入、暴露信息、离线生成和容量选方案。雪花类方案要分配唯一节点号并处理时钟回拨；号段方案应持久化推进位置并考虑预取。",
+        "handling": "重复 ID 要核对节点号重用、时钟、进程恢复和生成器配置；编号不连续通常可以接受，不能用编号差当作准确请求数。",
+        "check": "雪花 ID 数值越大，业务提交顺序就一定越晚吗？",
+        "answer": "不一定。时钟偏差、并发生成和提交延迟会使生成顺序与业务提交顺序不同。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/distributed-system/distributed-id.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/distributed-system/distributed-id-design.md"
+          }
+        ],
+        "related": [
+          "m07-01",
+          "m06-03"
+        ],
+        "visual": [
+          "UUID 分散生成",
+          "号段批量分配",
+          "雪花组合时间与节点"
+        ],
+        "visual_kind": "comparison"
+      },
+      {
+        "id": "infra-dist-08",
+        "title": "分布式锁、租约、所有者校验与 fencing token",
+        "concept": "分布式锁协调不同进程或主机。租约到时旧持有者可能仍在运行。释放时核对所有者防止删掉别人的锁，但阻止不了旧持有者继续写外部资源。",
+        "strategy": "锁记录含随机所有者标识并原子校验释放。关键资源可验证单调递增的 fencing token，拒绝旧代次写入；还可用唯一约束或乐观版本替代锁。",
+        "handling": "长暂停、网络隔离和失效切换后要检查旧执行者是否仍能修改目标系统。自动续租也会失败，不能独自证明互斥成立。",
+        "check": "旧进程醒来后没有删除新锁，却还能破坏结果，怎样防止？",
+        "answer": "让被保护资源拒绝过期的令牌或版本；最终写入一侧必须能够核实代次。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/distributed-system/distributed-lock.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/distributed-system/distributed-lock-implementations.md"
+          }
+        ],
+        "related": [
+          "m09-05",
+          "m08-04",
+          "infra-cache-07"
+        ],
+        "visual": [
+          "持有代次 7",
+          "新持有者取得代次 8",
+          "资源拒绝迟到的 7"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-dist-09",
+        "title": "分布式事务：2PC、TCC、Saga 与事务发件箱",
+        "concept": "跨库或跨服务后，一个本地事务无法覆盖所有参与者。2PC 协调准备和提交；TCC 设计预留、确认、取消；Saga 用一组本地事务和业务补偿。",
+        "strategy": "确保扣款与记账等强不变量时优先审视能否重划本地事务边界。允许异步时用本地 outbox 可靠记录事件。补偿和回查要按业务设计。",
+        "handling": "订单部分成功时识别已成功的步骤，再决定继续完成、补偿或人工处理。补偿要幂等，外部不可逆动作可能无法真正回到原状态。",
+        "check": "选用 Saga 后为什么还需要查询订单中间状态？",
+        "answer": "Saga 允许多个本地事务先后完成。补偿前业务可能处于部分完成，读方需理解并展示中间态。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/distributed-system/distributed-transaction.md"
+          }
+        ],
+        "related": [
+          "m10-04",
+          "m07-04"
+        ],
+        "visual": [
+          "2PC 准备再提交",
+          "TCC 预留再确认或取消",
+          "Saga 本地事务与补偿"
+        ],
+        "visual_kind": "comparison"
+      },
+      {
+        "id": "infra-dist-10",
+        "title": "服务发现、注册、健康检查与负载均衡",
+        "concept": "服务实例地址会变化。注册表维护可用实例，调用方或代理选择目标。轮询、加权轮询、最少连接和哈希各依赖不同负载假设。",
+        "strategy": "结合启动就绪、心跳和主动探测更新路由；正常下线先摘流再等待在途请求完成。长连接和短请求应采用不同的负载判断。",
+        "handling": "实例 CPU 差异很大时查容量权重、连接复用、请求耗时分布和会话黏性。健康检查过严可能把所有实例同时摘除。",
+        "check": "端口可连接，是否足以证明实例可接真实业务？",
+        "answer": "不足。依赖初始化可能未完、线程池已耗尽；要明确就绪语义，同时避免探针过重产生级联故障。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-performance/load-balancing.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/distributed-system/microservices-interview-questions.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-availability/high-availability-system-design.md"
+          }
+        ],
+        "related": [
+          "m11-04",
+          "m11-01"
+        ],
+        "visual": [
+          "注册与就绪",
+          "均衡器分配连接",
+          "下线前摘流"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-dist-11",
+        "title": "网关、RPC、配置中心与版本兼容",
+        "concept": "网关统一接入路由、认证和限流。RPC 负责服务调用契约、编解码和错误处理。配置中心向多实例分发共享配置，二者都可能成为关键依赖。",
+        "strategy": "配置带版本、校验、灰度发布与回滚；客户端保留已验证的最近可用值。接口演进优先添加可选字段，保留原有字段含义和默认行为。",
+        "handling": "发布后少数实例失败，要对齐二进制版本、配置版本和路由结果。网关限流之外，下游仍需自己的资源保护。",
+        "check": "新配置已写入中心，是否等于全网同时生效？",
+        "answer": "不等于。订阅推送、轮询、离线实例和本地校验都会影响生效时间，应能观察各实例已应用的版本。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/distributed-system/api-gateway.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/distributed-system/distributed-configuration-center.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/distributed-system/rpc/rpc-intro.md"
+          }
+        ],
+        "related": [
+          "m06-01",
+          "m11-04"
+        ],
+        "visual": [
+          "配置中心发布版本",
+          "实例校验应用",
+          "汇报生效版本"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-dist-12",
+        "title": "限流、熔断、隔离、降级与负载丢弃",
+        "concept": "限流控制进入速率，熔断在持续失败时暂时停止请求某依赖；隔离为不同工作负载划分资源；降级返回仍有业务意义的较弱结果。",
+        "strategy": "令牌桶可承受有限突发，漏桶更强调平滑；熔断器经历关闭、打开和半开探测。各类调用设置排队上限和截止时间。",
+        "handling": "依赖缓慢导致所有 worker 被占满时，单纯重试会加重故障。隔离高成本请求、快速失败并监控降级命中率，恢复时逐步放量。",
+        "check": "限流返回 429 后每个客户端都立刻无限重试，效果如何？",
+        "answer": "失败请求会放大压力。客户端应遵循重试提示、退避和总预算，服务端也应保护共享瓶颈。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-availability/limit-request.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-availability/fallback-and-circuit-breaker.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-availability/timeout-and-retry.md"
+          }
+        ],
+        "related": [
+          "m11-03",
+          "m04-03"
+        ],
+        "visual": [
+          "限流控制入口",
+          "熔断暂停失败依赖",
+          "半开探测恢复"
+        ],
+        "visual_kind": "flow"
+      },
+      {
+        "id": "infra-dist-13",
+        "title": "容量、压测、冗余、故障域与灾备演练",
+        "concept": "吞吐表示单位时间完成量，延迟分位数描述尾部体验。稳定条件下平均在途数约等于到达率乘平均耗时。冗余需分散故障域才有意义。",
+        "strategy": "以真实校验比例、请求大小和读写混合建压测模型，逐步增加负载观察饱和点。跨实例、机房或区域增加冗余时说明故障转移条件和数据窗口。",
+        "handling": "平均延迟稳定但 P99 上升，检查排队、长尾依赖和资源争用。切换演练应记录失效期间数据损失、恢复时间和回切一致性。",
+        "check": "三台实例都部署在同一台宿主机，能抵御宿主机故障吗？",
+        "answer": "不能。实例数量增加并不自动增加故障域。还需区分实例、宿主、可用区和依赖服务的共因失效。",
+        "refs": [
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-availability/performance-test.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-availability/redundancy.md"
+          },
+          {
+            "repo": "Snailclimb/JavaGuide",
+            "path": "docs/high-availability/high-availability-system-design.md"
+          }
+        ],
+        "related": [
+          "m12-04",
+          "m11-05"
+        ],
+        "visual": [
+          "建立负载模型",
+          "加压测尾延迟",
+          "跨故障域演练恢复"
+        ],
+        "visual_kind": "flow"
+      }
+    ],
+    "after": "m11"
+  }
+]

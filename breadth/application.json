@@ -1,0 +1,2082 @@
+[
+  {
+    "id": "app-python",
+    "title": "Python 值、函数与模块",
+    "summary": "跟踪一个参数从调用处进入函数、被对象持有、再作为结果离开的过程。",
+    "lessons": [
+      {
+        "id": "app-python-01",
+        "title": "值相等、对象身份与可变性",
+        "concept": "变量保存对象的引用。相等比较值，身份比较是否同一对象。整数、字符串不能原地改值；元组不能更换元素，却可能引用可变列表。",
+        "strategy": "判断业务值用相等比较，判断缺省标记 None 用身份比较。给配置嵌套结构设计清楚每一层由谁持有。",
+        "handling": "两个请求互相污染时逐层比较容器和内部元素的身份。浅拷贝只隔离外壳，深拷贝也不能替代对文件、连接等资源的生命周期管理。",
+        "check": "复制字典后，两份 tags 为什么可能一起增加？",
+        "answer": "外层字典已不同，tags 对应的值仍引用同一列表。可为每次请求构造独立的标签列表。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-2-python-core.md"
+          }
+        ],
+        "related": [
+          "m01-01",
+          "m01-04"
+        ],
+        "visual": [
+          "浅拷贝请求模板",
+          "两个字典各有一层外壳",
+          "里面的 tags 仍指同一列表"
+        ]
+      },
+      {
+        "id": "app-python-02",
+        "title": "列表、元组、集合与字典怎么选",
+        "concept": "列表按位置存取；元组适合表示固定记录；集合表达成员关系与去重；字典把键映射到值。字典保留插入顺序，集合不承诺业务排序。",
+        "strategy": "按访问方式选结构：按用户编号找记录用字典，保留重复事件与到达次序用列表；需要可复现展示时显式排序。",
+        "handling": "遇到顺序偶尔变化，检查是否把集合直接序列化。组合键里每个成员都必须可哈希，包含列表的元组不能当字典键。",
+        "check": "要保留第一出现的顺序并去掉重复 ID，怎么安排？",
+        "answer": "按输入顺序遍历，用集合记录见过的 ID，首次出现时加入输出列表。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-2-python-core.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "dsa-questions.md"
+          }
+        ],
+        "related": [
+          "m01-02",
+          "m02-01"
+        ],
+        "visual": [
+          "列表按位置取",
+          "集合查成员",
+          "字典按键取值"
+        ],
+        "visual_kind": "comparison"
+      },
+      {
+        "id": "app-python-03",
+        "title": "位置参数、关键字参数与默认值",
+        "concept": "参数是函数签名上的名字，实参是调用者传来的对象。*args 收集多余位置参数，**kwargs 收集关键字参数。默认表达式在函数定义时求值。",
+        "strategy": "业务接口给容易混淆的布尔开关设为仅限关键字参数。可变默认值用 None 作哨兵，在函数内部新建；需要区别未提供与显式 None 时用专用哨兵。",
+        "handling": "升级函数时先看已有调用形式。给常用位置参数插入新参数会造成旧代码静默绑定错位；默认参数引发跨次污染可用连续两次调用验证。",
+        "check": "将 enable_cache 插到两个旧位置参数之间可能发生什么？",
+        "answer": "旧调用可能仍合法，但原来的第二个实参被绑定到开关。保持旧位置或新增仅限关键字的参数可避免错位。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-2-python-core.md"
+          }
+        ],
+        "related": [
+          "m01-01",
+          "m06-05"
+        ],
+        "visual": [
+          "定义时建立默认值",
+          "调用时绑定实参",
+          "函数内新建本次容器"
+        ]
+      },
+      {
+        "id": "app-python-04",
+        "title": "作用域、闭包与延迟绑定",
+        "concept": "函数读取名字时会沿局部、外层函数、模块全局、内置作用域查找。闭包让内层函数在外层调用结束后仍可读取外层绑定。",
+        "strategy": "把每个租户配置作为工厂函数的参数，再返回只处理该租户的函数。需要修改外层变量绑定时明确使用 nonlocal。",
+        "handling": "循环生成的多个回调都用了最后一个 ID，先查它们是否共享同一外层名字。让每次工厂调用得到单独绑定，或在创建回调时捕获当时的值。",
+        "check": "把三个回调留到循环结束后再运行，为何结果可能相同？",
+        "answer": "它们在执行时读取同一份外层绑定，届时循环变量已到最后一个值。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-2-python-core.md"
+          }
+        ],
+        "related": [
+          "m01-01",
+          "m01-04"
+        ],
+        "visual": [
+          "创建外层绑定",
+          "保存内部回调",
+          "稍后执行时读取绑定"
+        ]
+      },
+      {
+        "id": "app-python-05",
+        "title": "装饰器、包装顺序与元数据",
+        "concept": "装饰器接收原函数并返回替代对象，可在前后统计耗时、检查权限或缓存结果。多个装饰器从靠近原函数的一层向外组合。",
+        "strategy": "把鉴权放在返回受保护结果之前，缓存键带上必要的身份维度。使用 functools.wraps 保留名称和跟踪原函数的线索。",
+        "handling": "日志全显示 wrapper 可先查元数据是否保留；异步函数又被同步包装时，要确认计时覆盖了真正 await 的执行期间。",
+        "check": "计时装饰器只测得创建协程的时间，漏掉了什么？",
+        "answer": "调用异步函数先得到协程对象。包装层还要等待其执行结束，才测得到业务耗时。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-2-python-core.md"
+          },
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          }
+        ],
+        "related": [
+          "m04-02",
+          "m06-02"
+        ],
+        "visual": [
+          "被装饰函数",
+          "内层包装",
+          "外层计时或鉴权"
+        ]
+      },
+      {
+        "id": "app-python-06",
+        "title": "推导式、惰性迭代和一次性消费",
+        "concept": "列表推导式立即构造全部结果；生成器表达式在下游请求下一项时才计算。迭代器通常只有当前位置，读到末尾再迭代就无数据。",
+        "strategy": "输入可能很大时按批读取、逐条转换、分批写入。需要多次遍历时先评估能否重新读取，或只缓存当前小批结果。",
+        "handling": "日志预览先遍历了数据导致主流程为空，可对一次性流只取少量样本并保留这些样本，或者把日志记录放到真实消费路径。",
+        "check": "若最终仍把生成器完整转为列表，峰值内存一定下降吗？",
+        "answer": "结果列表仍需容纳全部元素；只有整条处理链允许分批释放时，惰性才显著降低峰值。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-2-python-core.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "dsa-questions.md"
+          }
+        ],
+        "related": [
+          "m01-03",
+          "m11-01"
+        ],
+        "visual": [
+          "按需产生记录",
+          "逐批转换",
+          "写出后释放小批"
+        ]
+      },
+      {
+        "id": "app-python-07",
+        "title": "异常分类、finally 和资源清理",
+        "concept": "捕获异常可把技术故障转换成调用方可理解的失败。finally 用于清理；上下文管理器把获取与释放配成一对。",
+        "strategy": "把输入错误、资源不存在、依赖故障分开处理。在边界处记录异常链，连接和文件用 with 或 async with 归还，失败后让事务回滚。",
+        "handling": "吞掉异常再返回空集合会把“查询失败”伪装成“没有记录”。遇到空响应先追踪错误路径和 HTTP 状态，再看查询条件。",
+        "check": "为什么不在 finally 里返回固定成功值？",
+        "answer": "它可能覆盖原返回值或抑制正在传播的异常，调用方会误以为操作完成。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-2-python-core.md"
+          },
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          }
+        ],
+        "related": [
+          "m01-05",
+          "m07-04"
+        ],
+        "visual": [
+          "获取文件或连接",
+          "正常返回或异常传播",
+          "退出上下文并释放"
+        ]
+      },
+      {
+        "id": "app-python-08",
+        "title": "编码、字节流和结构化序列化",
+        "concept": "字符串表示文本，bytes 表示字节；字符编码规定二者如何转换。JSON 还规定值的结构，不能自动确定日期、十进制定点数等领域类型。",
+        "strategy": "对外声明 UTF-8 与字段类型，金额采用约定精度的整数或十进制字符串，时间带时区；流式输入让增量解码器保留半个字符。",
+        "handling": "遇到中文乱码，检查生产端编码、网络字节、解码位置。将同一串错误文本多次编码解码通常会让原始问题更难定位。",
+        "check": "同一段 UTF-8 文本按网络块分别解码，为何第二次可能报错？",
+        "answer": "网络块可能把一个多字节字符切开。需要跨块保留尚未解码的字节。",
+        "refs": [
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          },
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          }
+        ],
+        "related": [
+          "m05-03",
+          "m05-05"
+        ],
+        "visual": [
+          "网络字节块",
+          "UTF-8 增量解码",
+          "JSON 解析成字段"
+        ]
+      },
+      {
+        "id": "app-python-09",
+        "title": "模块导入、包边界与依赖锁定",
+        "concept": "模块是可导入的命名空间；包组织多个模块。导入时顶层代码可能执行。依赖声明描述允许范围，锁文件记录选定版本及依赖组合。",
+        "strategy": "业务模块通过清楚的公共接口协作。把连接初始化放进应用启动生命周期；用干净环境安装锁定依赖验证可复现启动。",
+        "handling": "偶发循环导入时画出依赖方向，将共享类型放进更底层模块。排查本地正常、部署失败时对比解释器、平台与锁文件。",
+        "check": "为何在每个模块顶层都创建数据库连接会影响测试？",
+        "answer": "仅导入模块就访问外部系统，替换依赖太晚，也可能重复占用连接。",
+        "refs": [
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          }
+        ],
+        "related": [
+          "m06-01",
+          "m11-04"
+        ],
+        "visual": [
+          "解释器与锁文件",
+          "安装相容依赖",
+          "通过入口建立外部资源"
+        ]
+      },
+      {
+        "id": "app-python-10",
+        "title": "类型注解、Protocol 与运行时校验",
+        "concept": "类型注解帮助编辑器和静态检查器推断程序约束。Protocol 描述对象应提供的行为，TypedDict 描述键结构，泛型保留容器元素与返回值的类型关系。",
+        "strategy": "业务层使用最小行为接口，例如只要求存储对象有 save 方法；不可信输入在 HTTP 边界用显式模型校验，再传给业务函数。",
+        "handling": "只有类型注解的函数仍可能在运行时收到字符串。若测试发现非法字段，检查实际调用是否经过验证入口，以及是否启用了预期的严格规则。",
+        "check": "把请求体注解为普通 TypedDict，能自动替所有调用方校验吗？",
+        "answer": "注解自身不执行验证。框架入口可按自己的规则解析，普通 Python 调用仍需运行时校验。",
+        "refs": [
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          },
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          }
+        ],
+        "related": [
+          "m06-01",
+          "m06-05"
+        ],
+        "visual": [
+          "接口收到原始输入",
+          "运行时校验形状",
+          "业务层依赖 Protocol"
+        ]
+      }
+    ],
+    "after": "m01"
+  },
+  {
+    "id": "app-objects",
+    "title": "面向对象与设计取舍",
+    "summary": "从属性查找、继承与组合出发，解释后端代码为什么便于替换或扩展。",
+    "lessons": [
+      {
+        "id": "app-objects-01",
+        "title": "实例、类属性与三种方法",
+        "concept": "每个实例可以保存自己的状态。类属性由类提供，普通实例方法绑定 self，类方法绑定 cls，静态方法没有隐式接收者。",
+        "strategy": "把每个用户的任务列表放在实例上。第二种构造方式可用类方法返回 cls(...)，让子类复用；无状态转换可以是普通函数。",
+        "handling": "多名用户看到同一份历史时检查可变类属性；实例上同名赋值可能遮蔽类属性，原地 append 却仍修改共享列表。",
+        "check": "两个对象分别执行 self.tags.append，为什么会影响同一个值？",
+        "answer": "若实例未设置 tags，查找落到类上的那张共享列表。构造时为每个实例新建列表即可隔离。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-2-python-core.md"
+          }
+        ],
+        "related": [
+          "m01-01",
+          "m04-05"
+        ],
+        "visual": [
+          "访问实例属性",
+          "实例未设置 tags",
+          "查到类的共享列表"
+        ],
+        "visual_kind": "comparison"
+      },
+      {
+        "id": "app-objects-02",
+        "title": "封装、property 与描述符",
+        "concept": "对象把状态和允许的操作放在一起。描述符是实现属性读取、赋值等协议的对象，property 与绑定方法都借助属性协议工作。",
+        "strategy": "把简单存储字段逐步升级为带验证的 property，外部仍用属性语法；有 I/O 的昂贵动作使用名称清楚的方法，以免读取字段时意外发请求。",
+        "handling": "属性访问递归报错时查 getter 是否又读了同名 property，可用独立内部字段。调试查找行为时分清实例字典、类及其描述符。",
+        "check": "为什么 x.name 看起来只读一个值，却可能运行 Python 逻辑？",
+        "answer": "类上的 name 可能是 property，其描述符在读取时调用 getter。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-2-python-core.md"
+          }
+        ],
+        "related": [
+          "m01-01",
+          "m01-05"
+        ],
+        "visual": [
+          "读取 x.name",
+          "命中 property 描述符",
+          "执行 getter 返回结果"
+        ]
+      },
+      {
+        "id": "app-objects-03",
+        "title": "继承、MRO 与 super",
+        "concept": "子类沿方法解析顺序 MRO 查找方法。Python 多继承使用 C3 线性化；super 从当前类之后沿实际对象的 MRO 继续查找。",
+        "strategy": "少量职责清晰的 mixin 可共享行为。采用协作式继承时让各层接受兼容参数并调用 super，使初始化链只走一遍。",
+        "handling": "菱形继承里某段初始化重复或缺失，先打印类型的 MRO，再检查某层是否直接调用祖先或未继续传递。",
+        "check": "在多继承中，super().save() 一定调用源文件中写出的第一个父类吗？",
+        "answer": "它依实际对象的 MRO，从定义当前方法的类之后寻找下一个实现；组合后的类顺序会影响目标。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-2-python-core.md"
+          }
+        ],
+        "related": [
+          "m01-01",
+          "m06-01"
+        ],
+        "visual": [
+          "取得实际类型的 MRO",
+          "定位当前方法所在类",
+          "super 继续向后找实现"
+        ]
+      },
+      {
+        "id": "app-objects-04",
+        "title": "鸭子类型、抽象基类与多态",
+        "concept": "多态表示调用方使用同一操作，具体对象给出各自行为。鸭子类型按行为协作，抽象基类能声明子类需要实现的接口。",
+        "strategy": "将短信和邮件都表示为能 send 的渠道；若需要约束可用 Protocol 进行静态检查，或用抽象方法约束具体子类的构造。",
+        "handling": "接口形式对齐仍可能语义不一致。针对所有实现复用一组契约测试，覆盖失败返回、幂等和超时等行为。",
+        "check": "两种通知器都能 send，就能任意互换吗？",
+        "answer": "还要明确成功的含义、重试条件及错误约定，否则业务层通过类型检查也会做出错误决策。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-2-python-core.md"
+          },
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          }
+        ],
+        "related": [
+          "m06-05",
+          "m10-03"
+        ],
+        "visual": [
+          "业务调用 send",
+          "可替换不同通知通道",
+          "契约测试核对失败语义"
+        ]
+      },
+      {
+        "id": "app-objects-05",
+        "title": "组合、策略、工厂与适配器",
+        "concept": "组合让一个对象持有另一个对象提供的能力。策略把可替换的算法拆开；工厂集中创建对象；适配器翻译不兼容的接口。",
+        "strategy": "不同租户采用不同计价策略时，把策略作为依赖传入订单服务。接第三方 SDK 时，用适配器把外部错误翻译成项目的错误类型。",
+        "handling": "到处出现按供应商分支时，先确认差异是创建、调用约定还是业务算法，再抽出对应边界，避免为了模式名制造更多层。",
+        "check": "替换邮件供应商时，什么代码最适合集中变化？",
+        "answer": "与供应商字段、鉴权配置、错误码和调用协议有关的适配层；业务层仍依赖统一发送契约。",
+        "refs": [
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-2-python-core.md"
+          }
+        ],
+        "related": [
+          "m06-01",
+          "m06-05"
+        ],
+        "visual": [
+          "工厂创建供应商对象",
+          "适配器翻译接口",
+          "业务只依赖发送契约"
+        ]
+      },
+      {
+        "id": "app-objects-06",
+        "title": "相等、哈希与数据对象",
+        "concept": "自定义对象可定义值相等和哈希。用于字典键的对象要求其哈希在键存活期间稳定，且相等对象的哈希值一致。数据类可自动生成比较及构造逻辑。",
+        "strategy": "把用户编号、日期等稳定字段组成不可变键。展示名等会变的属性留在值里；数据类的可变字段要用每实例工厂创建。",
+        "handling": "若插入后难以查回对象，检查参与哈希的字段是否在使用期间改变。冻结外层数据类也不能自动冻结其内部容器。",
+        "check": "只用用户昵称作为缓存键，会同时遇到哪两类问题？",
+        "answer": "不同用户会撞业务身份，改昵称也导致旧条目失联；选稳定用户 ID 并明确租户范围。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-2-python-core.md"
+          },
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          }
+        ],
+        "related": [
+          "m01-02",
+          "m09-02"
+        ],
+        "visual": [
+          "保存哈希键",
+          "保持参与哈希的字段稳定",
+          "同值查询命中原条目"
+        ]
+      },
+      {
+        "id": "app-objects-07",
+        "title": "解释器、对象寿命与内存分析",
+        "concept": "以 CPython 为例，引用计数通常能及时发现无引用对象，循环垃圾回收补充处理某些环。进程占用还包含解释器分配器、扩展库和缓冲区。",
+        "strategy": "将“仍在用的对象增长”和“分配器保留已释放内存”分开观察。在同负载下采集多次对象分配快照，关联缓存大小和处理队列。",
+        "handling": "系统显示的常驻内存没回落不能单独证明泄漏。若随重复请求一直增长，再查无上限缓存、连接未关闭或回调持有大对象。",
+        "check": "删除一个大列表变量，能保证操作系统马上看到等量可用内存吗？",
+        "answer": "其他引用可能保留对象；即使对象被回收，进程分配器也可能保留内存以供后续复用。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-2-python-core.md"
+          },
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          }
+        ],
+        "related": [
+          "m01-04",
+          "m03-02"
+        ],
+        "visual": [
+          "请求结束",
+          "检查存活引用与对象快照",
+          "再比较进程常驻内存"
+        ]
+      }
+    ],
+    "after": "m01"
+  },
+  {
+    "id": "app-parallel",
+    "title": "并发、超时与执行资源",
+    "summary": "按工作负载选并发模型，说明任务在等待谁，以及失败后由谁收尾。",
+    "lessons": [
+      {
+        "id": "app-parallel-01",
+        "title": "并发、并行与工作负载",
+        "concept": "并发让多个任务在一段时间内交替推进；并行意味着同一时刻实际执行多个工作。I/O 密集任务多在等待，CPU 密集任务多在计算。",
+        "strategy": "先测墙钟时间、CPU 时间和外部等待比例。阻塞客户端可用有界线程池，异步客户端可用事件循环，纯 Python 重计算可考虑进程池。",
+        "handling": "吞吐低时先定位瓶颈。扩大线程池若只增加排队或上下文切换，应降低并发并检查下游容量。",
+        "check": "为什么把等待数据库的任务分给更多 CPU 核未必加速？",
+        "answer": "瓶颈可能是连接池、锁或慢查询；增加计算能力无法缩短这些等待。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-2-python-core.md"
+          },
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          }
+        ],
+        "related": [
+          "m03-01",
+          "m04-01"
+        ],
+        "visual": [
+          "拆分 CPU 与等待时间",
+          "匹配协程、线程或进程",
+          "实测吞吐和下游容量"
+        ]
+      },
+      {
+        "id": "app-parallel-02",
+        "title": "协程、任务、Future 与结构化并发",
+        "concept": "调用 async def 先得到协程对象，await 等待其结果；Task 将协程交给事件循环调度，Future 表示将来可完成的结果。任务组把子任务的寿命约束在一段范围内。",
+        "strategy": "互不依赖的检索请求可并发启动，再在同一作用域汇总。任务组中某任务出现未处理的普通异常时，会取消其余任务并等待收尾。",
+        "handling": "后台任务异常无人读取时查创建位置及引用。要对每个下游失败独立降级，可在该子任务内部把预期异常转换为明确的缺失结果。",
+        "check": "连续写两个 await 会天然并行吗？",
+        "answer": "如果第二个调用直到第一个完成才开始，二者仍串行；需先调度可独立执行的任务。",
+        "refs": [
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          },
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          }
+        ],
+        "related": [
+          "m04-02",
+          "m04-04"
+        ],
+        "visual": [
+          "创建协程对象",
+          "Task 加入事件循环",
+          "任务组等待或取消收尾"
+        ]
+      },
+      {
+        "id": "app-parallel-03",
+        "title": "线程池、进程池与跨进程代价",
+        "concept": "线程共享进程内存，进程拥有独立地址空间。线程池减少反复创建线程的开销，进程池能利用多核，但参数和结果常要序列化传输。",
+        "strategy": "文件或同步网络操作移出事件循环；CPU 任务分成足够大的批以摊薄传输开销。在 Windows 上通过可导入模块及主入口保护创建进程。",
+        "handling": "小任务变慢时对比串行耗时和序列化、排队时间。数据库连接等活动资源通常应由各进程自己创建。",
+        "check": "把 100 MB 数据传给进程只做一次加法，会遇到什么取舍？",
+        "answer": "复制或序列化的代价远高于加法；可把计算移到数据所在进程或改为批处理。",
+        "refs": [
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-2-python-core.md"
+          }
+        ],
+        "related": [
+          "m04-01",
+          "m03-01"
+        ],
+        "visual": [
+          "提交工作到执行池",
+          "等待或跨进程传输数据",
+          "汇总结果及错误"
+        ]
+      },
+      {
+        "id": "app-parallel-04",
+        "title": "锁、信号量、条件变量与队列",
+        "concept": "互斥锁保护共享状态；信号量控制可同时占用资源的数量；条件变量让任务等到特定状态；队列在生产者和消费者间搬运工作。",
+        "strategy": "减库存要保护读取与更新的整体操作，限制模型并发用信号量，等待新任务可用阻塞队列。跨进程约束需要共享存储或协调服务。",
+        "handling": "写线程持续等待读线程时检查持锁时长与执行顺序。条件等待被唤醒后仍要重新检查条件，避免唤醒时资源已被其他任务取走。",
+        "check": "4 个 worker 各设 10 个并发槽，能保证全局最多 10 吗？",
+        "answer": "各自的限制只有本进程有效，全局可能到 40。可分摊额度或建立统一限额。",
+        "refs": [
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          },
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          }
+        ],
+        "related": [
+          "m03-03",
+          "m04-03"
+        ],
+        "visual": [
+          "写共享值用锁",
+          "占用槽位用信号量",
+          "交接工作用有界队列"
+        ],
+        "visual_kind": "comparison"
+      },
+      {
+        "id": "app-parallel-05",
+        "title": "超时预算、重试与取消传播",
+        "concept": "客户端期限是整次请求的时间预算，连接、读取、排队各有不同耗时。取消协程是协作式信号；已进入线程或下游的动作未必同步停止。",
+        "strategy": "把剩余期限传给下游，为清理预留时间。仅在安全且预算足够时重试，加入退避抖动，对有副作用的操作使用可核对的请求编号。",
+        "handling": "上游超时而下游仍计费，应检查 SDK 支持的取消接口与状态查询；先核实结果，再决定补发或让任务转入人工处理。",
+        "check": "一个总期限 2 秒的接口能让三个串行下游分别等待 2 秒吗？",
+        "answer": "那样最坏会超过总期限。每次调用前按剩余时间计算上限，同时考虑排队与响应传输。",
+        "refs": [
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-6-system-design-coding.md"
+          }
+        ],
+        "related": [
+          "m04-04",
+          "m06-04"
+        ],
+        "visual": [
+          "总期限",
+          "每跳计算剩余预算",
+          "失败后判断是否安全重试"
+        ]
+      },
+      {
+        "id": "app-parallel-06",
+        "title": "生产者消费者、有界队列与优雅退出",
+        "concept": "生产速度持续超过消费速度时，积压会增长，占用内存并拖长延迟。有界队列把容量限制变成显式处理点。",
+        "strategy": "队列满时暂停生产、快速拒绝或按业务优先级降级。发布时先停止接新任务，给在途任务限时收尾，持久任务交由队列重新调度。",
+        "handling": "CPU 低但队列越来越长时查消费者是否在等待连接池或限流；同时观察最老消息年龄，避免队列个数掩盖超大任务。",
+        "check": "优雅退出时立即确认所有尚未执行的消息会怎样？",
+        "answer": "进程退出后这些任务可能丢失。仅确认已完成并可靠保存结果的消息，剩余任务按队列语义恢复。",
+        "refs": [
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-5-llm-huggingface-celery-aws.md"
+          }
+        ],
+        "related": [
+          "m10-02",
+          "m11-04"
+        ],
+        "visual": [
+          "生产者提交",
+          "有界队列限流或暂停",
+          "消费者完成后确认"
+        ]
+      }
+    ],
+    "after": "m04"
+  },
+  {
+    "id": "app-algorithms",
+    "title": "数据结构与算法选型",
+    "summary": "围绕访问方式、规模上限和边界案例选方案，并能口头说明时间和空间代价。",
+    "lessons": [
+      {
+        "id": "app-algorithms-01",
+        "title": "时间复杂度、空间复杂度与摊还成本",
+        "concept": "复杂度描述输入增大时操作量如何增长。平均、最坏和摊还的口径不同。动态数组扩容时会偶尔复制全部元素，但一长串追加的平均代价仍可接近常数。",
+        "strategy": "先定义 n 是记录数还是字符数，再数最深层循环和额外容器。选数据结构时同时考虑内存局部性、常数和数据分布。",
+        "handling": "小样本跑分不能证明渐近优势。按几何级数扩大数据规模，区分初始化开销、核心操作和输出本身的成本。",
+        "check": "把一百万行都返回给调用者，能承诺整体 O(1) 吗？",
+        "answer": "即使定位第一行是常数时间，输出一百万行本身也至少需要与输出长度相应的时间。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "dsa-questions.md"
+          }
+        ],
+        "related": [
+          "m02-01",
+          "m12-04"
+        ],
+        "visual": [
+          "确定输入规模 n",
+          "拆出核心循环及输出成本",
+          "观察 n 翻倍后的耗时"
+        ]
+      },
+      {
+        "id": "app-algorithms-02",
+        "title": "数组、链表、栈与双端队列",
+        "concept": "数组适合按索引跳转，链表靠指针逐个访问。栈后进先出，队列先进先出；双端队列支持从两端高效操作。",
+        "strategy": "深度优先可用显式栈，按到达顺序调度用队列，滑动区间需要移除头部时可用 deque。已知链表节点时局部摘除很快，寻找该节点仍要付成本。",
+        "handling": "用列表反复移除首项会频繁移动元素。排查吞吐随积压快速下降时，检查每次入队或出队的数据搬移量。",
+        "check": "为何链表插入“常数时间”不等于按下标插入也常数时间？",
+        "answer": "必须先找到插入位置，按下标走链表通常需要线性遍历。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "dsa-questions.md"
+          }
+        ],
+        "related": [
+          "m02-03",
+          "m02-02"
+        ],
+        "visual": [
+          "按下标读用数组",
+          "后进先出用栈",
+          "双端读写用 deque"
+        ],
+        "visual_kind": "comparison"
+      },
+      {
+        "id": "app-algorithms-03",
+        "title": "哈希、排序与双指针",
+        "concept": "哈希用额外内存快速检查“见过没有”。排序先建立顺序，再用两个指针收缩候选区间。两种方案对额外内存和原次序的影响不同。",
+        "strategy": "两数之和需要保留原下标时存值到下标的映射；若输入已有序，可从两端逐步移动。去重时先说清是否需要保留首次顺序。",
+        "handling": "只有一个元素却用它凑出两份时，检查处理顺序：先查互补值再把当前元素放入映射，或显式确认下标不同。",
+        "check": "无序数据只有少量内存，能直接用双指针做两数之和吗？",
+        "answer": "双指针的排除依据依赖有序性，先排序并考虑是否允许改变输入、如何保留原始下标。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "dsa-questions.md"
+          }
+        ],
+        "related": [
+          "m02-01",
+          "m01-02"
+        ],
+        "visual": [
+          "查询已见互补值",
+          "命中则返回两个不同下标",
+          "未命中才记录当前项"
+        ]
+      },
+      {
+        "id": "app-algorithms-04",
+        "title": "前缀和、差分与区间合并",
+        "concept": "前缀和把区间累加变为两个边界值之差；差分记录每个位置相对上一位置的改变。区间合并先按起点排序，再维护当前覆盖终点。",
+        "strategy": "多次查询固定数据的区间总数可预计算前缀和；批量增加时间段容量可先更新两个差分边界，最后还原。统一采用半开区间便于解释边界。",
+        "handling": "报告多算一天时，画出只有一天的区间和相邻两个区间，检查端点是包含还是排除，并验证空区间。",
+        "check": "对 10 到 12 点与 12 到 13 点的预约如何判断冲突？",
+        "answer": "若定义为半开区间 [10,12)、[12,13)，它们共享边界但占用时段不重叠。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "dsa-questions.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-6-system-design-coding.md"
+          }
+        ],
+        "related": [
+          "m02-02",
+          "m02-04"
+        ],
+        "visual": [
+          "明确半开区间",
+          "预处理前缀或差分边界",
+          "还原指定时段结果"
+        ]
+      },
+      {
+        "id": "app-algorithms-05",
+        "title": "栈和单调结构",
+        "concept": "普通栈记录尚未闭合的上下文，例如括号。单调栈或单调队列按值维持候选顺序，已确定不会更优的元素只需淘汰一次。",
+        "strategy": "要找右侧第一个更大值，从左到右维护待匹配下标。窗口最大值则同时检查下标是否已离开窗口和尾部候选是否已被支配。",
+        "handling": "全相等输入最容易暴露“严格更大”和“大于等于”的混淆；保存下标比只保存值更方便判断过期。",
+        "check": "为何单调栈内有循环，总耗时还能是 O(n)？",
+        "answer": "每个元素最多入栈一次、出栈一次，所有循环体的总操作数仍与元素数线性相关。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "dsa-questions.md"
+          }
+        ],
+        "related": [
+          "m02-02",
+          "m02-03"
+        ],
+        "visual": [
+          "读入新下标",
+          "移除确定无用的候选",
+          "保留未匹配元素"
+        ]
+      },
+      {
+        "id": "app-algorithms-06",
+        "title": "树、二叉搜索树、堆与 Top K",
+        "concept": "树表达层级。二叉搜索树有左右大小顺序，但严重倾斜时查询可退化成线性。堆只保证父子之间满足优先级关系，适合反复取极值。",
+        "strategy": "流式保留最大的 K 个数，可维护最多 K 个候选的小顶堆。要输出排序后的全部数据仍需额外排序或逐个弹出。",
+        "handling": "误以为堆底层数组全局有序会得到错误排名；二叉搜索树测试要加入连续递增输入和重复键，说明更新策略。",
+        "check": "只求十个最大值，为什么不必保存所有输入？",
+        "answer": "堆中保留当前十个候选，新数超过最小候选才替换，额外空间随 K 增长。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "dsa-questions.md"
+          }
+        ],
+        "related": [
+          "m02-04",
+          "m09-01"
+        ],
+        "visual": [
+          "装满 K 个候选",
+          "后续数和堆顶比较",
+          "只替换更小的候选"
+        ]
+      },
+      {
+        "id": "app-algorithms-07",
+        "title": "图遍历、拓扑序与最短路",
+        "concept": "图用节点和边表达关系。BFS 按层扩展，DFS 沿一条路径深入。拓扑排序用于有向无环依赖；不同边权会改变最短路选法。",
+        "strategy": "无权图按边数找最近节点用 BFS；非负边权可用 Dijkstra。任务先后依赖可反复取入度为零的节点。",
+        "handling": "遍历停不下来先查访问标记；拓扑结果少于节点数说明有环或被环阻塞。BFS 在有权图一般不能保证总成本最小。",
+        "check": "依赖图有多个入度零任务，能否只有唯一合法调度顺序？",
+        "answer": "当前若有多个可选节点，就可能产生不同拓扑序；只要每条先决关系都满足便合法。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "dsa-questions.md"
+          }
+        ],
+        "related": [
+          "m02-05",
+          "m10-01"
+        ],
+        "visual": [
+          "选择无权或带权最短路",
+          "维护访问或距离状态",
+          "用队列或优先队列推进"
+        ]
+      },
+      {
+        "id": "app-algorithms-08",
+        "title": "递归、回溯、贪心和动态规划",
+        "concept": "递归把问题缩小到子问题；回溯枚举可选分支并撤销现场。贪心需要说明局部决定为何不会损害最优解；动态规划复用重叠子问题的结果。",
+        "strategy": "列出状态含义、转移、初始值和计算顺序。选择组合用回溯时先估计候选数，能证明分支无解时再剪枝。",
+        "handling": "缓存键若遗漏影响结果的条件，会把不同子问题合并。用很小的输入与穷举结果对照，再考虑压缩状态空间。",
+        "check": "零钱面值为 1、3、4，凑 6 时总选最大面值会怎样？",
+        "answer": "贪心选 4+1+1 共三枚，3+3 只需两枚。该面值系统需要其他策略，例如按金额求最优子问题。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "dsa-questions.md"
+          }
+        ],
+        "related": [
+          "m02-05",
+          "m02-04"
+        ],
+        "visual": [
+          "定义子问题",
+          "列选择与转移",
+          "缓存最优结果"
+        ]
+      },
+      {
+        "id": "app-algorithms-09",
+        "title": "排序稳定性、外部排序与二分边界",
+        "concept": "稳定排序保留相同键之间的原相对顺序。二分查找要求判定结果沿区间单调。数据大过内存时可分块排序，再多路归并有序块。",
+        "strategy": "排行榜先定义稳定的并列规则。查找第一个达到阈值的时间点时明确维护左闭右开区间，用“最小满足位置”解释结束条件。",
+        "handling": "结果顺序跨页漂移，检查排序是否有唯一兜底键；有重复值时验证找的是任一匹配、首个匹配还是最后一个匹配。",
+        "check": "相同评分按到达先后排序，稳定排序何时有帮助？",
+        "answer": "当原输入已有到达顺序，按评分稳定排序可保留并列项先后；跨批次结果仍需显式次级键。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "dsa-questions.md"
+          },
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          }
+        ],
+        "related": [
+          "m02-04",
+          "m06-03"
+        ],
+        "visual": [
+          "对齐并列顺序",
+          "分块排序与归并",
+          "二分定位边界"
+        ]
+      },
+      {
+        "id": "app-algorithms-10",
+        "title": "位运算与权限标志",
+        "concept": "整数的各个位可以记录相互独立的开关。按位与检查共同开启的位，按位或合并标志，异或表示位差异。位集合节省空间但依赖一致的位号定义。",
+        "strategy": "为只读、编辑等标志指定不重叠的位，区分“具有任一权限”和“具有全部权限”。长期持久化的位值要版本化并记录含义。",
+        "handling": "新增标志后旧数据解释错误，检查是否复用了已有位、比较了整个整数或符号位处理不一致。对象级访问控制还需检查资源归属。",
+        "check": "用户掩码与必需掩码的按位与非零，就证明具备全部权限吗？",
+        "answer": "只证明至少有一位重合。验证全部权限需检查按位与的结果等于必需掩码。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "dsa-questions.md"
+          },
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          }
+        ],
+        "related": [
+          "m06-02",
+          "m01-02"
+        ],
+        "visual": [
+          "为权限分配位号",
+          "按位与取得交集",
+          "比较全部必需位"
+        ]
+      }
+    ],
+    "after": "m02"
+  },
+  {
+    "id": "app-httpapi",
+    "title": "Web API 契约、身份与校验",
+    "summary": "从客户端看到的请求、响应、错误与身份边界讲清接口怎样演进。",
+    "lessons": [
+      {
+        "id": "app-httpapi-01",
+        "title": "资源、CRUD、方法与状态码",
+        "concept": "资源是可识别的业务对象。常见 CRUD 为创建、读取、更新、删除。HTTP 方法和状态码让调用者预判语义，例如成功创建可返回 201 与地址，接收异步任务可返回 202。",
+        "strategy": "完整替换和局部修改分别设计输入；按字段定义缺失、空值、清空的含义。创建任务返回 ID，另提供查询当前状态的稳定入口。",
+        "handling": "接口返回 200 但操作失败会干扰重试和监控。区分输入错误、身份问题、资源不存在、冲突和服务故障，给出稳定可处理的错误码。",
+        "check": "PATCH 缺少 description 与显式传 null 应视为一回事吗？",
+        "answer": "取决于契约。通常缺少表示保持原值，显式 null 表示清空可空字段，应在验证模型里保留这种区别。",
+        "refs": [
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-3-django-drf.md"
+          }
+        ],
+        "related": [
+          "m05-04",
+          "m06-04"
+        ],
+        "visual": [
+          "请求方法与资源路径",
+          "执行创建或更新",
+          "状态码加可处理的响应体"
+        ]
+      },
+      {
+        "id": "app-httpapi-02",
+        "title": "路径、查询、请求头与请求体",
+        "concept": "路径标识资源；查询参数常用于过滤、排序和分页；请求头承载协商、认证等元信息；消息体承载结构化数据或文件内容。",
+        "strategy": "分页大小验证上限，排序字段使用允许清单。资源归属和租户身份从已认证上下文读取，不采用用户能任意填写的字段作为授权依据。",
+        "handling": "请求返回无法解析或 422，先对照媒体类型、JSON 层次、字段位置及验证错误路径；记录诊断信息时隐藏敏感值。",
+        "check": "为什么在浏览器地址中传访问令牌不合适？",
+        "answer": "URL 常进入历史记录、日志或分享链接。按方案使用受保护的请求头或安全 Cookie，并对日志脱敏。",
+        "refs": [
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          }
+        ],
+        "related": [
+          "m06-01",
+          "m06-02"
+        ],
+        "visual": [
+          "路径识别对象",
+          "查询控制筛选分页",
+          "请求体传递结构化内容"
+        ],
+        "visual_kind": "comparison"
+      },
+      {
+        "id": "app-httpapi-03",
+        "title": "输入模型、输出模型与 OpenAPI",
+        "concept": "运行时校验将外部数据转换成符合约定的类型，序列化将内部对象投影为响应。OpenAPI 描述端点与模型，方便生成文档和调用客户端。",
+        "strategy": "对创建、局部更新、公开响应分设模型，用长度范围、枚举及跨字段规则约束输入。响应只投影承诺公开的字段。",
+        "handling": "请求能解析但业务无效时检查数值范围和状态转换。契约变更先比较生成规范，并用旧客户端验证缺省值和扩展字段处理。",
+        "check": "数据库模型新增内部审核备注，为什么不应自动出现在响应里？",
+        "answer": "持久化字段未必是公开契约。显式输出模型能限制外泄，同时避免内部重构破坏客户端。",
+        "refs": [
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          },
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          }
+        ],
+        "related": [
+          "m06-01",
+          "m06-05"
+        ],
+        "visual": [
+          "原始请求",
+          "字段及跨字段校验",
+          "公开输出模型序列化"
+        ]
+      },
+      {
+        "id": "app-httpapi-04",
+        "title": "分页、条件过滤、排序与版本兼容",
+        "concept": "偏移分页简单，深页代价和并发插入可能导致漂移；游标分页依赖稳定顺序。接口版本描述调用方依赖的字段与行为。",
+        "strategy": "给游标附带排序方向和最后一行的完整排序键，过滤条件需与游标一致。新增字段先可选，再结合实际客户端迁移逐步收紧。",
+        "handling": "客户端翻页出现重复，重放同时间戳行和翻页间插入。增加唯一兜底键，并明确是否要求整个翻页过程共享快照。",
+        "check": "游标分页是否自动保证跨页看到同一时刻的数据？",
+        "answer": "它稳定了从某个位置继续读取的方法。若数据本身持续变化，需要另行设计快照或版本界限。",
+        "refs": [
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-3-django-drf.md"
+          }
+        ],
+        "related": [
+          "m06-03",
+          "m08-02"
+        ],
+        "visual": [
+          "确定筛选条件",
+          "按时间和唯一 ID 排序",
+          "将最后的完整排序键编码为游标"
+        ]
+      },
+      {
+        "id": "app-httpapi-05",
+        "title": "Cookie、Session、JWT 与撤销",
+        "concept": "Cookie 是浏览器保存并随符合条件的请求发送数据的机制。Session 可将状态保存在服务端，Cookie 只携带会话标识。签名 JWT 可携带声明，签名不提供保密性。",
+        "strategy": "按撤销需求选择服务端会话、短期访问令牌和可撤销刷新令牌。验证令牌签名、算法约定、有效期、签发者和受众，再做资源权限判断。",
+        "handling": "用户注销后令牌仍可用时，确认清除本地凭据与服务器撤销的边界；将敏感会话变更纳入审计，同时避免记录完整令牌。",
+        "check": "拿到有效签名 JWT 后，还能直接读取任意 task_id 吗？",
+        "answer": "令牌证明的是特定上下文中的身份或声明，服务仍要核对租户、角色及目标任务的归属。",
+        "refs": [
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-3-django-drf.md"
+          }
+        ],
+        "related": [
+          "m06-02",
+          "m09-02"
+        ],
+        "visual": [
+          "提交凭据",
+          "验证会话或令牌",
+          "按租户与资源做授权"
+        ]
+      },
+      {
+        "id": "app-httpapi-06",
+        "title": "OAuth、OIDC、RBAC 与 ABAC",
+        "concept": "OAuth 讨论客户端被授权访问哪些资源；OIDC 在其上定义身份信息。RBAC 按角色分配权限，ABAC 可把资源、主体和环境属性纳入决定。",
+        "strategy": "登录时使用可信身份提供方及其标准客户端，授权时把动作和对象一起检查。粗粒度角色与租户归属、订单状态等属性可共同决定是否允许操作。",
+        "handling": "看到 403 时分别核对令牌 scope、用户角色、资源租户和状态。给每种拒绝原因记录内部可追踪信息，同时控制公开细节。",
+        "check": "“是审核员”为什么仍可能不能审核这条工单？",
+        "answer": "该角色可能仅对本租户且处于待审核状态的工单生效；资源和操作条件也需满足。",
+        "refs": [
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          },
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          }
+        ],
+        "related": [
+          "m06-02",
+          "m06-05"
+        ],
+        "visual": [
+          "取得身份和 scope",
+          "核对角色与目标操作",
+          "检查租户及状态属性"
+        ]
+      },
+      {
+        "id": "app-httpapi-07",
+        "title": "浏览器同源、CORS 与 CSRF 防护",
+        "concept": "源由协议、主机、端口共同决定。浏览器根据 CORS 响应控制脚本跨源访问；基于 Cookie 的状态修改还需考虑浏览器自动携带凭据带来的请求伪造风险。",
+        "strategy": "仅允许实际前端来源及所需方法、请求头。按凭据方案配置 SameSite、Secure、HttpOnly 等属性，并在适用的状态修改操作验证 CSRF 令牌或可信来源。",
+        "handling": "浏览器跨域报错而服务端日志显示已收到请求时，分别检查预检、响应头、是否带凭据和应用自身鉴权，避免把 CORS 当作权限控制。",
+        "check": "为什么用命令行调用成功不能证明浏览器跨域配置正确？",
+        "answer": "同源和预检规则由浏览器执行。命令行工具通常不会替浏览器实施这些读取限制。",
+        "refs": [
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          },
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          }
+        ],
+        "related": [
+          "m05-01",
+          "m06-02"
+        ],
+        "visual": [
+          "浏览器携带凭据",
+          "服务端检查来源与请求意图",
+          "响应按来源规则允许读取"
+        ]
+      },
+      {
+        "id": "app-httpapi-08",
+        "title": "幂等、并发更新与条件请求",
+        "concept": "重复请求的业务效果稳定称为幂等。乐观并发控制给资源携带版本，在写入时核对读取时版本，防止较旧编辑覆盖新值。",
+        "strategy": "对创建类请求使用有作用域的请求键，数据库唯一约束防止竞争。更新资源可返回 ETag，并要求 If-Match 或显式 version 参与条件写入。",
+        "handling": "客户端超时后先用请求键查询结果。相同键却不同载荷应按契约拒绝；版本不匹配应让客户端重新拉取并选择合并。",
+        "check": "编辑 A 和 B 都读取版本 5，A 先保存后 B 仍直接写入，会怎样？",
+        "answer": "B 可能覆盖 A。数据库按 id 和 version=5 更新，成功后版本变 6；B 的旧条件应导致零行更新并处理冲突。",
+        "refs": [
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-6-system-design-coding.md"
+          }
+        ],
+        "related": [
+          "m06-04",
+          "m08-04"
+        ],
+        "visual": [
+          "读取版本 5",
+          "A 条件更新为版本 6",
+          "B 的旧版本写入得到冲突"
+        ]
+      },
+      {
+        "id": "app-httpapi-09",
+        "title": "WebSocket、SSE、长轮询与重连",
+        "concept": "请求响应适合单次交换，SSE 在一个响应内持续从服务端推文本事件，WebSocket 可双向传送消息。长轮询让客户端等待直到出现新结果或超时。",
+        "strategy": "只推任务进度可用 SSE，双向协作文档可用 WebSocket。设计心跳、重连、事件编号和过载时的慢客户端处理。",
+        "handling": "前端一直收不到分片，检查应用是否真正刷新、代理是否缓冲、空闲超时与客户端解析边界。重连时根据事件编号去重或补发。",
+        "check": "重连成功是否意味着断线期间的进度事件都能恢复？",
+        "answer": "只有服务保存可回放事件并支持从游标恢复时才行；也可重连后读取最新状态快照。",
+        "refs": [
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          },
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          }
+        ],
+        "related": [
+          "m05-05",
+          "m04-03"
+        ],
+        "visual": [
+          "推送状态事件",
+          "连接断开后带编号重连",
+          "按游标补发或读快照"
+        ]
+      },
+      {
+        "id": "app-httpapi-10",
+        "title": "文件上传、下载和对象存储",
+        "concept": "大文件内容通常放对象存储，数据库记录所有者、状态、大小和对象键。分块处理降低应用进程的峰值内存。",
+        "strategy": "限制大小与类型，校验访问范围，为大文件使用受限时效的上传凭证或分片上传。成功校验和业务状态确认后才对外标记可用。",
+        "handling": "上传成功但在数据库找不到记录，检查暂存状态和回收策略。下载临时链接过期应重新鉴权签发，避免把长期公开 URL 当作权限控制。",
+        "check": "上传请求超时后，同一用户重试会产生两个对象吗？",
+        "answer": "可能。可用受控对象键、上传会话号和完成操作的幂等记录识别同一上传，并清理孤立分片。",
+        "refs": [
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-6-system-design-coding.md"
+          }
+        ],
+        "related": [
+          "m06-04",
+          "m10-04"
+        ],
+        "visual": [
+          "创建上传会话",
+          "对象暂存并校验",
+          "保存元数据后标记可用"
+        ]
+      }
+    ],
+    "after": "m06"
+  },
+  {
+    "id": "app-framework",
+    "title": "FastAPI、Django 与 ORM",
+    "summary": "观察请求从服务器进入框架，穿过依赖和事务，最后被序列化为响应。",
+    "lessons": [
+      {
+        "id": "app-framework-01",
+        "title": "ASGI、WSGI、应用服务与反向代理",
+        "concept": "WSGI 主要描述同步请求响应接口；ASGI 能以异步事件表达 HTTP 和 WebSocket。应用服务器驱动框架，反向代理可负责 TLS 终止、转发和连接管理。",
+        "strategy": "先画清客户端、代理、应用服务器、应用各自的边界。需要持续流或异步连接时检查整条链都支持，worker 数按内存及下游容量估算。",
+        "handling": "只在经过代理时失去真实协议或客户端地址，应检查受信任转发头配置；只信由已知代理设置的来源信息。",
+        "check": "启动多个 worker，进程内字典能当全服务的共享计数器吗？",
+        "answer": "每个进程通常有独立内存。需要全局一致时应使用数据库、共享缓存或单独协调机制。",
+        "refs": [
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-3-django-drf.md"
+          }
+        ],
+        "related": [
+          "m03-01",
+          "m06-01"
+        ],
+        "visual": [
+          "反向代理接收连接",
+          "应用服务器驱动 WSGI 或 ASGI",
+          "框架路由执行业务"
+        ]
+      },
+      {
+        "id": "app-framework-02",
+        "title": "依赖注入、生命周期与中间件",
+        "concept": "依赖注入为路由提供身份、数据库会话等能力。中间件包围一批请求处理过程，适合统一追踪。应用生命周期负责整个进程的启动和关闭。",
+        "strategy": "长寿命 HTTP 客户端在启动建立并复用连接池，请求内会话按请求创建并归还。把业务校验放在领域边界，把关联 ID 放在中间件。",
+        "handling": "连接池耗尽时看异常路径、流式响应及取消时的释放时机；不同框架版本的依赖退出时机需用实际响应类型验证。",
+        "check": "为什么不能把同一可变数据库会话作为全服务单例？",
+        "answer": "并发请求会共享会话状态及事务边界，导致相互干扰；应复用连接池并隔离每个工作单元。",
+        "refs": [
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-3-django-drf.md"
+          }
+        ],
+        "related": [
+          "m06-01",
+          "m11-01"
+        ],
+        "visual": [
+          "应用启动建立连接池",
+          "请求依赖提供独立会话",
+          "请求结束归还资源"
+        ]
+      },
+      {
+        "id": "app-framework-03",
+        "title": "Django、DRF 与框架选型",
+        "concept": "Django 集成 ORM、迁移、管理后台与认证；DRF 提供序列化、视图集、权限等 API 能力。FastAPI 强调类型驱动契约与 ASGI；Flask 提供较小的核心。",
+        "strategy": "需要快速交付管理后台时评估 Django；已有异步下游且重视类型契约时评估 FastAPI。选型同时计算团队熟悉度、迁移成本与运维能力。",
+        "handling": "面对慢接口先查执行计划、序列化和依赖等待；换框架并不能自动减少查询次数或修复阻塞调用。",
+        "check": "同一个服务要后台管理和对外 API，Django 能否一起承担？",
+        "answer": "可用 Django 的管理后台配合 DRF 的 API；两条入口仍应共享业务规则并分别验证权限。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-3-django-drf.md"
+          },
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          }
+        ],
+        "related": [
+          "m06-01",
+          "m11-02"
+        ],
+        "visual": [
+          "核对后台与接口需求",
+          "比较框架和团队能力",
+          "测量真实调用路径"
+        ]
+      },
+      {
+        "id": "app-framework-04",
+        "title": "ORM、惰性查询与 N+1",
+        "concept": "ORM 把对象操作翻译成 SQL。某些查询对象在遍历等操作时才真正执行。列表里逐条加载关联对象会形成一次主查询加 N 次子查询。",
+        "strategy": "单值关联可考虑联表加载，集合关联常用分开查询再组装。先确定返回字段、页大小和关联基数，再比较行数、字节数及耗时。",
+        "handling": "列表增加到 100 条明显变慢时记录一次请求的 SQL 数、重复语句和执行计划。避免在序列化或模板阶段隐式触发额外读取。",
+        "check": "把所有关联都联表能永远解决 N+1 吗？",
+        "answer": "一对多再接一对多可能产生大量重复行。应按实际关系选择联表、预取、聚合或分页。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-3-django-drf.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-4-mysql-sql.md"
+          }
+        ],
+        "related": [
+          "m07-02",
+          "m07-05"
+        ],
+        "visual": [
+          "读取一页用户",
+          "选择联表或批量预取",
+          "序列化时检查额外查询数"
+        ]
+      },
+      {
+        "id": "app-framework-05",
+        "title": "ORM 事务、会话边界与批处理",
+        "concept": "工作单元把一组持久化改动组织起来。flush 将待处理 SQL 送往数据库；在支持该模型的 ORM 中，它通常仍位于当前事务，commit 才确认提交。",
+        "strategy": "把必须一起成功的本地写入放进有限事务。批量写入前检查数据库约束、回调语义和错误处理；慢外部调用尽量移出持锁区间。",
+        "handling": "事务异常后还复用同一个失效会话，可能掩盖真正原因。先回滚并清理状态，再确定哪些操作可安全重试。",
+        "check": "新建对象已有自增 ID，能断定其他请求一定看得到吗？",
+        "answer": "不能。ID 可能在 flush 或插入阶段已分配，而事务尚未提交；其他事务的可见性还受隔离级别影响。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-3-django-drf.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-4-mysql-sql.md"
+          }
+        ],
+        "related": [
+          "m07-04",
+          "m08-03"
+        ],
+        "visual": [
+          "会话汇集对象变更",
+          "flush 发出 SQL",
+          "commit 确认事务"
+        ]
+      },
+      {
+        "id": "app-framework-06",
+        "title": "迁移、滚动发布和兼容窗口",
+        "concept": "数据库迁移改变表结构或数据，滚动发布期间新旧应用可能同时访问同一数据库。代码回滚也未必能自动撤销已写入的数据。",
+        "strategy": "用扩展、迁移、收缩三阶段：先加兼容字段，分批回填并核对，再切换读写，确认旧版本下线后删除旧字段。",
+        "handling": "加非空约束失败时检查存量空值和仍在写旧格式的实例。对大表 DDL 先评估版本、锁范围和资源峰值。",
+        "check": "为什么在一次发布里先删旧列再更新所有读取代码风险高？",
+        "answer": "部署期间仍有旧实例或队列任务读取旧列。先让两版都能工作，再收缩表结构。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-3-django-drf.md"
+          },
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          }
+        ],
+        "related": [
+          "m11-04",
+          "m07-01"
+        ],
+        "visual": [
+          "新增兼容字段",
+          "回填并切换新读写",
+          "核实旧实例下线再删列"
+        ]
+      }
+    ],
+    "after": "m06"
+  },
+  {
+    "id": "app-quality",
+    "title": "测试策略、诊断与协作交付",
+    "summary": "知道在什么边界做哪种测试，出现故障时如何区分现象、假设与证据。",
+    "lessons": [
+      {
+        "id": "app-quality-01",
+        "title": "单元、集成、端到端与契约测试",
+        "concept": "单元测试快速检查局部规则；集成测试验证真实组件配合；端到端测试穿过用户入口；契约测试核对服务之间约定的字段和行为。",
+        "strategy": "给价格计算覆盖边界，给数据库适配器用真实数据库验证约束，给关键下单链路保留少量端到端用例。对供应商接口保存兼容样例。",
+        "handling": "所有单测通过但线上失败时检查是否替身过多、测试方言不同、权限或时区不同。将漏检行为补在最便宜且真实覆盖该边界的一层。",
+        "check": "SQLite 里的测试通过，可以证明 MySQL 的行锁行为也相同吗？",
+        "answer": "不能。锁、隔离和 SQL 方言有实现差异，相关性质应在目标数据库验证。",
+        "refs": [
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          },
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          }
+        ],
+        "related": [
+          "m06-05",
+          "m11-05"
+        ],
+        "visual": [
+          "局部规则做单测",
+          "组件协作用真实依赖验证",
+          "关键用户路径做端到端测试"
+        ]
+      },
+      {
+        "id": "app-quality-02",
+        "title": "fixture、替身、时间与数据隔离",
+        "concept": "fixture 为测试准备和清理资源；stub 提供固定响应，mock 可检查交互，fake 提供简化实现。可控时钟让过期、重试与跨日规则能稳定验证。",
+        "strategy": "每个用例用隔离数据库或事务，外部计费服务用替身覆盖成功、超时和非法响应；在专门的受控联调中验证协议实际可用。",
+        "handling": "单独通过、整套失败时检查共享状态、未恢复的依赖覆盖、随机种子和时间依赖。验证可观察的结果，减少对内部调用顺序的脆弱依赖。",
+        "check": "为什么真实连接测试与模拟成功响应都要保留？",
+        "answer": "前者验证鉴权与供应商兼容，后者廉价稳定地覆盖罕见故障。它们回答的问题不同。",
+        "refs": [
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          },
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          }
+        ],
+        "related": [
+          "m06-05",
+          "m11-05"
+        ],
+        "visual": [
+          "准备隔离数据和时钟",
+          "替换不可控外部调用",
+          "结束后清理依赖覆盖"
+        ]
+      },
+      {
+        "id": "app-quality-03",
+        "title": "并发、重试与边界用例",
+        "concept": "时序错误只在特定交错发生，随机多跑难以稳定覆盖。边界用例刻意选择空集合、重复值、最大长度、最后一页或部分成功等位置。",
+        "strategy": "让两个请求在同一读取点同步，再同时写入；验证业务效果和最终状态。重复发送同一请求号，分别检查首次成功、响应遗失与载荷冲突。",
+        "handling": "偶发失败先保存输入、并发顺序和期望不变量，避免靠延长 sleep 消除现象。区分请求次数与实际落库次数。",
+        "check": "怎样证明重试没有生成第二条业务记录？",
+        "answer": "使用同一请求键发起两次或并发提交，既核验两次响应关联同一结果，也查询数据库唯一记录和副作用次数。",
+        "refs": [
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          },
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          }
+        ],
+        "related": [
+          "m04-05",
+          "m06-04"
+        ],
+        "visual": [
+          "两个请求在读取点会合",
+          "控制写入先后",
+          "验证最终业务效果"
+        ]
+      },
+      {
+        "id": "app-quality-04",
+        "title": "日志、指标、追踪与敏感数据",
+        "concept": "日志描述离散事件，指标描述时间序列，追踪将一次请求的多个服务跨度连起来。它们分别适合查个案、看趋势和定位跨服务等待。",
+        "strategy": "给日志加入结构化字段和关联 ID；指标标签用路由模板等有界维度；追踪记录各调用耗时及错误分类。对令牌、原始个人资料等字段脱敏。",
+        "handling": "监控费用突然增长时检查是否把用户 ID 当成指标标签；排查单个用户问题可转向受控日志索引和请求关联 ID。",
+        "check": "P95 上升而平均值不变，说明什么？",
+        "answer": "一部分请求的尾部体验变差。先按接口、依赖、负载窗口分组，再检查同一请求的耗时轨迹。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-6-system-design-coding.md"
+          },
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          }
+        ],
+        "related": [
+          "m11-02",
+          "m03-05"
+        ],
+        "visual": [
+          "趋势靠指标",
+          "单个请求靠追踪",
+          "具体异常查结构化日志"
+        ],
+        "visual_kind": "comparison"
+      },
+      {
+        "id": "app-quality-05",
+        "title": "压测、吞吐、延迟与容量",
+        "concept": "吞吐是单位时间完成量，延迟是单次响应耗时，饱和度描述资源离极限多近。稳定系统里平均在途量约等于到达率乘平均停留时间。",
+        "strategy": "逐级增加负载，记录错误率、P50/P95/P99、CPU、连接占用和排队。固定数据规模、冷热缓存和请求混合，再比较优化前后。",
+        "handling": "吞吐不再增长而延迟急升，优先定位最先饱和的资源：下游配额、线程池、磁盘或锁。控制压测端自身的连接瓶颈。",
+        "check": "把单个请求从 1 秒缩到 0.5 秒，QPS 一定翻倍吗？",
+        "answer": "只有该耗时环节是主瓶颈且其他资源有余量时才接近翻倍，应在相同负载条件下重新测量。",
+        "refs": [
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-6-system-design-coding.md"
+          }
+        ],
+        "related": [
+          "m11-01",
+          "m12-04"
+        ],
+        "visual": [
+          "逐级提升到达速率",
+          "观测吞吐、分位时延和错误率",
+          "定位最先饱和的资源"
+        ]
+      },
+      {
+        "id": "app-quality-06",
+        "title": "配置、密钥、依赖与发布产物",
+        "concept": "配置区分环境，密钥负责认证，构建产物记录某一版程序及依赖。可复现发布要求知道实际运行的代码、配置来源和依赖版本。",
+        "strategy": "版本化非敏感配置，密钥从运行环境注入；启动时校验必需配置并只报告是否就绪。构建一次后向测试与正式环境推广同一产物。",
+        "handling": "本地成功而部署失败时依次对照环境变量优先级、网络出口、依赖锁和数据库迁移状态。日志只显示错误类别和非敏感标识。",
+        "check": "有了容器镜像标签 latest，能精确还原上周运行内容吗？",
+        "answer": "该标签可以移动。记录不可变镜像摘要、代码提交与对应迁移版本，才能可靠回溯。",
+        "refs": [
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-6-system-design-coding.md"
+          }
+        ],
+        "related": [
+          "m11-04",
+          "m06-05"
+        ],
+        "visual": [
+          "锁定依赖并构建",
+          "按环境注入配置",
+          "记录实际部署摘要"
+        ]
+      },
+      {
+        "id": "app-quality-07",
+        "title": "容器、镜像、持久卷与健康检查",
+        "concept": "镜像是运行环境模板，容器是其运行实例。容器可替换，数据库文件等状态需要持久存储。存活检查判断进程是否需要重启，就绪检查决定是否接流量。",
+        "strategy": "给容器设置资源预算、优雅终止时间和健康入口。服务启动期间先完成必要初始化，再报告就绪。状态数据与可重新构建的临时数据分开。",
+        "handling": "容器反复重启时检查退出原因、内存限制和探针阈值。把所有下游波动都当存活失败，可能造成集中重启。",
+        "check": "数据库短暂不可用时，所有服务进程都应立刻重启吗？",
+        "answer": "重启通常无法修复数据库。可依业务能力调整就绪状态、降级和退避，同时保留能自愈的进程。",
+        "refs": [
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-5-llm-huggingface-celery-aws.md"
+          }
+        ],
+        "related": [
+          "m11-04",
+          "m03-02"
+        ],
+        "visual": [
+          "镜像启动实例",
+          "就绪后接入流量",
+          "终止前排空在途请求"
+        ]
+      },
+      {
+        "id": "app-quality-08",
+        "title": "CI、灰度、回滚与故障复盘",
+        "concept": "持续集成在合并前验证代码和测试。灰度先把有限流量交给新版本；回滚将服务切回已知版本。数据与外部副作用需要独立恢复方案。",
+        "strategy": "流水线依次执行静态检查、测试、构建和环境验证。预先定义灰度观测的业务错误率、延迟和停止条件，并保留版本标识。",
+        "handling": "只在某一批实例出错时按构建、地区和配置版本比较。复盘记录时间线、影响范围、直接原因和可验证的改进动作。",
+        "check": "新版本返回 200，但支付完成率下降，能继续全量发布吗？",
+        "answer": "应依据业务成功指标暂停扩量并定位。HTTP 成功仅说明请求处理层面的结果。",
+        "refs": [
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-6-system-design-coding.md"
+          }
+        ],
+        "related": [
+          "m11-04",
+          "m12-05"
+        ],
+        "visual": [
+          "测试及构建",
+          "灰度观察技术与业务指标",
+          "逐步扩大或回滚"
+        ]
+      },
+      {
+        "id": "app-quality-09",
+        "title": "Git 协作、兼容修复与可维护性",
+        "concept": "提交记录变化，分支隔离工作，PR 为同行检查提供范围和证据。一次改动越聚焦，定位问题和回滚越容易。",
+        "strategy": "先将缺陷转成可复现用例，再修改最小范围。提交说明记录用户影响、验证方式及迁移要求，评审兼顾行为和运维边界。",
+        "handling": "修复在一种输入有效、旧调用仍失败时查版本和参数兼容。发生合并冲突后重新运行受影响路径，不能仅凭文本冲突已消失判断正确。",
+        "check": "回退一个代码提交，可以保证系统状态完全恢复吗？",
+        "answer": "已经写入的数据、发送的消息和外部调用不会自动撤销，还要核查补偿、迁移兼容与积压任务。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-6-system-design-coding.md"
+          },
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          }
+        ],
+        "related": [
+          "m11-05",
+          "m12-05"
+        ],
+        "visual": [
+          "复现缺陷",
+          "独立提交与评审",
+          "合并后重测关键路径"
+        ]
+      }
+    ],
+    "after": "m11"
+  },
+  {
+    "id": "app-services",
+    "title": "服务拆分与常见系统设计题",
+    "summary": "先定需求和容量，画清读写链路，再处理失败、恢复与一致性。",
+    "lessons": [
+      {
+        "id": "app-services-01",
+        "title": "模块化单体、微服务与服务边界",
+        "concept": "单体可以有清楚的内部模块；微服务把部分边界变成跨进程调用，同时引入网络失败、版本兼容和分布式数据问题。",
+        "strategy": "优先按业务职责和数据所有权分界。先拆模块并测出独立扩容或独立发布的需求，再决定何处值得拆成服务。",
+        "handling": "一个需求迫使多个服务同步改表和上线，通常说明边界耦合过紧。检查数据归属、接口粒度和跨服务事务数量。",
+        "check": "把每张表拆成一个服务有什么风险？",
+        "answer": "原本的本地关联会变成大量远程调用，事务与故障处理更复杂，数据所有权也未必符合业务流程。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-6-system-design-coding.md"
+          },
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          }
+        ],
+        "related": [
+          "m12-01",
+          "m10-04"
+        ],
+        "visual": [
+          "确定数据所有权",
+          "在单体内划清接口",
+          "按独立扩容或发布需要拆服务"
+        ]
+      },
+      {
+        "id": "app-services-02",
+        "title": "同步 RPC、异步事件与接口协议",
+        "concept": "REST 通常围绕资源建模；RPC 围绕远程动作；事件发布某件已经发生的事实。同步调用使链路短而直观，异步能解耦峰值却需处理延迟和重复。",
+        "strategy": "面向公开客户端考虑 HTTP/JSON 与文档兼容；内部高频、类型契约明确时可评估 gRPC 等协议。跨团队事件要约定字段、版本和消费者恢复策略。",
+        "handling": "调用链响应慢时画出串行依赖和每跳超时，不要仅换序列化格式。事件字段变更时让新旧消费者并行兼容一段时间。",
+        "check": "订单创建后发送邮件，一定要让用户等待邮件接口返回吗？",
+        "answer": "通常可以在订单可靠提交后异步投递通知，用户先收到订单结果；要明确通知可靠程度和查询入口。",
+        "refs": [
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-6-system-design-coding.md"
+          }
+        ],
+        "related": [
+          "m05-04",
+          "m10-04"
+        ],
+        "visual": [
+          "同步请求等待回应",
+          "远程动作定义契约",
+          "异步事件记录已经发生的事"
+        ],
+        "visual_kind": "comparison"
+      },
+      {
+        "id": "app-services-03",
+        "title": "负载均衡、无状态服务与会话黏性",
+        "concept": "负载均衡把请求分给多台实例。无状态实例让任意健康节点都能处理请求；会话黏性把同一客户端倾向分给原节点，但节点失败时本地状态仍可能丢失。",
+        "strategy": "将持久会话与文件放在共享且有恢复机制的存储中，根据连接数、请求权重和健康状态选择流量策略。",
+        "handling": "扩容后仍热点集中，按实例检查长连接、流量倾斜和连接复用。对 WebSocket 等长连接要有断线重连和状态同步。",
+        "check": "使用黏性会话就能免去持久化会话吗？",
+        "answer": "只能提高旧节点被命中的概率。实例重启、摘除或重新分配仍需要共享状态或重新认证。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-6-system-design-coding.md"
+          },
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          }
+        ],
+        "related": [
+          "m11-04",
+          "m05-05"
+        ],
+        "visual": [
+          "均衡器挑健康节点",
+          "实例读取共享会话",
+          "断线重连恢复状态"
+        ]
+      },
+      {
+        "id": "app-services-04",
+        "title": "超时、熔断、降级与隔离",
+        "concept": "超时限制等待，熔断在依赖持续失败时短时停止尝试，降级提供较简化结果，隔离为不同流量分配独立资源。它们针对不同故障阶段。",
+        "strategy": "先设端到端预算和并发上限，再按失败率及恢复探测设计熔断。把低优先级报告与实时请求分池，防止慢任务耗尽全部线程。",
+        "handling": "上游、中游、下游各自重试会放大负载，应明确一层承担重试并设置总上限；恢复时逐渐放量，避免同时击穿。",
+        "check": "推荐服务不可用时，订单提交该如何处理？",
+        "answer": "若推荐不是订单必需依赖，返回受控的默认推荐或省略推荐，同时保证订单核心流程有独立资源。",
+        "refs": [
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-6-system-design-coding.md"
+          }
+        ],
+        "related": [
+          "m11-03",
+          "m04-04"
+        ],
+        "visual": [
+          "设定总时间预算",
+          "失败过多时熔断",
+          "隔离并降级非核心能力"
+        ]
+      },
+      {
+        "id": "app-services-05",
+        "title": "短链接：标识、碰撞与热点读取",
+        "concept": "短链接把短码映射到长地址，核心是生成不会误指向他人的标识并快速读取。顺序 ID 编码紧凑，随机码难以预测但需要处理碰撞。",
+        "strategy": "数据库对短码设唯一约束，随机码冲突后有限重试；将热门映射缓存，定义过期、撤销和重定向状态码的策略。",
+        "handling": "撤销后仍跳转，需检查服务缓存、浏览器及中间缓存的有效期。数据量增长时分别估算写入唯一性与读取热点。",
+        "check": "对长 URL 截取几位哈希就能保证唯一吗？",
+        "answer": "短空间必然存在碰撞可能，必须在存储层处理冲突，决定重试或延长短码。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-6-system-design-coding.md"
+          }
+        ],
+        "related": [
+          "m01-02",
+          "m09-02"
+        ],
+        "visual": [
+          "生成候选短码",
+          "唯一约束确认归属",
+          "读取映射后重定向"
+        ]
+      },
+      {
+        "id": "app-services-06",
+        "title": "订单库存：预留、确认与补偿",
+        "concept": "下单通常涉及库存预留、付款、确认与超时释放。不同系统无法共享一笔本地事务时，要显式持久化业务状态和可重试动作。",
+        "strategy": "用条件更新或锁防止超卖，以唯一支付编号去重回调；可靠记录事件，定时对账支付结果与订单状态，规定退款和取消规则。",
+        "handling": "支付回调晚于订单过期时，按业务规则进入待对账或退款状态。补偿是新的业务操作，需要幂等和失败重试。",
+        "check": "“扣款超时”可以直接解释为“没有扣款”吗？",
+        "answer": "不能。请求或响应可能丢失，先用交易编号查询供应商结果，避免重复扣款和错误释放库存。",
+        "refs": [
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-6-system-design-coding.md"
+          }
+        ],
+        "related": [
+          "m08-04",
+          "m10-04"
+        ],
+        "visual": [
+          "限量预留库存",
+          "等待支付与去重回调",
+          "确认、超时释放或对账"
+        ]
+      },
+      {
+        "id": "app-services-07",
+        "title": "通知投递：偏好、通道与送达语义",
+        "concept": "一次通知包含业务事件、接收人、渠道和时间要求。成功进入队列、供应商接收、终端送达、用户阅读是不同阶段。",
+        "strategy": "保存通知状态，尊重退订和时区，按接收人和事件生成去重键。对暂时失败退避重试，对永久失败停止并记录原因。",
+        "handling": "统计送达率时先写明分母和证据来源；邮件服务返回成功只能说明其接受请求，最终退信或明确回执需单独处理。",
+        "check": "供应商没有送达回执的情况下，产品可以报告什么？",
+        "answer": "可以报告请求被供应商接受以及可观测失败次数，并把真实送达状态保留为未知。",
+        "refs": [
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-6-system-design-coding.md"
+          }
+        ],
+        "related": [
+          "m10-02",
+          "m11-02"
+        ],
+        "visual": [
+          "保存通知任务",
+          "按偏好和额度投递",
+          "根据回执更新送达状态"
+        ]
+      },
+      {
+        "id": "app-services-08",
+        "title": "多租户、配额与故障影响范围",
+        "concept": "多租户系统让多个客户使用同一服务。隔离不仅涉及读写权限，也涉及缓存键、任务队列、对象存储和容量配额。",
+        "strategy": "每条租户数据有明确归属，所有访问路径按认证上下文过滤；共享池可划分配额。高隔离要求再评估分库或独立实例及运维代价。",
+        "handling": "数据库查询已经按租户过滤却读到他人数据，应检查缓存键、搜索索引、后台导出与异步任务上下文是否同样带租户范围。",
+        "check": "某个租户大量导出让所有人接口变慢，属于什么问题？",
+        "answer": "这是资源隔离和公平性问题。限制每租户并发或将导出移入独立队列，同时观测普通读请求延迟。",
+        "refs": [
+          {
+            "repo": "RuipuCui/python-interview-preparation",
+            "path": "fastapi_backend_interview_questions.md"
+          },
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          }
+        ],
+        "related": [
+          "m06-02",
+          "m11-03"
+        ],
+        "visual": [
+          "身份映射到租户",
+          "限定数据和缓存命名空间",
+          "按租户分配资源预算"
+        ]
+      }
+    ],
+    "after": "m12"
+  },
+  {
+    "id": "app-agent",
+    "title": "Agent 应用背后的后端工程",
+    "summary": "用工具执行、数据管道、模型调用和评测说明后端能力，区分生成质量与交付可靠性。",
+    "lessons": [
+      {
+        "id": "app-agent-01",
+        "title": "模型调用、上下文窗口与成本预算",
+        "concept": "模型按 token 处理输入输出。系统提示、历史消息、工具定义和检索内容共同占据上下文窗口，输出也受预算约束。流式返回缩短可见等待，不必然减少总计算量。",
+        "strategy": "按请求保存模型标识、消耗量、首包和完成时延。先保留任务约束与关键证据，再对旧对话总结或裁剪，限制最长输出和调用次数。",
+        "handling": "长对话表现突然变差时检查是否截断了系统约束、重要数据或工具结果。用相同样例复测，区分上下文缺失、服务超时和模型本身错误。",
+        "check": "为什么首个字很快出现，总耗时仍很长？",
+        "answer": "首包只覆盖排队、输入处理及首段生成，后续 token 会继续生成；需要分别记录首包时延与完整响应时延。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-5-llm-huggingface-celery-aws.md"
+          },
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          }
+        ],
+        "related": [
+          "m05-05",
+          "m11-02"
+        ],
+        "visual": [
+          "预留上下文及输出预算",
+          "等待首个 token",
+          "记录完成时间与总消耗"
+        ]
+      },
+      {
+        "id": "app-agent-02",
+        "title": "分词、嵌入和关键词检索",
+        "concept": "分词把文本拆成模型可处理的单元，嵌入将内容映射为向量以比较语义接近程度。关键词检索擅长精确代号和稀有词，两种检索可以互补。",
+        "strategy": "文档切块保留标题、版本和来源；对编号优先保留精确匹配，对自然问句加入向量召回。合并去重后再排序，并将允许访问的资料作为候选范围。",
+        "handling": "检索到了“含义相近但版本错”的段落时，检查过滤条件、切块边界和标注；换嵌入模型后需评估全量重建索引和查询向量兼容性。",
+        "check": "向量相似度高能保证回答中的数字正确吗？",
+        "answer": "相似度只说明语义近似，不证明数字、版本或结论一致，应回读原文并核对证据。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-5-llm-huggingface-celery-aws.md"
+          }
+        ],
+        "related": [
+          "m12-02",
+          "m06-02"
+        ],
+        "visual": [
+          "拆文档并保留来源",
+          "混合召回与过滤",
+          "重排证据并保留版本"
+        ]
+      },
+      {
+        "id": "app-agent-03",
+        "title": "分类、生成、阈值和人工复核",
+        "concept": "分类为输入分配标签，生成产出自由文本。分类系统依赖阈值决定动作。精确率衡量判为正例中有多少正确，召回率衡量真实正例找回多少。",
+        "strategy": "给误判和漏判分别估计代价，按业务分层验证阈值；介于自动通过和拒绝之间的案例可进入人工复核。",
+        "handling": "总体准确率很好但漏掉罕见问题时，查看混淆矩阵、类别基数和各类召回率。离线样本分布变化会改变线上指标。",
+        "check": "1000 个样本只有 10 个正例，全预测为负会怎样？",
+        "answer": "准确率有 99%，正例召回率为 0。需要按目标类别和业务代价评估。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-5-llm-huggingface-celery-aws.md"
+          }
+        ],
+        "related": [
+          "m12-02",
+          "m11-02"
+        ],
+        "visual": [
+          "模型给出置信度",
+          "按阈值自动处理或复核",
+          "用分类分项指标评估"
+        ]
+      },
+      {
+        "id": "app-agent-04",
+        "title": "RAG 管道、引用与分段评测",
+        "concept": "检索增强生成先取候选证据，再让模型根据证据回答。系统可能在检索、排序、提示组织或生成任一环节失败。",
+        "strategy": "建立问题、允许版本、相关片段及期望结论的固定评测集。分别记录前 K 个候选是否命中、回答是否受证据支持及能否正确指出资料不足。",
+        "handling": "回答无依据时先检查正确证据是否进入模型输入；若已进入，再定位模型误读或提示冲突。记录文档版本以便重放。",
+        "check": "增加召回数量一定提高答案质量吗？",
+        "answer": "可能提高覆盖，也可能把更多噪声塞入有限上下文。需比较命中率、可支持结论比例、时延和成本。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-5-llm-huggingface-celery-aws.md"
+          },
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          }
+        ],
+        "related": [
+          "m12-02",
+          "m11-05"
+        ],
+        "visual": [
+          "固定问题和参考证据",
+          "检查检索命中",
+          "检查答案能否由证据推出"
+        ]
+      },
+      {
+        "id": "app-agent-05",
+        "title": "工具调用、结构化输出与动作权限",
+        "concept": "模型产生的工具名与参数是待处理的请求，真正读写外部系统的是服务端执行器。JSON 能解析与业务允许执行是两个条件。",
+        "strategy": "执行器先验证允许的工具、参数类型和用户范围，再建立动作 ID 与状态记录。向外请求时携带下游支持的幂等键，将结果与动作记录关联。",
+        "handling": "模型生成了不存在的资源 ID 时返回可解释的失败，不能把失败当完成；遇到写入结果未知时查询实际状态，再决定是否重试。",
+        "check": "模型两次建议相同的扣费动作，能只凭文本判断重复吗？",
+        "answer": "应依据业务动作编号、用户意图和下游交易记录判定。文本相同既可能是重试，也可能是用户确认的新动作。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-5-llm-huggingface-celery-aws.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-6-system-design-coding.md"
+          }
+        ],
+        "related": [
+          "m12-03",
+          "m06-04"
+        ],
+        "visual": [
+          "模型建议工具参数",
+          "执行器验证动作与权限",
+          "按动作 ID 确认结果"
+        ]
+      },
+      {
+        "id": "app-agent-06",
+        "title": "长任务状态机、检查点与取消",
+        "concept": "长任务可处于已排队、运行中、成功、失败或取消等状态。检查点保存已完成步骤和必要上下文，让中断后能从安全边界继续。",
+        "strategy": "将重做安全的计算与有副作用的动作分离。每一步记录版本、动作 ID 和观察到的结果；取消请求用明确状态表示，并在可取消步骤检查信号。",
+        "handling": "进程重启时区分尚未开始、结果已提交及外部结果未知，最后一种先对账。保留失败原因和重放输入以便解释。",
+        "check": "用户点了取消，就能告诉他外部供应商一定停止计费了吗？",
+        "answer": "不一定。先标记收到取消，再根据供应商的取消或结算结果更新最终状态。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-6-system-design-coding.md"
+          },
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-5-llm-huggingface-celery-aws.md"
+          }
+        ],
+        "related": [
+          "m12-03",
+          "m04-04"
+        ],
+        "visual": [
+          "保存执行检查点",
+          "中断后核实外部状态",
+          "从安全步骤续跑"
+        ]
+      },
+      {
+        "id": "app-agent-07",
+        "title": "数据漂移、离线基线与发布验证",
+        "concept": "模型版本、资料版本、提示或流量变化都可能改变表现。离线基线记录在固定样本、固定口径下的旧结果，在线观测反映真实请求分布。",
+        "strategy": "每次只改变可追溯的一组因素，按主题、版本和样本难度分层评估。发布后同时检查质量、成本、时延和人工纠正率。",
+        "handling": "线上评分下降先分辨是评测口径变化、输入分布变化还是能力下降；对失败样本固定上下文回放并比较新旧输出。",
+        "check": "只看模型自报“任务成功”能衡量交付吗？",
+        "answer": "需结合外部可验证结果，例如目标记录已保存、测试通过或用户确认，而模型自报可单独作为过程信号。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-5-llm-huggingface-celery-aws.md"
+          },
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          }
+        ],
+        "related": [
+          "m12-05",
+          "m11-05"
+        ],
+        "visual": [
+          "固定样本与版本基线",
+          "引入单项改动",
+          "线上分层回看质量成本"
+        ]
+      },
+      {
+        "id": "app-agent-08",
+        "title": "云服务职责、对象存储与运维分工",
+        "concept": "云主机提供运行环境，对象存储保存按键访问的文件，托管关系数据库提供结构化事务查询。托管服务减少部分维护工作，应用仍负责权限、数据模型和恢复验证。",
+        "strategy": "将应用实例、持久数据库和模型文件分开规划备份与配额；明确运行身份、网络边界、故障域和访问成本，重要备份要做独立恢复演练。",
+        "handling": "服务正常而上传资料消失时核对写入位置、对象键和生命周期规则；若曾写入实例临时磁盘，实例重建可能同时清掉数据。",
+        "check": "只复制一份数据库备份文件能证明恢复能力吗？",
+        "answer": "不能。需在隔离环境恢复并检查关键记录、依赖版本、恢复所需时间和可接受的数据丢失窗口。",
+        "refs": [
+          {
+            "repo": "pkdubey/python-backend-interview-prep",
+            "path": "module-5-llm-huggingface-celery-aws.md"
+          },
+          {
+            "repo": "ErdemOzgen/Python-developer-roadmap",
+            "path": "docs/backend-roadmap-2026.md"
+          }
+        ],
+        "related": [
+          "m11-04",
+          "m11-05"
+        ],
+        "visual": [
+          "应用实例运行计算",
+          "对象存储保存文件",
+          "托管数据库记录业务状态"
+        ],
+        "visual_kind": "comparison"
+      }
+    ],
+    "after": "m12"
+  }
+]

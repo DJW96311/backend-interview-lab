@@ -453,6 +453,93 @@ window.createLessonReader = function ({
           "」刚才的位置</button>"
       : "";
   }
+  function conceptLesson({ l, m }, t) {
+    const related = t.related.map((id) => [id, info(id).l.title]);
+    const text = (value) => linkText(value, related);
+    const diagram = t.visual
+      .map(
+        (node, i) =>
+          '<li><span class="node-number">' +
+          String(i + 1).padStart(2, "0") +
+          "</span><strong>" +
+          safe(node) +
+          "</strong></li>",
+      )
+      .join("");
+    const refs = l.sources
+      .map(source)
+      .filter(Boolean)
+      .map((s) => sourceRow(s, true))
+      .join("");
+    const neighbors = related
+      .map(([id, title]) => button(title, learningHref(id), "book"))
+      .join("");
+    const all = lessons(),
+      pos = all.findIndex(({ l: one }) => one.id === l.id);
+    const prev = all[pos - 1],
+      next = all[pos + 1];
+    const origin = history.state?.readingOrigin;
+    return (
+      jumpBar(origin) +
+      pageHead(
+        l.title,
+        m.title,
+        button("练习与复习安排", lessonHref(l.id), "checklist"),
+      ) +
+      '<div class="reading-grid"><article class="reader-paper"><section id="read-concept"><h2>基本概念</h2><p>' +
+      text(t.concept) +
+      "</p></section>" +
+      '<figure class="concept-figure"><figcaption>' +
+      safe(l.title) +
+      '</figcaption><ol class="node-diagram ' +
+      (t.visual_kind === "comparison" ? "comparison" : "flow") +
+      '">' +
+      diagram +
+      "</ol></figure>" +
+      '<section id="read-strategy"><h2>怎么实现，怎样取舍</h2><p>' +
+      text(t.strategy) +
+      "</p></section>" +
+      '<section id="read-handling"><h2>遇到问题怎么处理</h2><p>' +
+      text(t.handling) +
+      "</p></section>" +
+      '<section id="read-check"><h2>用自己的话解释</h2><p>' +
+      text(t.check) +
+      '</p><details class="guide"><summary>查看参考思路</summary><p>' +
+      text(t.answer) +
+      "</p></details>" +
+      button("提交本题作答", lessonHref(l.id), "checklist", "primary") +
+      "</section>" +
+      '<section id="read-related"><h2>关联知识</h2><div class="btn-row">' +
+      neighbors +
+      "</div></section><section><h2>本地参考原文</h2>" +
+      refs +
+      "</section>" +
+      '<nav class="reading-pager">' +
+      (prev
+        ? button("上一课 · " + prev.l.title, learningHref(prev.l.id), "back")
+        : "") +
+      (next
+        ? button("下一课 · " + next.l.title, learningHref(next.l.id))
+        : "") +
+      "</nav>" +
+      jumpBar(origin) +
+      "</article>" +
+      '<aside class="reader-aside"><section class="panel"><h2>这节课</h2><nav class="reader-toc">' +
+      [
+        ["concept", "基本概念"],
+        ["strategy", "实现策略"],
+        ["handling", "异常处理"],
+        ["check", "自测"],
+        ["related", "关联知识"],
+      ]
+        .map(
+          ([key, label]) =>
+            '<button data-read-jump="' + key + '">' + label + "</button>",
+        )
+        .join("") +
+      '</nav><a class="link" href="/coverage">查看完整原文目录 ↗</a></section></aside></div>'
+    );
+  }
   function reading(id) {
     const entry = info(id);
     if (!entry)
@@ -469,6 +556,7 @@ window.createLessonReader = function ({
         "本课讲解尚未载入。",
         button("本课练习", lessonHref(id)),
       );
+    if (t.format === "concept") return conceptLesson(entry, t);
     const paragraph = (text) => linkText(text, t.related);
     const crossLinks = t.related
       .map(
@@ -586,6 +674,17 @@ window.createLessonReader = function ({
       "</section>" +
       '<section id="read-related"><h2>串起来复习</h2>' +
       crossLinks +
+      (t.extensions?.length
+        ? '<details class="guide"><summary>继续学相关专题（' +
+          t.extensions.length +
+          '）</summary><div class="btn-row">' +
+          t.extensions
+            .map((other) =>
+              button(info(other).l.title, learningHref(other), "book"),
+            )
+            .join("") +
+          "</div></details>"
+        : "") +
       '</section><details class="guide reader-sources"><summary>本课 GitHub 资料</summary>' +
       sources +
       "</details>" +
@@ -643,7 +742,8 @@ window.createLessonReader = function ({
     for (const { l, m } of lessons()) {
       const t = content[l.id];
       if (!t) continue;
-      const matches = t.terms.filter(([term, definition]) =>
+      const words = t.terms || [[l.title, t.concept]];
+      const matches = words.filter(([term, definition]) =>
         (term + " " + definition).toLowerCase().includes(needle),
       );
       if (
@@ -665,7 +765,7 @@ window.createLessonReader = function ({
           safe(
             needle && matches.length
               ? matches.map((pair) => pair.join("：")).join("；")
-              : t.terms.map((pair) => pair[0]).join("、"),
+              : words.map((pair) => pair[0]).join("、"),
           ) +
           "</span></a>",
       );

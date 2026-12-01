@@ -1,0 +1,11 @@
+{
+ "referenced": 1953,
+ "cached": 1948,
+ "unavailable": [
+  "https://cdn.jsdelivr.net/gh/javaguide-tech/blog-images-6@main/12-04-1/分布式事务示意图.png",
+  "https://oss.javaguide.cn/github/cosy/image-20211227093215005.png",
+  "https://oss.javaguide.cn/github/dootask/image-20211226144607457.png",
+  "https://oss.javaguide.cn/github/dootask/repobeats.png",
+  "https://oss.javaguide.cn/github/javaguide/ai/agent/agent-memory-rag-vs-memory.svg"
+ ]
+}

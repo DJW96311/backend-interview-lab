@@ -1786,3 +1786,6 @@ details[open] > summary .caret {
   font-size: 13px;
   padding: 2px 5px;
 }
+.reader-paper .reading-pager{grid-template-columns:minmax(0,1fr)}
+.reader-paper .btn,.page-head .btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.reader-paper .btn .ico{flex-shrink:0}

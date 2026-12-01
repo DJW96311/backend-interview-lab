@@ -53,7 +53,7 @@
     ["concepts", "知识导览", "book"],
     ["review", "复习与记录", "review"],
     ["workshop", "实战工坊", "work"],
-    ["sources", "资料索引", "source"],
+    ["coverage", "原文通读", "source"],
   ];
   const names = {
     ...Object.fromEntries(navigation.map(([k, v]) => [k, v])),
@@ -68,7 +68,8 @@
     mastered: "已掌握",
   };
   const ratings = ["暂不掌握", "需要提示", "能解释", "能迁移"];
-  const navHref = (key) => (key === "workshop" ? "/workshop" : `#${key}`);
+  const navHref = (key) =>
+    ["workshop", "coverage"].includes(key) ? "/" + key : `#${key}`;
   $("#nav").innerHTML = navigation
     .map(
       ([key, label, ico]) =>
@@ -302,7 +303,7 @@
     return (
       pageHead(
         "课程路线",
-        `${state.modules.length} 个模块，由基础原理走向后端服务设计。每节都可以独立进入。`,
+        `${state.modules.length} 个模块，由基础原理走向后端服务设计。可逐节学习概念、实现策略和异常处理。`,
         button("刚入门？先看后端全景", "#concepts", "book"),
       ) +
       `<div class="toolbar"><label class="search">${icon("search")}<input data-search="modules" aria-label="搜索课程" placeholder="搜索课程或练习"></label></div><div id="module-list">` +
@@ -316,14 +317,18 @@
     );
   }
   function sourceRow(s, showPath = false) {
+    const local = s.doc_id
+      ? "/library/doc/" + encodeURIComponent(s.doc_id)
+      : "";
     const file = s.url.split("/blob/")[1]?.split("/").slice(1).join("/");
-    return `<a class="source" href="${safeUrl(s.url)}" target="_blank" rel="noopener noreferrer" data-search-row data-query="${attr([s.title, s.repo, file].join(" "))}"><h3>${safe(s.title)}${icon("external")}</h3><small>${safe(s.repo)} · ${safe(s.date)}</small>${showPath && file ? `<code>${safe(file)}</code>` : ""}</a>`;
+    return `<div class="source" data-search-row data-query="${attr([s.title, s.repo, file].join(" "))}"><h3><a href="${local || safeUrl(s.url)}">${safe(s.title)} ${icon("book")}</a></h3><small>${safe(s.repo)} · ${local ? "本地归档" : "GitHub"}</small>${showPath && file ? `<code>${safe(file)}</code>` : ""}${s.date ? `<a class="link" href="/library/source/${encodeURIComponent(s.id)}">本地原引用版本 · ${safe(s.date)}</a>　` : ""}<a class="link" href="${safeUrl(s.url)}" target="_blank" rel="noopener noreferrer">${s.date ? "原引用版本 · " + safe(s.date) : "查看 GitHub 固定版本"} ↗</a></div>`;
   }
   function sourcesView() {
     return (
       pageHead(
         "资料索引",
-        `${state.sources.length} 份 GitHub 文件，按课程主题选读。链接指向对应的提交版本。`,
+        `${state.sources.length} 份课堂引用资料。进入原文通读可查完整目录及近一年变动。`,
+        button("原文通读", "/coverage", "source"),
       ) +
       `<div class="toolbar"><label class="search">${icon("search")}<input data-search="sources" aria-label="搜索资料" placeholder="搜索主题、仓库或文件名"></label></div><section class="panel">${state.sources.map((s) => sourceRow(s, true)).join("")}<p id="search-empty" class="empty" hidden>没有匹配的资料。</p></section>`
     );
@@ -408,7 +413,7 @@
         )
         .join(
           "",
-        )}</div><h2 class="lesson-prompt lesson-text">${safe(prompt)}</h2>${button("从零学 · 图文讲解", learningHref(id), "book")}<details class="guide"><summary>${practice === "question" ? "先教我" : "回顾原题原理"}</summary><div class="lesson-text">${safe(l.teach)}</div></details>${li === 0 ? workedGuide(m) : ""}<form id="answer-form" data-lesson="${attr(id)}" data-prompt="${attr(prompt)}"><label class="small-head" for="answer">我的回答</label><textarea class="writing-area" id="answer" required minlength="1" maxlength="12000" placeholder="先给结论，再解释原理、适用条件和一个具体例子。">${safe(loadDraft(dk))}</textarea><p class="help">草稿自动保存在此浏览器。提交后可在答题记录中回看。</p><div class="btn-row"><button class="btn primary" type="button" id="self-review">${icon("checklist")}对照要点自评</button>${state.ai.configured ? `<button class="btn outline" type="submit" data-mode="ai" ${inflight.has(id) ? "disabled" : ""}>${icon("bolt")}请 AI 评阅</button>` : `<a class="link" href="#settings">配置 AI 评阅 ${icon("right")}</a>`}</div><div id="self-panel" class="feedback" hidden><h3>对照本轮要点</h3><ul>${(points || []).map((t) => `<li>${safe(t)}</li>`).join("")}</ul><p class="help">根据本次独立表达程度选择评分，提交后更新复习安排。</p><div class="btn-row">${ratings.map((r, i) => `<button type="submit" data-mode="self" data-score="${i}" class="pill-button">${i} · ${r}</button>`).join("")}</div></div><div id="answer-error" role="alert"></div></form>${show ? `<div class="feedback" id="last-feedback"><h3>${result.mode === "ai" ? "AI 反馈" : "已记录本次作答"}　${tag(ratings[result.score])}</h3><p class="lesson-text">${safe(result.feedback)}</p>${result.followup ? `<p class="lesson-text"><b>追问</b>　${safe(result.followup)}</p>` : ""}<p class="help">下次复习 ${prettyDate(progress(id)?.due_date)} · ${safe(scheduled?.reason || state.revision_note || "已更新学习计划")}</p><div class="btn-row">${practice !== "followup" ? button("回答追问", lessonHref(id, "followup"), "chat") : result.followup && result.followup !== prompt ? `<button type="button" class="btn outline" id="next-followup">${icon("chat")}回答新追问</button>` : ""}${practice !== "transfer" ? button("换个场景再答", lessonHref(id, "transfer"), "bolt") : ""}${next ? button("下一节", lessonHref(next), "arrow") : ""}</div></div>` : ""}</section><section class="panel"><h2>本节答题记录</h2>${history.length ? history.map((a) => historyRow(a)).join("") : "<div class='empty'>提交第一份回答后，可在这里查看自己的原话与反馈。</div>"}</section></div><aside class="lesson-side"><section class="panel"><h2>学习安排</h2>${tag(stageNames[progress(id)?.stage] || "未开始")}<p class="help">${recent ? `上次表现 · ${safe(ratings[recent.score])}` : "完成练习后会生成复习安排。"}</p>${scheduled ? hint(`${prettyDate(scheduled.date)} · ${scheduled.reason}`) : ""}<form id="schedule-form" data-lesson="${attr(id)}"><label class="field" style="margin-top:12px">手动安排日期<input type="date" name="date" required min="${attr(today())}" value="${attr(scheduled?.date || today())}"></label><div class="btn-row"><button class="btn outline" type="submit">保存日期</button><button class="link" id="auto-schedule" type="button">恢复自动</button></div></form></section><section class="panel"><h2>本节资料</h2>${sourceHTML || "<small>本节为原创综合练习。</small>"}</section></aside></div>`
+        )}</div><h2 class="lesson-prompt lesson-text">${safe(prompt)}</h2>${button("从零学 · 图文讲解", learningHref(id), "book")}<details class="guide"><summary>${practice === "question" ? "先教我" : "回顾原题原理"}</summary><div class="lesson-text">${safe(l.teach)}</div></details>${li === 0 ? workedGuide(m) : ""}<form id="answer-form" data-lesson="${attr(id)}" data-prompt="${attr(prompt)}"><label class="small-head" for="answer">我的回答</label><textarea class="writing-area" id="answer" required minlength="1" maxlength="12000" placeholder="可用自己的话说明概念、实现策略和异常处理。涉及算法时，可写思路或伪代码。">${safe(loadDraft(dk))}</textarea><p class="help">草稿自动保存在此浏览器。提交后可在答题记录中回看。</p><div class="btn-row"><button class="btn primary" type="button" id="self-review">${icon("checklist")}对照要点自评</button>${state.ai.configured ? `<button class="btn outline" type="submit" data-mode="ai" ${inflight.has(id) ? "disabled" : ""}>${icon("bolt")}请 AI 评阅</button>` : `<a class="link" href="#settings">配置 AI 评阅 ${icon("right")}</a>`}</div><div id="self-panel" class="feedback" hidden><h3>对照本轮要点</h3><ul>${(points || []).map((t) => `<li>${safe(t)}</li>`).join("")}</ul><p class="help">根据本次独立表达程度选择评分，提交后更新复习安排。</p><div class="btn-row">${ratings.map((r, i) => `<button type="submit" data-mode="self" data-score="${i}" class="pill-button">${i} · ${r}</button>`).join("")}</div></div><div id="answer-error" role="alert"></div></form>${show ? `<div class="feedback" id="last-feedback"><h3>${result.mode === "ai" ? "AI 反馈" : "已记录本次作答"}　${tag(ratings[result.score])}</h3><p class="lesson-text">${safe(result.feedback)}</p>${result.followup ? `<p class="lesson-text"><b>追问</b>　${safe(result.followup)}</p>` : ""}<p class="help">下次复习 ${prettyDate(progress(id)?.due_date)} · ${safe(scheduled?.reason || state.revision_note || "已更新学习计划")}</p><div class="btn-row">${practice !== "followup" ? button("回答追问", lessonHref(id, "followup"), "chat") : result.followup && result.followup !== prompt ? `<button type="button" class="btn outline" id="next-followup">${icon("chat")}回答新追问</button>` : ""}${practice !== "transfer" ? button("换个场景再答", lessonHref(id, "transfer"), "bolt") : ""}${next ? button("下一节", lessonHref(next), "arrow") : ""}</div></div>` : ""}</section><section class="panel"><h2>本节答题记录</h2>${history.length ? history.map((a) => historyRow(a)).join("") : "<div class='empty'>提交第一份回答后，可在这里查看自己的原话与反馈。</div>"}</section></div><aside class="lesson-side"><section class="panel"><h2>学习安排</h2>${tag(stageNames[progress(id)?.stage] || "未开始")}<p class="help">${recent ? `上次表现 · ${safe(ratings[recent.score])}` : "完成练习后会生成复习安排。"}</p>${scheduled ? hint(`${prettyDate(scheduled.date)} · ${scheduled.reason}`) : ""}<form id="schedule-form" data-lesson="${attr(id)}"><label class="field" style="margin-top:12px">手动安排日期<input type="date" name="date" required min="${attr(today())}" value="${attr(scheduled?.date || today())}"></label><div class="btn-row"><button class="btn outline" type="submit">保存日期</button><button class="link" id="auto-schedule" type="button">恢复自动</button></div></form></section><section class="panel"><h2>本节资料</h2>${sourceHTML || "<small>本节为原创综合练习。</small>"}</section></aside></div>`
     );
   }
   function reviewView(tab) {

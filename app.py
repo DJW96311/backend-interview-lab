@@ -19,7 +19,11 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from breadth import add_lessons, readings
+from library import router as library_router
 from planner import SCORES, learning_progress, make_plan
+from reading_progress import init_reading_db, reading_router
+from section_tutor import tutor_router
 from storage import database
 from workshop import router as workshop_router
 
@@ -42,6 +46,7 @@ def catalog():
         for module in course["modules"]:
             if module["id"] in guides:
                 module["guide"] = guides[module["id"]]
+    add_lessons(course)
     lessons = {
         lesson["id"]: lesson
         for module in course["modules"]
@@ -87,6 +92,7 @@ def init_db():
 @asynccontextmanager
 async def lifespan(app):
     init_db()
+    init_reading_db()
     yield
 
 
@@ -96,6 +102,8 @@ app.add_middleware(
     allowed_hosts=["localhost", "127.0.0.1", "[::1]", "testserver"],
 )
 app.include_router(workshop_router)
+app.include_router(library_router)
+app.include_router(reading_router(catalog))
 
 
 @app.middleware("http")
@@ -140,6 +148,12 @@ def tutorials():
     result = {}
     for path in sorted((ROOT / "tutorials").glob("*.json")):
         result.update(json.loads(path.read_text(encoding="utf-8-sig")))
+    expanded = readings()
+    for lesson_id, lesson in expanded.items():
+        for related in lesson["related"]:
+            if related in result:
+                result[related].setdefault("extensions", []).append(lesson_id)
+    result.update(expanded)
     return result
 
 
@@ -271,6 +285,7 @@ def evaluate(lesson, prompt, answer):
     instructions = (
         "你是 Python 后端实习面试老师。阅读 JSON 格式的原题、本轮问题、知识要点和学员回答。"
         "按本轮问题及其评分要点评分。若只提供原题背景，则按本轮问题的正确性、推理和边界条件独立评价。"
+        "学员可用口述步骤、状态变化或伪代码说明实现；能够说明机制、异常和验证方式时，无需完整手写程序。"
         "评分为整数：0 尚未理解或答偏；1 提示后能讲部分机制；2 能独立解释核心机制；"
         "3 能解释并正确迁移到具体场景或辨析边界。面向初学者用中文指出答对的内容和关键遗漏。"
         "用一个具体输入逐步推演到结果，首次使用术语时解释含义，再提出一道针对薄弱点的追问。"
@@ -458,3 +473,6 @@ def submit(data: Submission):
                 f"SELECT {ATTEMPT_FIELDS} FROM attempts WHERE id=?", (cursor.lastrowid,)
             ).fetchone()
         return {"attempt": dict(result)}
+
+
+app.include_router(tutor_router(request_coach))

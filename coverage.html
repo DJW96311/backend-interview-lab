@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>原文通读 · 栈间</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script defer src="/coverage.js"></script>
+    <style>
+      .cover-shell {
+        max-width: 1200px;
+        margin: auto;
+        padding: 24px clamp(14px, 4vw, 48px) 58px;
+      }
+      .cover-nav,
+      .cover-actions,
+      .cover-paging {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .cover-nav {
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 18px;
+      }
+      .cover-nav strong {
+        font-size: 20px;
+      }
+      .cover-hero {
+        background: var(--forest);
+        color: white;
+        border-radius: 18px;
+        padding: clamp(20px, 4vw, 40px);
+        margin: 25px 0;
+      }
+      .cover-hero h1 {
+        font-size: clamp(30px, 4vw, 45px);
+        letter-spacing: -0.05em;
+        margin: 0;
+      }
+      .cover-hero p {
+        color: #e0eadb;
+        max-width: 65ch;
+      }
+      .cover-hero a {
+        color: #caeca1;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .cover-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        margin: 18px 0;
+      }
+      .cover-stats > div {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 15px;
+      }
+      .cover-stats b {
+        display: block;
+        font: 700 26px var(--mono);
+        color: var(--forest);
+      }
+      .cover-stats span,
+      .doc-meta,
+      .cover-count {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .cover-panel {
+        padding: clamp(15px, 3vw, 28px);
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+      }
+      .cover-panel h2 {
+        margin-top: 0;
+      }
+      .cover-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .cover-controls label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 13px;
+        color: var(--muted);
+        flex: 1 1 135px;
+      }
+      .cover-controls select,
+      .cover-controls input {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #b9ccba;
+        border-radius: 6px;
+        background: white;
+        color: var(--ink);
+      }
+      #query {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #b9ccba;
+        margin: 8px 0 14px;
+      }
+      .doc-row {
+        padding: 15px 0;
+        border-top: 1px solid var(--line);
+      }
+      .doc-row h3 {
+        font-size: 18px;
+        margin: 0 0 4px;
+        overflow-wrap: anywhere;
+      }
+      .doc-row h3 a:hover,
+      .doc-links a:hover {
+        text-decoration: underline;
+      }
+      .doc-meta,
+      .doc-links {
+        overflow-wrap: anywhere;
+      }
+      .doc-links {
+        font-size: 14px;
+        color: #376342;
+        margin-top: 6px;
+      }
+      .doc-links a {
+        margin-right: 12px;
+      }
+      .cover-paging {
+        margin-top: 15px;
+      }
+      .coverage-note {
+        margin: 16px 0;
+        font-size: 14px;
+      }
+      .coverage-note summary {
+        cursor: pointer;
+      }
+      .coverage-note p {
+        line-height: 1.8;
+      }
+      .cover-count {
+        margin: 14px 0;
+      }
+      .resume:empty {
+        display: none;
+      }
+      @media (max-width: 620px) {
+        .cover-stats {
+          grid-template-columns: 1fr 1fr;
+        }
+        .cover-shell {
+          padding-top: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="cover-shell">
+      <nav class="cover-nav">
+        <strong>栈间 / 原文通读</strong>
+        <div class="cover-actions">
+          <a class="link" href="/#path">课程路线</a
+          ><a class="link" href="/library">全文检索</a
+          ><a class="link" href="/">学习台 ↗</a>
+        </div>
+      </nav>
+      <section class="cover-hero">
+        <h1>原文通读</h1>
+        <p>
+          按文件和小节查阅归档资料。课堂旁列出直接引用的原文，读到一半可以保存标题书签。
+        </p>
+        <a id="resume" class="resume"></a>
+      </section>
+      <div id="stats" class="cover-stats" aria-live="polite"></div>
+      <section class="cover-panel">
+        <h2>资料目录</h2>
+        <label for="query">查标题、小节或路径</label
+        ><input
+          id="query"
+          placeholder="例如：拥塞控制、binlog、decorator"
+          type="search"
+        />
+        <div class="cover-controls">
+          <label
+            >仓库<select id="repo">
+              <option value="">所有仓库</option>
+            </select></label
+          ><label
+            >主题<select id="category">
+              <option value="">所有主题</option>
+            </select></label
+          >
+          <label
+            >一年内变动<select id="period">
+              <option value="">全部归档</option>
+              <option value="recent">窗口内新增或内容有变</option>
+              <option value="added">窗口内新增路径</option>
+              <option value="changed">正文有变化</option>
+              <option value="same">期初期末内容相同</option>
+            </select></label
+          >
+          <label
+            >课堂引用<select id="linkage">
+              <option value="">所有资料</option>
+              <option value="linked">有直接引用的课堂</option>
+              <option value="source">独立通读资料</option>
+            </select></label
+          ><label
+            >通读进度<select id="tracking">
+              <option value="">全部状态</option>
+              <option value="new">未保存进度</option>
+              <option value="reading">阅读中</option>
+              <option value="done">已读完</option>
+            </select></label
+          >
+        </div>
+        <details class="coverage-note">
+          <summary>怎样判断时效与课程覆盖？</summary>
+          <p>
+            对照北京时间 2025-12-02 至 2026-12-01
+            的窗口，比较期初前的仓库文件和本次固定版本的路径、Git
+            内容哈希。新增路径可能是重命名；两端相同也可能经历过修改后还原。窗口标签描述这个版本差异。课堂关联仅统计课程明确引用的文件，其他文件同样可以学习。原文读完和课程答题掌握分别记录。
+          </p>
+        </details>
+        <div id="count" class="cover-count" role="status">载入资料中…</div>
+        <div id="rows"></div>
+        <div class="cover-paging">
+          <button class="btn outline" id="prev">上一页</button
+          ><button class="btn outline" id="next">下一页</button>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
