@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 import teacher_memory
+from classroom import CONFIDENCE_LABELS
 from storage import database
 
 ROOT = Path(__file__).resolve().parent
@@ -140,13 +141,15 @@ def prompt(lesson, progress, turn_id, question, materials=None):
         for key in ("mode", "reason", "step", "checkpoint")
         if isinstance(progress.get(key), (str, int))
     }
-    if isinstance(progress.get("checkpoint"), dict) and not progress["checkpoint"].get(
-        "superseded"
-    ):
-        profile["上次检查是否正确"] = bool(progress["checkpoint"].get("correct"))
-        profile["当时是否经过讲解或提示"] = bool(
-            progress["checkpoint"].get("used_help")
+    check = progress.get("checkpoint")
+    if isinstance(check, dict) and not check.get("superseded"):
+        profile["上次检查是否正确"] = check.get("correct")
+        profile["作答前自己标注的把握"] = CONFIDENCE_LABELS.get(
+            check.get("confidence"), "未标注"
         )
+        profile["当时是否经过讲解或提示"] = check.get("used_help")
+        if check.get("choice") in (0, 1):
+            profile["上次预测选择"] = ("A", "B")[check["choice"]]
     context = {
         "课题": lesson["title"],
         "本课情境": lesson["question"],

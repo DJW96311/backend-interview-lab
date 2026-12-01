@@ -9,6 +9,7 @@ from urllib.parse import quote
 from fastapi import HTTPException
 
 import teacher_index
+from classroom import CONFIDENCE_LABELS
 from storage import database
 
 TZ = timezone(timedelta(hours=8))
@@ -102,7 +103,7 @@ def episode_url(key):
 
 def recent_events(db, row):
     return db.execute(
-        """SELECT e.source,e.source_id,e.stamp,c.choice,c.correct,
+        """SELECT e.source,e.source_id,e.stamp,c.choice,c.correct,c.confidence,
           a.prompt,a.answer AS written,a.score,a.mode,t.question,h.kind
         FROM teacher_events e
         LEFT JOIN classroom_checks c ON e.source='check' AND c.id=e.source_id
@@ -127,8 +128,10 @@ def episode(db, row, get_lesson, get_activity):
         if source == "check":
             selection = activity["options"][event["choice"]]
             outcome = "判断正确" if event["correct"] else "判断有误，系统给出线索"
+            label = CONFIDENCE_LABELS.get(event["confidence"])
+            confidence = f"作答前标了「{label}」，" if label else ""
             lines.append(
-                f"预测「{activity['prompt']}」选了「{selection}」，{outcome}。"
+                f"预测「{activity['prompt']}」{confidence}选了「{selection}」，{outcome}。"
             )
         elif source == "help":
             if event["kind"] == "walk":

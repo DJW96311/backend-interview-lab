@@ -515,6 +515,13 @@ window.createLessonReader = function ({
     }
     return '<div class="diagram-context"><strong>本课原题</strong><p>' + text(info(id).l.question) + '</p></div>';
   }
+  function predictionWalk(id, q, text) {
+    const rows = q.walkthrough || [["找出已知条件", q.scene], ["沿线索推一步", q.hint], ["核对结果", q.why]];
+    const steps = rows.map(([label, detail], i) => '<li><details class="guide"' + (i === 0 ? ' open' : '') +
+      '><summary>' + safe(label) + '</summary><p>' + text(detail) + '</p></details></li>').join('');
+    return '<div class="prediction-walk scene-workspace"><div class="scene-pane">' + window.lessonVisuals.scene(id, q, safe) +
+      '</div><div><h3>' + safe(q.prompt) + '</h3><ol>' + steps + '</ol></div></div>';
+  }
   function walkthrough(id, t, text, s) {
     const model = window.lessonVisuals.model(id, t);
     const index = Math.max(0, Math.min(s.frame || 0, model.rows.length - 1));
@@ -525,8 +532,11 @@ window.createLessonReader = function ({
     if (demos[id]) views.push(["demo", "逐帧演示"]);
     views.push(["diagram", "原题节点"]);
     if (staticFigure) views.push(["figure", "补充图解"]);
-    const current = views.some(([key]) => key === s.canvasView) ? s.canvasView : views[0][0];
+    views.push(["prediction", "本次预测"]);
+    const hasCheck = s.record.checkpoint && !s.record.checkpoint.superseded;
+    const current = views.some(([key]) => key === s.canvasView) ? s.canvasView : (hasCheck ? "prediction" : views[0][0]);
     let figure;
+    if (current === "prediction") figure = predictionWalk(id, t.pedagogy, text);
     if (current === "experiment") figure = experiment;
     if (current === "demo") figure = demoFrame(id, s.demoFrame || 0);
     if (current === "figure") figure = staticFigure;
@@ -556,40 +566,73 @@ window.createLessonReader = function ({
   function tutorButton() {
     return '<button class="lesson-tutor" type="button" data-open-tutor>问助教 ↗</button>';
   }
-  function introduction(id, q, text) {
+  function introduction(id, q, text, s) {
+    const firstWalk = s.record.teacher_preference?.value === "diagram";
+    const actions = firstWalk
+      ? stepButton(1, "跟着推演 →", true) + stepButton(2, "先猜一次")
+      : stepButton(2, "先猜一次 →", true) + stepButton(1, "跟着推演");
     return '<div class="scene-workspace"><div class="scene-pane">' + window.lessonVisuals.scene(id, q, safe) +
       '</div><div class="predict-pane"><div class="question-head"><span>问题情境</span>' + tutorButton() +
       '</div><h2 tabindex="-1" data-study-heading>' + safe(q.prompt) + '</h2><p class="scenario-copy">' + text(q.scene) +
-      '</p><div class="stage-actions">' + stepButton(2, "先猜一次 →", true) + stepButton(1, "跟着推演") + '</div></div></div>';
+      '</p><div class="stage-actions">' + actions + '</div></div></div>';
+  }
+  const confidenceLabels = { unsure: "不确定", sure: "有把握" };
+  function confidenceChoices(s) {
+    return '<div class="prediction-confidence" role="group" aria-label="作答前的把握（可选）"><span>作答前的把握 <small>可选</small></span>' +
+      Object.entries(confidenceLabels).map(([value, label]) =>
+        '<button type="button" data-confidence="' + value + '" aria-pressed="' + (s.confidence === value) + '"' +
+        (s.busy ? ' disabled' : '') + '>' + label + '</button>').join('') + '</div>';
+  }
+  function predictionHint(s) {
+    const preference = s.record.teacher_preference?.value;
+    return s.hint || preference === "hint" || (s.record.mode === "remedial" && preference !== "predict");
   }
   function checkpoint(id, t, s, text) {
     const q = t.pedagogy;
-    const last = s.record.checkpoint?.superseded ? null : s.record.checkpoint;
+    const last = s.submitted || (s.record.checkpoint?.superseded ? null : s.record.checkpoint);
     const done = last?.correct && !s.retry;
     const wrong = last && !last.correct && !s.retry;
     const answered = done || wrong;
-    const showHint = wrong || s.hint || (s.step === 2 && (s.record.mode === "remedial" || s.record.teacher_preference?.value === "hint"));
-    const question = '<div class="question-head"><span>' + (done ? "预测结果" : "做个预测") +
+    const showHint = !answered && predictionHint(s);
+    const question = '<div class="question-head"><span>' + (answered ? "预测结果" : "做个预测") +
       '</span>' + tutorButton() + '</div><h2 tabindex="-1" data-study-heading>' + safe(q.prompt) + '</h2>';
     const choices = '<div class="study-choices" role="group" aria-label="预测选项">' +
       q.options.map((label, i) => '<button type="button" class="study-choice" data-predict="' + i + '"' +
-        (done || s.busy ? ' disabled' : '') + ' aria-pressed="' + Boolean(answered && last.choice === i) +
+        (answered || s.busy ? ' disabled' : '') + ' aria-pressed="' + Boolean(answered && last.choice === i) +
         '"><span class="choice-key" aria-hidden="true">' + String.fromCharCode(65 + i) +
         '</span><span>' + safe(label) + '</span>' +
         (answered && last.choice === i ? '<small>已选</small>' : '') + '</button>').join('') + '</div>';
     let feedback = '';
-    if (done || showHint) {
+    if (answered) {
+      const support = last.used_help === null ? '课内帮助情况未记录' :
+        last.used_help ? '作答前有课内提示、推演或前次反馈记录' : '作答前无课内帮助记录';
       feedback = '<div class="study-feedback' + (done ? ' is-correct' : '') +
-        '" role="status" tabindex="-1" data-study-focus><strong>' + (done ? '✓ 预测正确' : wrong ? '再推一次' : '思考提示') +
-        '</strong><p>' + text(done ? q.why || t.answer : q.hint) + '</p></div>';
+        '" role="status" tabindex="-1" data-study-focus><strong>' + safe(last.feedback.title) +
+        '</strong><p class="prediction-receipt">' + (confidenceLabels[last.confidence] || '未标注把握') + ' · ' + support +
+        '</p><p>' + text(done ? q.why || t.answer : q.hint) + '</p><p>' + safe(last.feedback.next_step) + '</p></div>';
+    } else if (showHint) {
+      feedback = '<div class="study-feedback" role="status" tabindex="-1" data-study-focus><strong>思考提示</strong><p>' +
+        text(q.hint) + '</p></div>';
     }
-    const controls = done
-      ? stepButton(3, '换个场景 →', true) + '<button class="lesson-text-action" type="button" data-predict-again>重新预测</button>'
-      : stepButton(1, wrong ? '重看推演 →' : '带我推演 →') +
+    const again = '<button class="' + (done || last?.confidence === "sure" ? 'lesson-text-action' : 'btn primary') +
+      '" type="button" data-predict-again>重新预测</button>';
+    let controls;
+    if (done && last.confidence === "unsure") {
+      controls = stepButton(1, '回到推演找理由 →', true) + stepButton(3, '换个场景') + again;
+    } else if (done) {
+      controls = stepButton(3, '换个场景 →', true) + again;
+    } else if (wrong && last.confidence === "sure") {
+      controls = stepButton(1, '去推演检查条件 →', true) + again;
+    } else if (wrong) {
+      controls = again + stepButton(1, '重看推演');
+    } else {
+      controls = stepButton(1, '带我推演 →') +
         (!showHint ? '<button class="lesson-text-action" type="button" data-predict-hint>给个提示</button>' : '');
+    }
     return '<div class="scene-workspace"><div class="scene-pane">' + window.lessonVisuals.scene(id, q, safe) +
       '<details class="scene-prompt"><summary>展开原题情境</summary><p>' + text(q.scene) + '</p></details></div>' +
-      '<div class="predict-pane">' + question + choices + feedback + '<div class="stage-actions">' + controls + '</div></div></div>';
+      '<div class="predict-pane">' + question + (answered ? '' : confidenceChoices(s)) + choices + feedback +
+      '<div class="stage-actions">' + controls + '</div></div></div>';
   }
   function studyActivity(id, t, l, s, text) {
     const step = s.step, q = t.pedagogy;
@@ -598,7 +641,7 @@ window.createLessonReader = function ({
     const context = [l.title + " · 问题情境", l.title + " · " + node, l.title + " · " + q.prompt, l.title + " · 迁移复述"][step];
     let work;
     if (step === 0) {
-      work = introduction(id, q, text);
+      work = introduction(id, q, text, s);
     } else if (step === 1) {
       work = walkthrough(id, t, text, s);
     } else if (step === 3) {
@@ -795,6 +838,7 @@ window.createLessonReader = function ({
       record: null,
       busy: false,
       hint: false,
+      confidence: null,
       retry: false,
       problem: "",
       pendingChoice: null,
@@ -836,7 +880,9 @@ window.createLessonReader = function ({
         "PUT",
         { step },
       );
+      if (s.step === 2 && step === 1) s.canvasView = "prediction";
       s.step = step;
+      s.submitted = null;
       if (step === 1) await markWalk(s);
     } catch (err) {
       s.problem = err.message;
@@ -850,9 +896,12 @@ window.createLessonReader = function ({
     s.busy = true;
     s.problem = "";
     const event =
-      s.pendingChoice?.choice === choice
+      s.pendingChoice?.choice === choice && s.pendingChoice.confidence === s.confidence
         ? s.pendingChoice
-        : { choice, event_id: crypto.randomUUID(), assisted: Boolean(s.walked || s.hint || s.record.mode === "remedial" || s.record.teacher_preference?.value === "hint" || (!s.record.checkpoint?.superseded && s.record.checkpoint?.had_error)) };
+        : {
+            choice, confidence: s.confidence, event_id: crypto.randomUUID(),
+            assisted: Boolean(s.walked || predictionHint(s) || s.retry),
+          };
     s.pendingChoice = event;
     refreshUnit(s);
     try {
@@ -861,9 +910,11 @@ window.createLessonReader = function ({
         "POST",
         event,
       );
+      s.submitted = s.record.submitted;
       s.step = 2;
       s.retry = false;
       s.hint = false;
+      s.confidence = null;
       s.pendingChoice = null;
       window.dispatchEvent(new Event("studio:learning-changed"));
     } catch (err) {
@@ -964,7 +1015,13 @@ window.createLessonReader = function ({
       }
       if (b.hasAttribute("data-predict-again")) {
         s.retry = true;
-        refreshUnit(s, "[data-predict]");
+        s.confidence = null;
+        refreshUnit(s, "[data-confidence]");
+      }
+      if (b.hasAttribute("data-confidence") && !s.busy) {
+        const value = b.dataset.confidence;
+        s.confidence = s.confidence === value ? null : value;
+        refreshUnit(s, '[data-confidence="' + value + '"]');
       }
       if (b.hasAttribute("data-predict")) predict(s, Number(b.dataset.predict));
     }

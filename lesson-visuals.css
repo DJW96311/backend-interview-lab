@@ -239,3 +239,12 @@
   .canvas-switch button { padding:5px 8px; font-size:13px; }
   .vis-neighbors { grid-template-columns:1fr; gap:4px; }
 }
+
+.prediction-confidence { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:14px 0 0; }
+.prediction-confidence > span { margin-right:4px; color:var(--ink); font-size:14px; }
+.prediction-confidence small,.study-feedback .prediction-receipt { color:var(--muted); font-size:13px; }
+.prediction-confidence button { min-height:44px; padding:5px 12px; color:var(--muted); background:white; border:1px solid var(--line); border-radius:8px; }
+.prediction-confidence button[aria-pressed="true"] { border-color:var(--accent); background:var(--tint); color:var(--accent); font-weight:650; }
+.prediction-walk { padding:14px; align-items:center; background:white; }
+.prediction-walk > div > ol { padding-left:20px; }
+.prediction-walk details { margin:6px 0; }
