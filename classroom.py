@@ -83,10 +83,12 @@ def prediction_feedback(confidence, correct, used_help):
     return {"title": title, "next_step": next_step}
 
 
-def prediction_rows(db, lesson_id=None):
+def prediction_rows(
+    db, lesson_id=None, *, from_day="0001-01-01", through_day="9999-12-31"
+):
     return db.execute(
         """
-        SELECT c.lesson_id, event_id, choice, confidence, correct, created_at, support_tracked, COUNT(*) OVER lesson AS attempts,
+        SELECT c.lesson_id,e.seq,e.day,event_id,choice,confidence,correct,created_at,support_tracked, COUNT(*) OVER lesson AS attempts,
             (EXISTS(SELECT 1 FROM teacher_help h JOIN teacher_events he ON he.source='help' AND he.source_id=h.id
                 JOIN teacher_episodes hp ON hp.lesson=he.lesson AND hp.day=he.day
                 WHERE he.seq>hp.forgotten AND he.day=e.day AND h.lesson_id=c.lesson_id AND (julianday(he.stamp),he.seq)<(julianday(e.stamp),e.seq)) OR EXISTS(
@@ -102,9 +104,10 @@ def prediction_rows(db, lesson_id=None):
         FROM classroom_checks c JOIN teacher_events e ON e.source='check' AND e.source_id=c.id
         JOIN teacher_episodes p ON p.lesson=e.lesson AND p.day=e.day
         WHERE e.seq>p.forgotten AND (:lesson IS NULL OR c.lesson_id=:lesson)
+        AND e.day BETWEEN :from_day AND :through_day
         WINDOW lesson AS (PARTITION BY c.lesson_id,e.day ORDER BY c.id ROWS UNBOUNDED PRECEDING)
     """,
-        {"lesson": lesson_id},
+        {"lesson": lesson_id, "from_day": from_day, "through_day": through_day},
     )
 
 

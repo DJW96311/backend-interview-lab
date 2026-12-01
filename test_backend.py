@@ -279,6 +279,7 @@ class BackendTests(unittest.TestCase):
 
 class PredictionPlanTests(unittest.TestCase):
     key = "m05-01"
+    board_key = "m05-02"
 
     def setUp(self):
         directory = self.enterContext(tempfile.TemporaryDirectory())
@@ -286,13 +287,19 @@ class PredictionPlanTests(unittest.TestCase):
         self.enterContext(patch.dict(os.environ, STUDY_DB=path))
         # An installation predating assistance tracking can have correct predictions.
         with app.database() as db:
-            db.execute("""CREATE TABLE classroom_checks (
+            db.execute(
+                """CREATE TABLE classroom_checks (
                 id INTEGER PRIMARY KEY, event_id TEXT UNIQUE NOT NULL, lesson_id TEXT NOT NULL,
-                choice INTEGER NOT NULL, correct INTEGER NOT NULL, created_at TEXT NOT NULL)""")
+                choice INTEGER NOT NULL, correct INTEGER NOT NULL, created_at TEXT NOT NULL)"""
+            )
             db.execute(
                 "INSERT INTO classroom_checks VALUES (1,?,?,?,1,?)",
-                (str(uuid4()), "m04-01", app.activities()["m04-01"]["correct"],
-                 "2026-11-30T15:00:00+08:00"),
+                (
+                    str(uuid4()),
+                    "m04-01",
+                    app.activities()["m04-01"]["correct"],
+                    "2026-11-30T15:00:00+08:00",
+                ),
             )
         self.clock = self.enterContext(patch.object(app, "now"))
         self.day(1)
@@ -320,6 +327,23 @@ class PredictionPlanTests(unittest.TestCase):
                 "score": score,
             },
         ).raise_for_status()
+
+    def arrange_handshake(self, correct, event_id=None):
+        placement = (
+            ["start", "reply", "finish"] if correct else ["finish", "start", "reply"]
+        )
+        response = self.client.post(
+            f"/api/boards/{self.board_key}",
+            json={
+                "event_id": event_id or str(uuid4()),
+                "board_id": "handshake-v1",
+                "placement": placement,
+            },
+        )
+        response.raise_for_status()
+        result = response.json()
+        self.assertEqual(result["correct"], correct)
+        return result
 
     def plan(self):
         state = self.client.get("/api/state").json()
@@ -398,6 +422,107 @@ class PredictionPlanTests(unittest.TestCase):
         self.assertIn("理由", rows[self.key]["reason"])
         self.assertNotIn("basis", rows["m05-02"])
         self.assertEqual((state["attempts"], state["progress"]), ([], {}))
+
+    def test_board_error_and_correction_generate_one_short_practice(self):
+        key = self.board_key
+        self.arrange_handshake(True)
+        self.assertNotIn("basis", self.plan()[1][key])
+        self.day(1, 13)
+        event = str(uuid4())
+        wrong = self.arrange_handshake(False, event)
+        self.arrange_handshake(False, event)
+        board = next(
+            item
+            for item in self.client.get("/api/replay").json()["items"]
+            if item["lesson_id"] == key and item["source"] == "board"
+        )
+        self.assertEqual([entry["correct"] for entry in board["events"]], [True, False])
+        _, rows = self.plan()
+        row = rows[key]
+        self.assertEqual(
+            (row.get("basis"), row["interaction"], row["date"], row["minutes"]),
+            ("board", "board", "2026-12-02", 10),
+        )
+        self.assertIn(wrong["feedback"], row["reason"])
+        self.day(1, 14)
+        self.arrange_handshake(True)
+        state, rows = self.plan()
+        self.assertEqual(
+            (rows[key]["basis"], rows[key]["date"]), ("board", "2026-12-03")
+        )
+        self.assertEqual((state["attempts"], state["progress"]), ([], {}))
+
+    def test_recent_board_check_and_grade_take_precedence_in_turn(self):
+        key = self.board_key
+        self.grade(key, 3)
+        self.day(1, 13)
+        self.arrange_handshake(False)
+        state, rows = self.plan()
+        self.assertEqual(rows[key].get("basis"), "board")
+        self.assertEqual(state["progress"][key]["due_date"], "2026-12-08")
+        self.day(1, 14)
+        self.predict(key, False)
+        self.assertEqual(self.plan()[1][key].get("basis"), "prediction")
+        self.day(1, 15)
+        self.arrange_handshake(False)
+        self.assertEqual(self.plan()[1][key].get("basis"), "board")
+        self.day(1, 16)
+        self.grade(key, 2)
+        state, rows = self.plan()
+        self.assertNotIn("basis", rows[key])
+        self.assertEqual(
+            (rows[key]["interaction"], rows[key]["date"]), ("transfer", "2026-12-04")
+        )
+        self.assertEqual(len(state["attempts"]), 2)
+
+    def test_board_practice_respects_manual_date_budget_expiry_and_forgetting(self):
+        key = self.board_key
+        self.client.put(
+            "/api/settings",
+            json={"weekday_minutes": 10, "weekend_minutes": 10, "goal_date": None},
+        ).raise_for_status()
+        self.arrange_handshake(False)
+        self.client.put(
+            f"/api/schedule/{key}", json={"date": "2026-12-05"}
+        ).raise_for_status()
+        _, rows = self.plan()
+        self.assertEqual((rows[key]["manual"], rows[key]["date"]), (True, "2026-12-05"))
+        self.client.put(f"/api/schedule/{key}", json={"date": None}).raise_for_status()
+        _, rows = self.plan()
+        self.assertEqual(rows[key].get("basis"), "board")
+        used = Counter()
+        for row in rows.values():
+            used[row["date"]] += row["minutes"]
+        self.assertLessEqual(max(used.values()), 10)
+        self.day(10)
+        self.assertNotIn("basis", self.plan()[1][key])
+        self.arrange_handshake(False)
+        self.assertEqual(self.plan()[1][key].get("basis"), "board")
+        self.client.delete(
+            f"/api/teacher-memory/episode/{key}@2026-12-10"
+        ).raise_for_status()
+        state, rows = self.plan()
+        self.assertNotIn("basis", rows[key])
+        self.assertEqual((state["attempts"], state["progress"]), ([], {}))
+
+    def test_equal_timestamps_follow_actual_cross_source_submission_order(self):
+        key = self.board_key
+        self.grade(key, 3)
+        self.arrange_handshake(False)
+        board = self.plan()[1][key]
+        self.assertEqual((board.get("basis"), board["interaction"]), ("board", "board"))
+        self.predict(key, False)
+        prediction = self.plan()[1][key]
+        self.assertEqual(
+            (prediction.get("basis"), prediction["interaction"]),
+            ("prediction", "remedial"),
+        )
+        self.grade(key, 2)
+        reviewed = self.plan()[1][key]
+        self.assertNotIn("basis", reviewed)
+        self.assertEqual(
+            (reviewed["date"], reviewed["interaction"]), ("2026-12-04", "transfer")
+        )
 
     def test_automatic_practice_shares_budget_with_manual_dates_and_formal_reviews(
         self,

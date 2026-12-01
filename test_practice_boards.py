@@ -1,5 +1,6 @@
 """Exercise the visible board, grading boundaries, retry and memory lifecycle."""
 
+import json
 import os
 import tempfile
 import unittest
@@ -65,6 +66,28 @@ class PracticeBoardTests(unittest.TestCase):
             ["begin", "credit", "other", "commit"],
         ):
             self.assertEqual(self.submit(key, invalid).status_code, 422)
+
+    def test_tutor_recalls_the_board_rather_than_the_prediction(self):
+        key = "m01-01"
+        self.client.post(
+            "/api/learning/" + key + "/checkpoint",
+            json={"event_id": str(uuid4()), "choice": 0},
+        ).raise_for_status()
+        self.submit(key, ["0", "0", "1", "0"]).raise_for_status()
+        with patch.dict(os.environ, {"DEEPSEEK_API_KEY": " "}):
+            response = self.client.post(
+                "/api/tutor-chat/" + key,
+                json={
+                    "request_id": str(uuid4()),
+                    "question": "刚才这节课的操作卡怎么摆的？",
+                },
+            )
+        response.raise_for_status()
+        records = [json.loads(line) for line in response.iter_lines() if line]
+        encoded = json.dumps(records, ensure_ascii=False)
+        self.assertIn("b.append", encoded)
+        self.assertIn("需调整", encoded)
+        self.assertNotIn("预测「", encoded)
 
     def test_classification_retries_and_forgetting(self):
         key = "m01-01"

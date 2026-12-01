@@ -32,8 +32,9 @@ from classroom import (
     profile,
 )
 from home_delivery import HomeCompression
+from lesson_replay import replay_router
 from library import router as library_router
-from planner import SCORES, learning_progress, make_plan
+from planner import SCORES, learning_progress, make_plan, practice_observations
 from practice_boards import boards_router
 from practice_boards import by_lesson as boards_by_lesson
 from reading_progress import init_reading_db, reading_router
@@ -153,6 +154,7 @@ app.include_router(workshop_router)
 app.include_router(library_router)
 app.include_router(reading_router(catalog))
 app.include_router(boards_router(get_lesson, lambda: now()))
+app.include_router(replay_router(catalog, activities, lambda: now()))
 
 
 @app.middleware("http")
@@ -306,6 +308,7 @@ def ai_config() -> tuple[str, str]:
 @app.get("/api/state")
 def get_state():
     course, lessons = catalog()
+    current = now()
     with database() as db:
         db.execute("BEGIN")
         settings = dict(db.execute("SELECT * FROM settings WHERE id=1").fetchone())
@@ -316,16 +319,34 @@ def get_state():
             )
         ]
         grades, checks = interaction_signals(db)
+        observations = practice_observations(db, checks, boards_by_lesson(), current)
         overrides = dict(db.execute("SELECT lesson_id, date FROM overrides"))
-    today = now().date()
+    today = current.date()
     settings.pop("id")
     note = settings.pop("revision_note")
     progress = learning_progress(attempts)
-    plan = make_plan(lessons, progress, attempts, overrides, settings, today, checks)
+    plan = make_plan(
+        lessons, progress, attempts, overrides, settings, today, observations
+    )
     groups = module_neighbors(course)
+    # A board result does not set a grade. A later check can share an earlier grade's timestamp.
+    board_lessons = {
+        key for key, item in observations.items() if item.get("basis") == "board"
+    }
+    plan_checks = {
+        key: check for key, check in checks.items() if key not in board_lessons
+    }
+    plan_grades = {
+        key: grade
+        for key, grade in grades.items()
+        if key not in observations or key in board_lessons
+    }
     for item in plan:
         key = item["lesson_id"]
-        mode, reason = interaction(key, groups[key], grades, checks)
+        if item.get("basis") == "board":
+            item["interaction"] = "board"
+            continue
+        mode, reason = interaction(key, groups[key], plan_grades, plan_checks)
         item["interaction"] = (
             "transfer" if item["kind"] == "review" and mode == "challenge" else mode
         )
@@ -338,7 +359,7 @@ def get_state():
                         item["reason"] += detail.rstrip("。") + "。"
                     break
             continue
-        if key in checks or item["kind"] == "review" or mode != "guided":
+        if key in plan_checks or item["kind"] == "review" or mode != "guided":
             item["reason"] += "。" + reason
     goal = settings["goal_date"]
     late = sum(
@@ -505,7 +526,7 @@ def coach_plan():
                 "planned_date": row["date"],
                 "kind": (
                     "classroom_practice"
-                    if row.get("basis") == "prediction"
+                    if row.get("basis") in {"prediction", "board"}
                     else row["kind"]
                 ),
                 "minutes": row["minutes"],
@@ -518,7 +539,7 @@ def coach_plan():
     instructions = (
         "你是 Python 后端实习学习教练。请从 candidates 中选 1 至 3 个不同 lesson_id，按接下来几次学习的优先级排序。"
         "结合可用时间、到期复习和已有成绩。分数范围 0 到 3，对应暂不掌握、需要提示、能解释、能迁移。"
-        "无成绩表示没有可用的正式评分。classroom_practice 是根据课堂预测安排的短练习。"
+        "无成绩表示没有可用的正式评分。classroom_practice 是根据课堂预测或操作卡安排的短练习。"
         "尊重已排日期，每项用中文说明选择原因，并给出一个可操作的练法。"
         "只返回 JSON 对象，字段 items 为数组，每项只有 lesson_id 和 reason。不要生成日期或虚构学习历史。"
     )

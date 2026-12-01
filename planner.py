@@ -3,7 +3,7 @@
 import math
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 SCORES = ("暂不掌握", "需要提示", "能解释", "能迁移")
 DAY = timedelta(days=1)
@@ -45,26 +45,81 @@ def learning_progress(attempts):
 
 
 @dataclass(frozen=True)
-class PredictionPractice:
+class ClassroomPractice:
     due: date
     expires: date
     answered_correctly: bool
     reason: str
+    basis: str
 
 
-def prediction_practice(checks, attempts, today):
-    latest_grade = {}
-    # Newest first, including formal scores retained on the calendar after forgetting.
-    for attempt in attempts:
-        latest_grade.setdefault(attempt["lesson_id"], attempt["created_at"])
+def practice_observations(db, checks, boards, now):
+    """Resolve competing classroom and formal evidence before reserving short sessions."""
+    rows = db.execute(
+        """SELECT e.lesson,e.source,e.seq,e.stamp,c.event_id,b.board_id,b.correct,b.feedback
+        FROM teacher_events e JOIN teacher_episodes p ON p.lesson=e.lesson AND p.day=e.day
+        LEFT JOIN classroom_checks c ON e.source='check' AND e.source_id=c.id
+        LEFT JOIN board_answers b ON e.source='board' AND e.source_id=b.id
+        WHERE e.source IN ('grade','check','board') AND e.day BETWEEN ? AND ?
+        AND (e.source='grade' OR e.seq>p.forgotten)""",
+        ((now.date() - 7 * DAY).isoformat(), now.date().isoformat()),
+    )
+    timeline = []
+    for row in rows:
+        stamp = datetime.fromisoformat(row["stamp"])
+        if stamp.tzinfo is None:
+            stamp = stamp.replace(tzinfo=UTC)
+        if stamp <= now:
+            timeline.append((stamp.astimezone(now.tzinfo), row["seq"], row))
+    latest = {}
+    board_errors = {}
+    for stamp, _, row in sorted(timeline):
+        key = row["lesson"]
+        if row["source"] == "grade":
+            # Formal scores remain on the calendar after a learning episode is forgotten.
+            latest.pop(key, None)
+            board_errors.pop(key, None)
+        elif row["source"] == "check":
+            check = checks.get(key)
+            if check and check["event_id"] == row["event_id"]:
+                latest[key] = {**check, "created_at": stamp.isoformat()}
+        else:
+            board = boards.get(key)
+            if not board or board["id"] != row["board_id"]:
+                continue
+            corrected = row["correct"] and key in board_errors
+            latest[key] = {
+                "basis": "board",
+                "created_at": stamp.isoformat(),
+                "correct": bool(row["correct"]),
+                "had_error": bool(corrected),
+                "title": board["title"],
+                "feedback": board_errors.get(key, "") if corrected else row["feedback"],
+            }
+            if row["correct"]:
+                board_errors.pop(key, None)
+            else:
+                board_errors[key] = row["feedback"]
+    return latest
+
+
+def classroom_practice(checks, today):
     practice = {}
     for key, check in checks.items():
         stamp = check["created_at"]
         observed = date.fromisoformat(stamp[:10])
         expires = observed + 7 * DAY
-        if latest_grade.get(key, "") >= stamp or not observed <= today <= expires:
+        if not observed <= today <= expires:
             continue
-        if not check["correct"]:
+        basis = check.get("basis", "prediction")
+        if basis == "board":
+            if not check["correct"]:
+                reason = f"的操作卡《{check['title']}》还没摆对。{check['feedback']} 隔天重新摆一次。"
+            elif check["had_error"]:
+                reason = f"的操作卡《{check['title']}》后来改对了。上次错在这里：{check['feedback']} 隔两天再独立摆一次。"
+            else:
+                continue
+        elif not check["correct"]:
             reason = "的预测还没改对，隔天再沿着图找出从哪一步开始和预期不同。"
         elif check.get("had_error"):
             reason = "先猜错、后来改对了，隔两天再独立解释一次原因。"
@@ -74,16 +129,19 @@ def prediction_practice(checks, attempts, today):
             reason = "选对了，但当时标了不确定。隔两天再说一次理由，确认是哪条条件决定了结果。"
         else:
             continue
-        practice[key] = PredictionPractice(
+        practice[key] = ClassroomPractice(
             due=observed + (2 if check["correct"] else 1) * DAY,
             expires=expires,
             answered_correctly=check["correct"],
             reason=f"{observed.month} 月 {observed.day} 日" + reason,
+            basis=basis,
         )
     return practice
 
 
-def make_plan(lessons, progress, attempts, overrides, settings, today, checks=None):
+def make_plan(
+    lessons, progress, attempts, overrides, settings, today, observations=None
+):
     """Plan the next exposure of every lesson. Future scores are unknown."""
     new = [key for key in lessons if key not in progress and key not in overrides]
     review = sorted(
@@ -96,7 +154,7 @@ def make_plan(lessons, progress, attempts, overrides, settings, today, checks=No
             fixed[max(today, date.fromisoformat(value))].append(key)
     practice = {
         key: item
-        for key, item in prediction_practice(checks or {}, attempts, today).items()
+        for key, item in classroom_practice(observations or {}, today).items()
         if key in lessons and key not in overrides
     }
 
@@ -134,7 +192,7 @@ def make_plan(lessons, progress, attempts, overrides, settings, today, checks=No
             "manual": manual,
         }
         if classroom:
-            row["basis"] = "prediction"
+            row["basis"] = practice[key].basis
         plan.append(row)
         spent += minutes
         new_count += int(is_new)

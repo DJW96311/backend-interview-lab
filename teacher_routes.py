@@ -72,7 +72,7 @@ def context_for(
 ):
     wants_history = bool(
         re.search(
-            r"(上次|之前|以前|刚才|昨天|我曾|我的错题|我的记录).{0,26}(选|答|错|学|问|记录|做|练)|我.{0,10}(选过|答过|错过|做过|怎么答的)",
+            r"(上次|之前|以前|刚才|昨天|我曾|我的错题|我的记录).{0,26}(选|答|错|学|问|记录|做|练|摆|排|放|分)|我.{0,10}(选过|答过|错过|做过|怎么答的)",
             question.question,
         )
     )
@@ -87,9 +87,11 @@ def context_for(
     snippets = []
     with database() as db:
         pref = memory.preference(db)
-        about_choice = bool(
-            re.search(r"选了|选错|怎么选|哪个选项|预测", question.question)
-        )
+        evidence_prefix = None
+        if re.search(r"操作卡|摆卡|卡片", question.question):
+            evidence_prefix = "操作卡「"
+        elif re.search(r"选了|选错|怎么选|哪个选项|预测", question.question):
+            evidence_prefix = "预测「"
         ranked_memory = hits["memory"]
         other_topic = bool(
             ranked_memory
@@ -112,13 +114,15 @@ def context_for(
             current = []
             for row in current_rows:
                 doc = memory.episode(db, row, get_lesson, get_activity)
-                if about_choice:
-                    checks = [
-                        line for line in doc["lines"] if line.startswith("预测「")
+                if evidence_prefix:
+                    matching = [
+                        line
+                        for line in doc["lines"]
+                        if line.startswith(evidence_prefix)
                     ]
-                    if not checks:
+                    if not matching:
                         continue
-                    doc["text"] = "\n".join(checks[-2:])
+                    doc["text"] = "\n".join(matching[-2:])
                 if doc["lines"]:
                     current.append(doc)
             if scope is not None or re.search(r"本课|这节课|刚才", question.question):
@@ -149,7 +153,11 @@ def context_for(
                         and hit["text"].strip() not in current_doc["text"]
                     ):
                         continue
-                    if wants_history and about_choice and "预测「" not in hit["text"]:
+                    if (
+                        wants_history
+                        and evidence_prefix
+                        and evidence_prefix not in hit["text"]
+                    ):
                         continue
                     revision = row["revision"]
                 n += 1
