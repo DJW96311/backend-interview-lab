@@ -15,47 +15,19 @@
         })[char],
     );
   const attr = safe;
-  const ids = {
-    home: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
-    path: "M5 3v12a5 5 0 0 0 5 5h10 M5 8h9a4 4 0 0 0 4-4 M2 3h6 M15 3h6 M18 17l3 3-3 3",
-    review: "M3 12a9 9 0 1 0 3-7 M3 4v5h5 M12 7v5l3 2",
-    source: "M4 4h4v15H4z M10 4h4v15h-4z M16 6l3-1 3 14-3 1z",
-    work: "M3 8h18v12H3z M8 8V5h8v3 M3 13h18 M10 13v2h4v-2",
-    settings:
-      "M4 6h6m4 0h6 M4 12h10m4 0h2 M4 18h3m4 0h9 M10 4v4 M14 10v4 M7 16v4",
-    date: "M4 5h16v15H4z M4 10h16 M8 3v4 M16 3v4",
-    menu: "M3 6h18 M3 12h18 M3 18h18",
-    arrow: "M4 12h15 M14 6l6 6-6 6",
-    right: "M9 5l7 7-7 7",
-    external: "M7 5h12v12 M19 5L5 19",
-    code: "M8 6l-5 6 5 6 M16 6l5 6-5 6 M14 3l-4 18",
-    db: "M3 6c0-4 18-4 18 0s-18 4-18 0 M3 6v12c0 4 18 4 18 0V6 M3 12c0 4 18 4 18 0",
-    net: "M9 3h6v5H9z M2 16h6v5H2z M16 16h6v5h-6z M12 8v4 M5 16v-4h14v4",
-    cpu: "M6 6h12v12H6z M9 2v4 M15 2v4 M9 18v4 M15 18v4 M2 9h4 M2 15h4 M18 9h4 M18 15h4",
-    checklist:
-      "M9 6h12 M9 12h12 M9 18h12 M2 6l1 1 2-3 M2 12l1 1 2-3 M2 18l1 1 2-3",
-    pin: "M16 3l5 5-4 1-4 5v3l-3-3-7 7 6-8-3-3h3l5-4z",
-    bulb: "M8 15a7 7 0 1 1 8 0l-1 3H9z M10 21h4",
-    time: "M12 3a9 9 0 1 0 .01 0 M12 6v6l4 3",
-    search: "M10 3a7 7 0 1 0 .01 0 M15 15l6 6",
-    chat: "M3 4h18v12H9l-6 4z M7 9h10 M7 12h7",
-    star: "M12 3l2.7 5.6 6.2.8-4.5 4.4L17.5 20 12 17.1 6.5 20l1.1-6.2L3 9.4l6.3-.8z",
-    back: "M20 12H4 M10 6l-6 6 6 6",
-    check: "M4 12l5 5L20 6",
-    book: "M12 6c-3-3-6-3-10-2v14c4-1 7-1 10 2 3-3 6-3 10-2V4c-4-1-7-1-10 2z M12 6v14",
-    bolt: "M13 2L4 14h7l-1 8 10-13h-8z",
+  const icon = (name, cls = "") => {
+    const symbol = { arrow: "→", right: "›", back: "←", external: "↗" }[name];
+    return symbol ? `<span class="direction ${cls}" aria-hidden="true">${symbol}</span>` : "";
   };
-  const icon = (name, cls = "") =>
-    `<svg class="ico ${cls}" aria-hidden="true" viewBox="0 0 24 24"><path d="${ids[name] || ids.book}"/></svg>`;
   const navigation = [
-    ["home", "学习工作台", "home"],
-    ["path", "课程路线", "path"],
-    ["concepts", "知识导览", "book"],
-    ["plan", "学习计划", "date"],
-    ["review", "复习与记录", "review"],
-    ["workshop", "实战工坊", "work"],
-    ["coverage", "原文通读", "source"],
-    ["chinese", "中文社区资料", "book"],
+    ["home", "学习工作台"],
+    ["path", "课程路线"],
+    ["concepts", "知识导览"],
+    ["plan", "学习计划"],
+    ["review", "复习与记录"],
+    ["workshop", "实战工坊"],
+    ["coverage", "原文通读"],
+    ["chinese", "中文社区资料"],
   ];
   const names = {
     ...Object.fromEntries(navigation.map(([k, v]) => [k, v])),
@@ -76,13 +48,13 @@
   };
   $("#nav").innerHTML = navigation
     .map(
-      ([key, label, ico]) =>
-        `${key === "coverage" ? '<div class="nav-label section-label">资料库</div>' : ""}<a href="${navHref(key)}" data-nav="${key}" class="nav-item">${icon(ico)}${label}</a>`,
+      ([key, label]) =>
+        `<a href="${navHref(key)}" data-nav="${key}" class="nav-item">${label}</a>`,
     )
     .join("");
-  $("#settings-link").innerHTML = `${icon("settings")}学习设置`;
+  $("#settings-link").textContent = "学习设置";
   $("#settings-link").dataset.nav = "settings";
-  $("#mobile-menu").innerHTML = icon("menu");
+  $("#mobile-menu").textContent = "目录";
   const desktop = window.matchMedia("(min-width:721px)");
   const sidebar = $("#sidebar");
   const menu = $("#mobile-menu");
@@ -189,8 +161,6 @@
     Object.entries(state.progress || {}).filter(
       ([, v]) => v.due_date && v.due_date <= today(),
     );
-  const moduleIcon = (index) => ["code", "cpu", "net", "db", "book"][index % 5];
-  const color = (index) => `col${(index % 4) + 1}`;
   const button = (label, href, ico = "arrow", style = "outline") =>
     `<a class="btn ${style}" href="${attr(href)}">${icon(ico)}${safe(label)}</a>`;
   function pageHead(title, subtitle, action = "") {
@@ -232,7 +202,7 @@
     }
     return payload;
   }
-  async function refresh() {
+  async function refresh({ preserveClassroom = false } = {}) {
     const sequence = ++refreshRequest;
     const next = await api("/api/state");
     if (sequence !== refreshRequest) return;
@@ -246,8 +216,8 @@
         lessonById.set(String(l.id), { l, m, mi, li }),
       ),
     );
-    $("#top-date").innerHTML = icon("date") + prettyDate(state.today, true);
-    render();
+    $("#top-date").textContent = prettyDate(state.today, true);
+    if (!preserveClassroom || !["learn", "lesson"].includes(route().view)) render();
   }
   const learningHref = (id) => "#learn/" + encodeURIComponent(id);
   const reader = window.createLessonReader({
@@ -263,11 +233,14 @@
     sourceRow,
     lessons: () => [...lessonById.values()],
   });
+  function interactionHref(id, item = plan().find((row) => row.lesson_id === id)) {
+    return item?.interaction === "transfer" ? lessonHref(id, "transfer") : learningHref(id);
+  }
   function taskRow(p, showReason = false) {
     const entry = info(p.lesson_id);
     if (!entry) return "";
-    const { l, m, mi } = entry;
-    return `<a class="task" href="${attr(p.kind === "review" ? lessonHref(l.id, "transfer") : learningHref(l.id))}"><span class="topic-icon ${color(mi)}">${icon(moduleIcon(mi))}</span><span><span class="task-title">${safe(l.title)}</span><span class="task-sub">${tag(p.kind === "review" ? "复习" : "新学", p.kind === "review" ? "review" : "")} ${safe(m.title)} · ${safe(p.minutes)} 分钟</span>${showReason ? `<span class="task-sub">${safe(p.reason)}</span>` : ""}</span>${icon("right", "ico-end")}</a>`;
+    const { l, m } = entry;
+    return `<a class="task" href="${attr(interactionHref(l.id, p))}"><span><span class="task-title">${safe(l.title)}</span><span class="task-sub">${tag(p.kind === "review" ? "复习" : "新学", p.kind === "review" ? "review" : "")} ${safe(m.title)} · ${safe(p.minutes)} 分钟</span>${showReason ? `<span class="task-sub">${safe(p.reason)}</span>` : ""}</span>${icon("right", "ico-end")}</a>`;
   }
   function moduleRow(m, index) {
     const num = (m.lessons || []).filter(
@@ -289,27 +262,23 @@
     const mi = first?.mi || 0,
       modules = state.modules.slice(mi, mi + 3);
     const future = planned && planned.date > today();
-    const opening = first
-      ? `<section class="current-lesson">
-          <div class="current-label">${icon("book")}${future ? "下次计划" : planned?.kind === "review" ? "今日复习" : "当前课程"}</div>
-          <h2>${safe(first.l.title)}</h2>
-          <p class="current-question">${safe(first.l.question.split(/(?<=[。！？])/u)[0])}</p>
-          <div class="current-foot"><span>${safe(first.m.title)} · 第 ${first.li + 1} 节 · ${future ? prettyDate(planned.date) + " · " : ""}${safe(planned?.minutes || 15)} 分钟</span>
-          <a class="btn primary" href="${attr(planned?.kind === "review" ? lessonHref(first.l.id, "transfer") : learningHref(first.l.id))}">${planned?.kind === "review" ? "开始复习" : "进入图解课堂"} ${icon("arrow")}</a></div>
-        </section>`
-      : "";
+    const opening = `<section class="home-lead"><div class="lead-copy">
+      <div class="current-label">${future ? "下次计划" : planned?.kind === "review" ? "今日复习" : "当前课程"}${first ? " / " + safe(first.m.title) : ""}</div>
+      <h1>学习工作台</h1>
+      ${first ? `<h2>${safe(first.l.title)}</h2>
+      <p class="current-question">${safe(first.l.question.split(/(?<=[。！？])/u)[0])}</p>
+      <p class="lesson-folio">第 ${first.li + 1} 节 · ${safe(planned?.minutes || 15)} 分钟${future ? " · " + prettyDate(planned.date) : ""}</p>` : ""}
+      <div class="lead-actions">${first ? `<a class="btn primary" href="${attr(interactionHref(first.l.id, planned))}">${planned?.kind === "review" ? "开始复习" : "进入图解课堂"} <span aria-hidden="true">→</span></a>` : ""}
+      <a class="link" href="#plan">查看计划</a></div>
+      </div><div class="lead-photo"><img src="/studio-cover.jpg" width="1200" height="800" alt="木桌上的电脑与摊开的学习笔记" fetchpriority="high"></div></section>`;
     const routeProgress = `<section class="panel progress-panel">
       <div class="panel-head"><h2>路线进度</h2><span class="quiet">${state.modules.length} 个模块 · ${all.length} 节练习</span></div>
       <div class="progress-values"><b>${pct}%</b><span>已掌握 ${mastered} 节</span><span>练习中 ${stats.length - mastered} 节</span><span>未开始 ${Math.max(0, all.length - stats.length)} 节</span></div>
       <progress value="${pct}" max="100" aria-label="已掌握课时百分比">${pct}%</progress>
     </section>`;
     return (
-      pageHead(
-        "学习工作台",
-        todayPlan.length ? `今天计划 ${todayPlan.length} 节，预计 ${minutes} 分钟。` : "今天的计划已完成。",
-        button("查看计划", "#plan", "date"),
-      ) + opening +
-      `<div class="dash-grid"><section class="panel"><div class="panel-head"><div class="row"><h2>今日任务</h2><span class="count">${todayPlan.length}</span></div><a class="link" href="#plan">全部计划 ${icon("arrow")}</a></div>${
+      opening +
+      `<div class="dash-grid"><section class="panel"><div class="panel-head"><div class="row"><h2>今日任务</h2><span class="count">${todayPlan.length} 节 · ${minutes} 分钟</span></div><a class="link" href="#plan">全部计划 ${icon("arrow")}</a></div>${
         todayPlan.length
           ? todayPlan
               .slice(0, 4)
@@ -339,7 +308,7 @@
       state.modules
         .map(
           (m, mi) =>
-            `<details class="panel module-group" data-group ${String(m.id) === moduleId || (!moduleId && !mi) ? "open" : ""}><summary><span class="topic-icon ${color(mi)}">${icon(moduleIcon(mi))}</span><div><span class="small-head mono">模块 ${String(mi + 1).padStart(2, "0")}</span><h2>${safe(m.title)}</h2></div><span class="module-progress">${(m.lessons || []).filter((l) => progress(l.id)?.stage === "mastered").length}/${m.lessons.length}</span>${icon("right", "caret")}</summary><p class="module-intro">${safe(m.summary)}</p>${workedGuide(m)}${m.lessons.map((l, li) => `<a class="path-row" data-search-row data-query="${attr(m.title + " " + l.title + " " + l.question)}" href="${attr(learningHref(l.id))}"><span class="path-num">${String(li + 1).padStart(2, "0")}</span><span class="path-title">${safe(l.title)}</span>${tag(stageNames[progress(l.id)?.stage] || "未开始", progress(l.id)?.stage === "mastered" ? "mastered" : "")}${icon("right", "ico-end")}</a>`).join("")}</details>`,
+            `<details class="panel module-group" data-group ${String(m.id) === moduleId || (!moduleId && !mi) ? "open" : ""}><summary><div><span class="small-head mono">模块 ${String(mi + 1).padStart(2, "0")}</span><h2>${safe(m.title)}</h2></div><span class="module-progress">${(m.lessons || []).filter((l) => progress(l.id)?.stage === "mastered").length}/${m.lessons.length}</span>${icon("right", "caret")}</summary><p class="module-intro">${safe(m.summary)}</p>${workedGuide(m)}${m.lessons.map((l, li) => `<a class="path-row" data-search-row data-query="${attr(m.title + " " + l.title + " " + l.question)}" href="${attr(learningHref(l.id))}"><span class="path-num">${String(li + 1).padStart(2, "0")}</span><span class="path-title">${safe(l.title)}</span>${tag(stageNames[progress(l.id)?.stage] || "未开始", progress(l.id)?.stage === "mastered" ? "mastered" : "")}${icon("right", "ico-end")}</a>`).join("")}</details>`,
         )
         .join("") +
       `</div><p id="search-empty" class="empty" hidden>没有匹配的课程。</p>`
@@ -468,12 +437,12 @@
         )
         .join(
           "",
-        )}</div><section class="panel">${active === "history" ? (hist.length ? hist.map((a) => historyRow(a, true)).join("") : "<p class='empty'>还没有作答记录，先从今日任务选择一节。</p>") : rows.length ? rows.map(([id, p]) => `<a class="task" href="${attr(lessonHref(id, "transfer"))}"><span class="topic-icon col2">${icon("review")}</span><span><span class="task-title">${safe(info(id)?.l.title || id)}</span><span class="task-sub">${safe(ratings[p.score])} · 复习日 ${prettyDate(p.due_date)}</span></span>${icon("right", "ico-end")}</a>`).join("") : `<p class="empty">${active === "weak" ? "目前没有需要提示的练习。" : "今天没有到期的复习。已练习的题目会在安排的日期出现。"}</p>`}</section>`
+        )}</div><section class="panel">${active === "history" ? (hist.length ? hist.map((a) => historyRow(a, true)).join("") : "<p class='empty'>还没有作答记录，先从今日任务选择一节。</p>") : rows.length ? rows.map(([id, p]) => `<a class="task" href="${attr(interactionHref(id))}"><span><span class="task-title">${safe(info(id)?.l.title || id)}</span><span class="task-sub">${safe(ratings[p.score])} · 复习日 ${prettyDate(p.due_date)}</span></span>${icon("right", "ico-end")}</a>`).join("") : `<p class="empty">${active === "weak" ? "目前没有需要提示的练习。" : "今天没有到期的复习。已练习的题目会在安排的日期出现。"}</p>`}</section>`
     );
   }
   function coachPanel() {
     const options = (coach?.items || []).filter((item) => info(item.lesson_id));
-    return `<section class="panel"><div class="panel-head"><h2>AI 学习建议</h2>${state.ai.configured ? `<button class="btn outline" id="ask-coach" ${coachBusy ? "disabled" : ""}>${icon("bolt")}${coachBusy ? "正在分析…" : coach ? "重新分析" : "分析当前计划"}</button>` : `<a class="link" href="#settings">配置 DeepSeek ${icon("right")}</a>`}</div><p class="module-intro">${state.ai.configured ? "教练将结合评分、复习日期和可用时间推荐优先项。你可以进入练习手动改期。" : "在项目的 .env 中配置 DeepSeek 后即可获取建议。当前学习计划按本机记录自动更新。"}</p>${coachError ? `<p class="error" role="alert">${safe(coachError)}</p>` : ""}${coach ? `<p class="lesson-text">${safe(coach.summary)}</p>` : ""}${options.map((item) => `<a class="task" href="${attr(lessonHref(item.lesson_id))}"><span class="topic-icon">${icon("bulb")}</span><span><b class="task-title">${safe(info(item.lesson_id).l.title)}</b><span class="task-sub">${prettyDate(item.date)} · ${safe(item.reason)}</span></span>${icon("right", "ico-end")}</a>`).join("")}</section>`;
+    return `<section class="panel"><div class="panel-head"><h2>AI 学习建议</h2>${state.ai.configured ? `<button class="btn outline" id="ask-coach" ${coachBusy ? "disabled" : ""}>${icon("bolt")}${coachBusy ? "正在分析…" : coach ? "重新分析" : "分析当前计划"}</button>` : `<a class="link" href="#settings">配置 DeepSeek ${icon("right")}</a>`}</div><p class="module-intro">${state.ai.configured ? "教练将结合评分、复习日期和可用时间推荐优先项。你可以进入练习手动改期。" : "在项目的 .env 中配置 DeepSeek 后即可获取建议。当前学习计划按本机记录自动更新。"}</p>${coachError ? `<p class="error" role="alert">${safe(coachError)}</p>` : ""}${coach ? `<p class="lesson-text">${safe(coach.summary)}</p>` : ""}${options.map((item) => `<a class="task" href="${attr(lessonHref(item.lesson_id))}"><span><b class="task-title">${safe(info(item.lesson_id).l.title)}</b><span class="task-sub">${prettyDate(item.date)} · ${safe(item.reason)}</span></span>${icon("right", "ico-end")}</a>`).join("")}</section>`;
   }
   function planView() {
     const days = new Map();
@@ -501,6 +470,7 @@
   function render() {
     if (!state) return;
     const { view, id, practice } = route();
+    main.dataset.view = view;
     const tab = ["lesson", "learn"].includes(view)
       ? "path"
       : view;
@@ -689,6 +659,8 @@
       toggleBusy(f, false);
     }
   });
+  let learningChanged = false;
+  window.addEventListener("studio:learning-changed", () => { learningChanged = true; });
   let pendingOrigin = null;
   main.addEventListener("click", (event) => {
     const link = event.target.closest('a[href^="#"]');
@@ -721,6 +693,13 @@
     render();
     window.scrollTo(0, history.state?.readingY || 0);
     main.focus({ preventScroll: true });
+    if (learningChanged && !["learn", "lesson"].includes(route().view)) {
+      learningChanged = false;
+      refresh({ preserveClassroom: true }).catch((error) => {
+        learningChanged = true;
+        toast(error.message);
+      });
+    }
   });
   async function start() {
     try {

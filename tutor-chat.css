@@ -1,0 +1,253 @@
+#lesson-tutor [hidden] {
+  display: none !important;
+}
+#lesson-tutor {
+  color: var(--ink, #1c1c1c);
+  font: 14px/1.6 var(--font-ui, system-ui, sans-serif);
+}
+#lesson-tutor button {
+  font: inherit;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  padding: 6px 10px;
+  color: inherit;
+  border-radius: 0;
+}
+#lesson-tutor :is(button, summary, textarea):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+#lesson-tutor button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#lesson-tutor .tutor-launch,
+#lesson-tutor .tutor-send {
+  border: 1px solid var(--ink, #1c1c1c);
+  color: var(--paper, #f9f8f6);
+  background: var(--ink, #1c1c1c);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  padding: 10px 16px;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+#lesson-tutor .tutor-launch:hover,
+#lesson-tutor .tutor-send:enabled:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+#lesson-tutor .tutor-launch {
+  position: fixed;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  right: 24px;
+  z-index: 19;
+}
+#lesson-tutor .tutor-launch span {
+  margin-left: 12px;
+}
+#tutor-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 43;
+  width: min(360px, 27vw);
+  height: 100vh;
+  height: 100dvh;
+  padding: 24px 20px max(16px, env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--paper, #f9f8f6);
+  color: var(--ink, #1c1c1c);
+  border-left: 1px solid var(--line, rgba(28, 28, 28, 0.1));
+}
+#tutor-drawer :is(h2, h3, p, blockquote) {
+  margin: 0;
+}
+.tutor-head,
+.tutor-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#tutor-drawer .tutor-kicker {
+  font: 500 12px/1.3 var(--font-ui);
+  color: var(--muted);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+#tutor-drawer h2 {
+  font: 400 32px/1.2 var(--font-serif, Georgia, "Songti SC", serif);
+  letter-spacing: -0.02em;
+  margin-top: 4px;
+}
+#tutor-drawer .tutor-close,
+#tutor-drawer .tutor-clear-quote,
+#tutor-drawer .tutor-suggestions button,
+#tutor-drawer .tutor-turn button {
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 4px 0;
+}
+.tutor-course,
+.tutor-step,
+.tutor-status,
+.tutor-note,
+.tutor-disclosure {
+  color: var(--muted, #6b7280);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.tutor-history {
+  flex: 1 1 auto;
+  min-height: 36px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-block: 1px solid var(--line);
+  padding: 16px 0;
+}
+.tutor-empty {
+  color: var(--muted);
+  font-size: 14px;
+}
+.tutor-turn {
+  overflow-wrap: anywhere;
+}
+.tutor-turn + .tutor-turn {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+#tutor-drawer .tutor-turn h3 {
+  font: 500 20px/1.45 var(--font-serif, Georgia, "Songti SC", serif);
+  margin-bottom: 8px;
+}
+.tutor-answer,
+.tutor-quote span {
+  white-space: pre-wrap;
+}
+.tutor-answer pre {
+  margin: 8px 0;
+  padding: 8px;
+  white-space: pre-wrap;
+  border-left: 1px solid var(--line);
+  font-size: 13px;
+}
+.tutor-turn details {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 6px 0;
+}
+#tutor-drawer blockquote {
+  padding-left: 8px;
+  border-left: 2px solid var(--accent, #816d70);
+}
+.tutor-status {
+  min-height: 1.3em;
+}
+.tutor-form {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  max-height: 56%;
+  overflow-y: auto;
+}
+.tutor-form label {
+  font-weight: 500;
+}
+.tutor-form textarea {
+  width: 100%;
+  min-height: 54px;
+  max-height: 18vh;
+  box-sizing: border-box;
+  resize: vertical;
+  font: inherit;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-bottom-color: var(--muted);
+  border-radius: 0;
+  padding: 8px;
+  background: transparent;
+}
+.tutor-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+.tutor-quote {
+  display: grid;
+  gap: 4px;
+}
+.tutor-quote span {
+  max-height: 72px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+#tutor-drawer .tutor-clear-quote {
+  justify-self: start;
+}
+.tutor-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+#tutor-drawer .tutor-add-quote {
+  margin-right: auto;
+  padding-left: 0;
+  font-size: 13px;
+}
+.tutor-disclosure {
+  cursor: pointer;
+}
+.tutor-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 42;
+  background: rgba(28, 28, 28, 0.27);
+}
+@media (min-width: 1240px) {
+  body.tutor-open .workspace {
+    margin-right: min(360px, 27vw);
+  }
+}
+@media (max-width: 1239px) {
+  body.tutor-open {
+    overflow: hidden;
+  }
+  #tutor-drawer {
+    width: min(420px, 100%);
+  }
+}
+@media (max-width: 520px) {
+  #tutor-drawer {
+    padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+  }
+  #lesson-tutor .tutor-launch {
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  #tutor-drawer button {
+    min-height: 36px;
+  }
+}
+@media (max-height: 530px) {
+  #tutor-drawer {
+    padding-block: 8px;
+    gap: 4px;
+  }
+  #tutor-drawer h2 {
+    font-size: 24px;
+  }
+  .tutor-suggestions {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #lesson-tutor * {
+    transition: none;
+  }
+}

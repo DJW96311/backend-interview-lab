@@ -20,11 +20,20 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from breadth import add_lessons, readings
+from classroom import (
+    classroom_router,
+    init_classroom,
+    interaction,
+    interaction_signals,
+    module_neighbors,
+    profile,
+)
 from library import router as library_router
 from planner import SCORES, learning_progress, make_plan
 from reading_progress import init_reading_db, reading_router
 from section_tutor import tutor_router
 from storage import database
+from tutor_chat import chat_router, init_chat_db
 from workshop import router as workshop_router
 
 ROOT = Path(__file__).resolve().parent
@@ -35,6 +44,17 @@ SUBMISSION_LOCKS = [Lock() for _ in range(32)]
 
 def now():
     return datetime.now(LOCAL_TZ)
+
+
+@lru_cache(maxsize=1)
+def activities():
+    bank = {}
+    for filename in ("lesson_pedagogy.json", "lesson_pedagogy_infra.json"):
+        part = json.loads((ROOT / filename).read_text(encoding="utf-8-sig"))
+        if bank.keys() & part.keys():
+            raise ValueError("Duplicate lesson activity")
+        bank.update(part)
+    return bank
 
 
 @lru_cache(maxsize=1)
@@ -52,6 +72,12 @@ def catalog():
         for module in course["modules"]
         for lesson in module["lessons"]
     }
+    for key, activity in activities().items():
+        if "transfer" in activity:
+            lessons[key].update(
+                transfer=activity["transfer"],
+                transfer_points=activity["transfer_points"],
+            )
     return course, lessons
 
 
@@ -93,6 +119,8 @@ def init_db():
 async def lifespan(app):
     init_db()
     init_reading_db()
+    init_classroom()
+    init_chat_db()
     yield
 
 
@@ -127,6 +155,11 @@ def homepage():
     return FileResponse(ROOT / "index.html")
 
 
+@app.get("/studio-cover.jpg", include_in_schema=False)
+def studio_cover():
+    return FileResponse(ROOT / "studio-cover.jpg", media_type="image/jpeg")
+
+
 @app.get("/paper.css", include_in_schema=False)
 def paper_stylesheet():
     return FileResponse(ROOT / "paper.css", media_type="text/css")
@@ -147,6 +180,12 @@ def reader_script():
     return FileResponse(ROOT / "reader.js", media_type="text/javascript")
 
 
+@app.get("/api/lesson-glossary")
+@lru_cache(maxsize=1)
+def lesson_glossary():
+    return json.loads((ROOT / "lesson_glossary.json").read_text(encoding="utf-8-sig"))
+
+
 @app.get("/api/tutorials")
 @lru_cache(maxsize=1)
 def tutorials():
@@ -159,7 +198,25 @@ def tutorials():
             if related in result:
                 result[related].setdefault("extensions", []).append(lesson_id)
     result.update(expanded)
+    for key, activity in activities().items():
+        result[key]["pedagogy"] = activity
     return result
+
+
+def get_activity(key):
+    get_lesson(key)
+    return activities()[key]
+
+
+def learning_profile(key):
+    get_lesson(key)
+    siblings = module_neighbors(catalog()[0])[key]
+    with database() as db:
+        db.execute("BEGIN")
+        return profile(db, key, siblings)
+
+
+app.include_router(classroom_router(learning_profile, get_activity, lambda: now()))
 
 
 @app.get("/favicon.svg", include_in_schema=False)
@@ -221,12 +278,22 @@ def get_state():
                 f"SELECT {ATTEMPT_FIELDS} FROM attempts ORDER BY id DESC"
             )
         ]
+        grades, checks = interaction_signals(db, attempts)
         overrides = dict(db.execute("SELECT lesson_id, date FROM overrides"))
     today = now().date()
     settings.pop("id")
     note = settings.pop("revision_note")
     progress = learning_progress(attempts)
     plan = make_plan(lessons, progress, attempts, overrides, settings, today)
+    groups = module_neighbors(course)
+    for item in plan:
+        key = item["lesson_id"]
+        mode, reason = interaction(key, groups[key], grades, checks)
+        item["interaction"] = (
+            "transfer" if item["kind"] == "review" and mode == "challenge" else mode
+        )
+        if key in checks or item["kind"] == "review" or mode != "guided":
+            item["reason"] += "。" + reason
     goal = settings["goal_date"]
     late = sum(
         row["kind"] == "new" and goal is not None and row["date"] > goal for row in plan
@@ -448,7 +515,7 @@ def submit(data: Submission):
                     else lesson["followup"]
                 ),
             )
-        created = now().isoformat(timespec="seconds")
+        created = now().isoformat(timespec="microseconds")
         with database() as db:
             cursor = db.execute(
                 """INSERT INTO attempts (request_id,fingerprint,lesson_id,prompt,
@@ -481,3 +548,4 @@ def submit(data: Submission):
 
 
 app.include_router(tutor_router(request_coach))
+app.include_router(chat_router(get_lesson, ai_config, learning_profile))

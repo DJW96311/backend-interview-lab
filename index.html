@@ -3,13 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f7f6f3" />
+    <meta name="theme-color" content="#f9f8f6" />
     <meta name="description" content="面向 Python 后端实习的个人学习工作台。" />
     <title>栈间 · 后端学习工作台</title>
     <link rel="stylesheet" href="/paper.css" />
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/tutor-chat.css" />
     <script defer src="/reader.js"></script>
     <script defer src="/client.js"></script>
+    <script defer src="/tutor-chat.js"></script>
   </head>
   <body>
     <a class="skip" href="#main">跳到主要内容</a>
@@ -17,19 +19,13 @@
       <aside class="sidebar" id="sidebar" aria-label="学习导航">
         <div class="side-head">
           <a class="brand" href="#home" aria-label="栈间 · 学习工作台">
-            <svg aria-hidden="true" viewBox="0 0 28 28" fill="none">
-              <rect x="3.5" y="3.5" width="21" height="21" rx="3"/>
-              <path d="M9 4v20m4-14h7m-7 4h5"/>
-            </svg>
-            <strong>栈间</strong>
+            <strong>栈间</strong><span lang="en">Backend Studio</span>
           </a>
           <button class="icon-btn mobile-menu" id="close-menu" type="button" aria-label="关闭导航">×</button>
         </div>
-        <div class="nav-label">个人空间</div>
         <nav id="nav" aria-label="学习页面"></nav>
         <div class="side-bottom">
           <a class="nav-item" href="#settings" id="settings-link"></a>
-          <div class="profile"><span class="initial" aria-hidden="true">P</span><span>个人工作区<small>本机单用户</small></span></div>
         </div>
       </aside>
       <div class="side-overlay" id="side-overlay" hidden></div>
@@ -43,7 +39,7 @@
               aria-controls="sidebar"
               aria-expanded="false"
             ></button>
-            <a class="bread-home" href="#home">工作区</a>
+            <a class="bread-home" href="#home">栈间</a>
             <span class="bread-delim" aria-hidden="true">/</span><b id="breadcrumb">学习工作台</b>
           </div>
           <span class="date-label" id="top-date"></span>

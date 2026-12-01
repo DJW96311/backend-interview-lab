@@ -453,229 +453,532 @@ window.createLessonReader = function ({
           "」刚才的位置</button>"
       : "";
   }
-  function lessonOutline(items) {
-    return '<details class="reader-outline"><summary>本课目录</summary><nav class="reader-toc" aria-label="本课小节">' +
-      items.map(([id, label]) => '<button type="button" data-read-jump="' + id + '">' + label + '</button>').join("") +
-      '<a href="#concepts">查找术语</a><a href="/coverage">原文目录</a></nav></details>';
+  const stages = ["看情境", "跟着推演", "自己预测", "换个场景"];
+  const modeNames = {
+    guided: "分步学习",
+    remedial: "提示练习",
+    challenge: "独立挑战",
+  };
+  let active = null;
+  let glossary = {};
+  function activeId() {
+    const match = /^#learn\/([^/]+)$/.exec(location.hash);
+    return match ? decodeURIComponent(match[1]) : null;
   }
-  function conceptLesson({ l, m }, t) {
-    const related = t.related.map((id) => [id, info(id).l.title]);
-    const text = (value) => linkText(value, related);
-    const diagram = t.visual
-      .map(
-        (node, i) =>
-          '<li><span class="node-number">' +
-          String(i + 1).padStart(2, "0") +
-          "</span><strong>" +
-          safe(node) +
-          "</strong></li>",
-      )
-      .join("");
+  function neighbors(t) {
+    return t.related.map((item) =>
+      Array.isArray(item) ? item : [item, info(item)?.l.title || item],
+    );
+  }
+  function termsFor(l, t) {
+    const original = t.terms || [];
+    const texts = [
+      l.title,
+      t.pedagogy?.scene || "",
+      t.concept,
+      t.strategy,
+      t.handling,
+    ].map((s) => (s || "").toLowerCase());
+    const found = [];
+    for (const [name, def] of Object.entries(glossary)) {
+      const word = name.toLowerCase();
+      const re = /^[a-z0-9_]+$/.test(word)
+        ? new RegExp("\\b" + word + "\\b", "i")
+        : null;
+      const at = texts.findIndex((line) =>
+        re ? re.test(line) : line.includes(word),
+      );
+      if (at >= 0 && !original.some(([label]) => label === name))
+        found.push({ name, def, at });
+    }
+    return [
+      ...original,
+      ...found
+        .sort((a, b) => a.at - b.at || b.name.length - a.name.length)
+        .map(({ name, def }) => [name, def]),
+    ].slice(0, 4);
+  }
+  function diagramView(t) {
+    const kind = t.diagram?.kind || t.visual_kind || "flow";
+    const nodes = t.diagram?.nodes || t.visual.map((label) => [label, ""]);
+    return (
+      '<figure class="concept-figure"><figcaption>' +
+      safe(t.diagram?.caption || "从图中找出本课的关键环节") +
+      '</figcaption><ol class="node-diagram ' +
+      safe(kind) +
+      '">' +
+      nodes
+        .map(
+          ([name, detail], i) =>
+            '<li><span class="node-number">' +
+            (i + 1) +
+            "</span><strong>" +
+            safe(name) +
+            "</strong>" +
+            (detail ? "<span>" + safe(detail) + "</span>" : "") +
+            "</li>",
+        )
+        .join("") +
+      "</ol></figure>"
+    );
+  }
+  function showTerms(l, t, text) {
+    const words = termsFor(l, t);
+    if (!words.length) return "";
+    return (
+      '<details class="guide study-words" id="read-terms"><summary>先认识这 ' +
+      words.length +
+      ' 个词</summary><dl class="reader-terms">' +
+      words
+        .map(
+          ([word, def]) =>
+            "<div><dt>" + safe(word) + "</dt><dd>" + text(def) + "</dd></div>",
+        )
+        .join("") +
+      "</dl></details>"
+    );
+  }
+  function stepButton(step, label, primary = false) {
+    return (
+      '<button type="button" class="btn ' +
+      (primary ? "primary" : "outline") +
+      '" data-stage="' +
+      step +
+      '">' +
+      safe(label) +
+      "</button>"
+    );
+  }
+  function workedSteps(t) {
+    if (t.steps) return t.steps;
+    return [
+      ["先弄清原理", t.concept],
+      ["选择实现方式", t.strategy],
+      ["遇到异常怎么查", t.handling],
+    ];
+  }
+  function lessonFrames(t) {
+    const first = [["从题目里找线索", t.pedagogy.hint]];
+    if (t.intro) first.push(["换到一个后端例子", t.intro]);
+    return [...first, ...workedSteps(t)];
+  }
+  function walkthrough(id, t, text, s) {
+    const steps = lessonFrames(t);
+    const index = Math.min(s.frame, steps.length - 1);
+    const [name, detail] = steps[index];
+    return (
+      '<p class="study-step-label">推演 ' +
+      (index + 1) +
+      " / " +
+      steps.length +
+      "</p>" +
+      '<h3 tabindex="-1" data-study-focus>' +
+      safe(name) +
+      "</h3>" +
+      (index === 0
+        ? '<p class="study-scene">' + text(t.pedagogy.scene) + "</p>"
+        : "") +
+      "<p>" +
+      text(detail) +
+      "</p>" +
+      (index > 0 ? diagramView(t) : "") +
+      '<div class="btn-row">' +
+      (index
+        ? '<button type="button" class="btn outline" data-walk="' +
+          (index - 1) +
+          '">上一步推演</button>'
+        : "") +
+      (index + 1 < steps.length
+        ? '<button type="button" class="btn primary" data-walk="' +
+          (index + 1) +
+          '">看下一步</button>'
+        : stepButton(2, "试着预测", true)) +
+      "</div>" +
+      (labFigure(id)
+        ? '<details class="guide"><summary>展开实例图解</summary>' +
+          labFigure(id) +
+          "</details>"
+        : "") +
+      (t.example
+        ? '<details class="guide" id="read-example"><summary>再看一个完整例子</summary><pre tabindex="0"><code>' +
+          safe(t.example) +
+          "</code></pre><p>" +
+          text(t.explain) +
+          "</p>" +
+          demoFrame(id) +
+          "</details>"
+        : "")
+    );
+  }
+  function checkpoint(t, s, text) {
+    const q = t.pedagogy;
+    const last = s.record.checkpoint?.superseded ? null : s.record.checkpoint;
+    const done = last?.correct && !s.retry;
+    const wrong = last && !last.correct && !s.retry;
+    const answered = done || wrong;
+    return (
+      '<p class="study-scene">' +
+      text(q.scene) +
+      "</p><h3>" +
+      safe(q.prompt) +
+      "</h3>" +
+      '<div class="study-choices" role="group" aria-label="预测选项">' +
+      q.options
+        .map(
+          (label, i) =>
+            '<button type="button" class="study-choice" data-predict="' +
+            i +
+            '"' +
+            (done || s.busy ? " disabled" : "") +
+            (answered && last.choice === i
+              ? ' aria-pressed="true"'
+              : ' aria-pressed="false"') +
+            ">" +
+            safe(label) +
+            "</button>",
+        )
+        .join("") +
+      "</div>" +
+      (done
+        ? '<div class="study-feedback" role="status" tabindex="-1" data-study-focus><strong>预测正确</strong><p>' +
+          text(q.why || t.answer) +
+          '</p></div><div class="btn-row">' +
+          stepButton(3, "换个场景，试着讲给别人", true) +
+          '<button class="btn outline" type="button" data-predict-again>重新预测</button></div>'
+        : (wrong || s.record.mode === "remedial" || s.hint
+            ? '<div class="study-feedback" role="status" tabindex="-1" data-study-focus><strong>' +
+              (wrong ? "再推一次" : "思考提示") +
+              "</strong><p>" +
+              text(q.hint) +
+              "</p></div>"
+            : '<button class="btn outline" type="button" data-predict-hint>给我一个提示</button>') +
+          (wrong
+            ? '<div class="btn-row">' + stepButton(1, "重看推演") + "</div>"
+            : ""))
+    );
+  }
+  function studyActivity(id, t, l, s, text) {
+    const step = s.step,
+      q = t.pedagogy;
+    const context = [
+      l.title + " · 问题情境",
+      l.title + " · " + lessonFrames(t)[s.frame]?.[0],
+      l.title + " · " + q.prompt,
+      l.title + " · 迁移复述",
+    ][step];
+    let work;
+    switch (step) {
+      case 0:
+        work =
+          '<p class="study-scene">' +
+          text(q.scene) +
+          "</p><h3>" +
+          safe(q.prompt) +
+          "</h3>" +
+          showTerms(l, t, text) +
+          '<div class="btn-row">' +
+          stepButton(1, "带我从头推演", true) +
+          stepButton(2, "我想先猜一次") +
+          "</div>";
+        break;
+      case 1:
+        work = walkthrough(id, t, text, s) + showTerms(l, t, text);
+        break;
+      case 2:
+        work = checkpoint(t, s, text);
+        break;
+      case 3:
+        work =
+          '<p class="study-scene">' +
+          text(l.transfer) +
+          "</p>" +
+          "<p>先说说你会怎么做，再说出一个能检查结果的办法。</p>" +
+          '<details class="guide"><summary>说完了，对照要点</summary><ul>' +
+          (l.transfer_points || [])
+            .map((p) => "<li>" + text(p) + "</li>")
+            .join("") +
+          "</ul></details>" +
+          '<div class="btn-row">' +
+          button(
+            "写下我的回答并安排复习",
+            lessonHref(id, "transfer"),
+            "checklist",
+            "primary",
+          ) +
+          stepButton(1, "回看推演") +
+          "</div>";
+        break;
+    }
+    return (
+      '<p class="study-mode"><strong>' +
+      safe(modeNames[s.record.mode] || "分步学习") +
+      "</strong> · " +
+      safe(s.record.reason) +
+      "</p>" +
+      '<nav class="study-stage-nav btn-row" aria-label="课堂步骤">' +
+      stages
+        .map(
+          (name, i) =>
+            '<button class="btn outline" type="button" data-stage="' +
+            i +
+            '"' +
+            (i === step ? ' aria-current="step"' : "") +
+            ">" +
+            (i + 1) +
+            "　" +
+            name +
+            "</button>",
+        )
+        .join("") +
+      "</nav>" +
+      '<section id="study-current" class="study-step" data-tutor-context="' +
+      safe(context) +
+      '" data-tutor-mode="' +
+      safe(s.record.mode) +
+      '">' +
+      '<h2 tabindex="-1" data-study-heading>' +
+      safe(stages[step]) +
+      "</h2>" +
+      work +
+      '<button class="btn outline" type="button" data-open-tutor>就这一步问助教</button></section>' +
+      (s.problem
+        ? '<p class="error" role="alert">' + safe(s.problem) + "</p>"
+        : "")
+    );
+  }
+  function supplementary(l, t, text, related) {
+    const add = t.extensions || [];
     const refs = l.sources
       .map(source)
       .filter(Boolean)
-      .map((s) => sourceRow(s, true))
+      .map((src) => sourceRow(src, true))
       .join("");
-    const neighbors = related
-      .map(([id, title]) => button(title, learningHref(id), "book"))
-      .join("");
-    const all = lessons(),
-      pos = all.findIndex(({ l: one }) => one.id === l.id);
-    const prev = all[pos - 1],
-      next = all[pos + 1];
-    const origin = history.state?.readingOrigin;
     return (
-      jumpBar(origin) +
-      pageHead(
-        l.title,
-        m.title,
-        button("练习与复习安排", lessonHref(l.id), "checklist"),
-      ) +
-      lessonOutline([["concept", "基本概念"], ["strategy", "实现策略"], ["handling", "异常处理"], ["check", "自测"], ["related", "关联知识"]]) +
-      '<div class="reading-grid"><article class="reader-paper"><section id="read-concept"><h2>基本概念</h2><p>' +
-      text(t.concept) +
-      "</p></section>" +
-      '<figure class="concept-figure"><figcaption>' +
-      safe(l.title) +
-      '</figcaption><ol class="node-diagram ' +
-      (t.visual_kind === "comparison" ? "comparison" : "flow") +
-      '">' +
-      diagram +
-      "</ol></figure>" +
-      '<section id="read-strategy"><h2>怎么实现，怎样取舍</h2><p>' +
-      text(t.strategy) +
-      "</p></section>" +
-      '<section id="read-handling"><h2>遇到问题怎么处理</h2><p>' +
-      text(t.handling) +
-      "</p></section>" +
-      '<section id="read-check"><h2>用自己的话解释</h2><p>' +
+      '<details class="guide study-notes"><summary>查完整讲义、图解与自测</summary>' +
+      "<p>" +
+      text(t.intro || t.concept) +
+      "</p>" +
+      diagramView(t) +
+      labFigure(l.id) +
+      '<ol class="reader-steps">' +
+      workedSteps(t)
+        .map(
+          ([name, detail], i) =>
+            "<li><span>" +
+            (i + 1) +
+            "</span><div><h3>" +
+            safe(name) +
+            "</h3><p>" +
+            text(detail) +
+            "</p></div></li>",
+        )
+        .join("") +
+      "</ol>" +
+      (t.example
+        ? '<pre tabindex="0"><code>' +
+          safe(t.example) +
+          "</code></pre><p>" +
+          text(t.explain) +
+          "</p>"
+        : "") +
+      "<h3>合上笔记，自己判断</h3><p>" +
       text(t.check) +
-      '</p><details class="guide"><summary>查看参考思路</summary><p>' +
+      '</p><details class="guide"><summary>核对解释</summary><p>' +
       text(t.answer) +
-      "</p></details>" +
-      button("提交本题作答", lessonHref(l.id), "checklist", "primary") +
-      "</section>" +
-      '<section id="read-related"><h2>关联知识</h2><div class="btn-row">' +
-      neighbors +
-      "</div></section><section><h2>本地参考原文</h2>" +
+      "</p></details></details>" +
+      '<details id="read-related" class="guide reader-neighbors"><summary>回顾相关知识点</summary>' +
+      related
+        .map(
+          ([other, why]) =>
+            '<a class="related-entry" href="' +
+            learningHref(other) +
+            '"><strong>' +
+            safe(info(other).l.title) +
+            " ↗</strong><span>" +
+            safe(why) +
+            "</span></a>",
+        )
+        .join("") +
+      (add.length
+        ? '<div class="btn-row">' +
+          add
+            .map((other) =>
+              button(info(other).l.title, learningHref(other), "book"),
+            )
+            .join("") +
+          "</div>"
+        : "") +
+      '<a href="#concepts">查找其他术语</a></details><details class="guide reader-sources"><summary>本课参考原文</summary>' +
       refs +
-      "</section>" +
-      '<nav class="reading-pager">' +
-      (prev
-        ? button("上一课 · " + prev.l.title, learningHref(prev.l.id), "back")
-        : "") +
-      (next
-        ? button("下一课 · " + next.l.title, learningHref(next.l.id))
-        : "") +
-      "</nav>" +
-      jumpBar(origin) +
-      "</article></div>"
+      '<a href="/coverage">浏览原文目录</a></details>'
     );
   }
   function reading(id) {
-    const entry = info(id);
-    if (!entry)
+    const entry = info(id),
+      t = content[id];
+    if (!entry || !t)
       return pageHead(
         "找不到这一课",
         "请从课程路线选择一个知识点。",
         button("课程路线", "#path", "back"),
       );
     const { l, m, li } = entry,
-      t = content[id];
-    if (!t)
-      return pageHead(
-        l.title,
-        "本课讲解尚未载入。",
-        button("本课练习", lessonHref(id)),
-      );
-    if (t.format === "concept") return conceptLesson(entry, t);
-    const paragraph = (text) => linkText(text, t.related);
-    const crossLinks = t.related
-      .map(
-        ([other, why]) =>
-          '<a class="related-entry" href="' +
-          learningHref(other) +
-          '"><strong>' +
-          safe(info(other).l.title) +
-          " ↗</strong><span>" +
-          safe(why) +
-          "</span></a>",
-      )
-      .join("");
+      s = active;
+    const related = neighbors(t),
+      text = (v) => linkText(v, related);
     const ordered = lessons(),
-      idx = ordered.findIndex((e) => e.l.id === id),
-      next = ordered[idx + 1],
-      prev = ordered[idx - 1];
-    const nav =
+      idx = ordered.findIndex((row) => row.l.id === id);
+    const previous = ordered[idx - 1],
+      next = ordered[idx + 1];
+    const unit =
+      s?.id === id && s.record
+        ? studyActivity(id, t, l, s, text)
+        : s?.problem
+          ? '<p class="error" role="alert">' +
+            safe(s.problem) +
+            '</p><button class="btn outline" type="button" data-progress-retry>重新读取学习进度</button>'
+          : '<p class="empty" role="status">正在读取本课进度…</p>';
+    return (
+      jumpBar(history.state?.readingOrigin) +
+      pageHead(
+        l.title,
+        m.title + " · 第 " + (li + 1) + " 课",
+        button("本课练习", lessonHref(id), "checklist"),
+      ) +
+      '<div class="reading-grid"><article class="reader-paper"><div id="study-unit" data-lesson="' +
+      safe(id) +
+      '">' +
+      unit +
+      "</div>" +
+      supplementary(l, t, text, related) +
       '<nav class="reading-pager" aria-label="相邻课时">' +
-      (prev
-        ? button("上一课 · " + prev.l.title, learningHref(prev.l.id), "back")
+      (previous
+        ? button(
+            "上一课 · " + previous.l.title,
+            learningHref(previous.l.id),
+            "back",
+          )
         : "") +
       (next
         ? button("下一课 · " + next.l.title, learningHref(next.l.id))
         : "") +
-      "</nav>";
-    const origin = history.state?.readingOrigin;
-
-    const diagram = t.diagram;
-    const nodes = diagram.nodes
-      .map(
-        ([label, detail], i) =>
-          '<li><span class="node-number">' +
-          String(i + 1).padStart(2, "0") +
-          "</span><strong>" +
-          safe(label) +
-          "</strong><span>" +
-          safe(detail) +
-          "</span></li>",
-      )
-      .join("");
-    const steps = t.steps
-      .map(
-        ([heading, detail], i) =>
-          "<li><span>" +
-          (i + 1) +
-          "</span><div><h3>" +
-          safe(heading) +
-          "</h3><p>" +
-          paragraph(detail) +
-          "</p></div></li>",
-      )
-      .join("");
-    const words = t.terms
-      .map(
-        ([term, def]) =>
-          "<div><dt>" +
-          paragraph(term) +
-          "</dt><dd>" +
-          paragraph(def) +
-          "</dd></div>",
-      )
-      .join("");
-    const sources = l.sources
-      .map(source)
-      .filter(Boolean)
-      .map((s) => sourceRow(s, true))
-      .join("");
-    return (
-      jumpBar(origin) +
-      pageHead(
-        l.title,
-        m.title + "　/　第 " + (li + 1) + " 课",
-        button("去本课练习", lessonHref(id), "checklist"),
-      ) +
-      lessonOutline([["diagram", "知识图解"], ["terms", "术语解释"], ["steps", "一步步推演"], ["example", "具体例子"], ["check", "检验理解"], ["related", "关联知识"]]) +
-      '<div class="reading-grid"><article class="reader-paper"><p class="reader-intro">' +
-      paragraph(t.intro) +
-      "</p>" +
-      '<figure class="concept-figure" id="read-diagram"><figcaption>' +
-      safe(diagram.caption) +
-      '</figcaption><ol class="node-diagram ' +
-      safe(diagram.kind) +
-      '">' +
-      nodes +
-      "</ol></figure>" +
-      labFigure(id) +
-      '<section id="read-terms"><h2>先认识这几个词</h2><dl class="reader-terms">' +
-      words +
-      "</dl></section>" +
-      '<section id="read-steps"><h2>一步步推演</h2><ol class="reader-steps">' +
-      steps +
-      "</ol></section>" +
-      '<section id="read-example"><h2>把例子走一遍</h2><pre tabindex="0"><code>' +
-      safe(t.example) +
-      "</code></pre><p>" +
-      paragraph(t.explain) +
-      "</p>" +
-      demoFrame(id) +
-      "</section>" +
-      '<section id="read-check"><h2>合上笔记，自己判断</h2><p>' +
-      paragraph(t.check) +
-      '</p><details class="guide"><summary>看答案与理由</summary><p>' +
-      paragraph(t.answer) +
-      "</p></details>" +
-      button("用面试题检验理解", lessonHref(id), "checklist", "primary") +
-      "</section>" +
-      '<section id="read-related"><h2>串起来复习</h2>' +
-      crossLinks +
-      (t.extensions?.length
-        ? '<details class="guide"><summary>继续学相关专题（' +
-          t.extensions.length +
-          '）</summary><div class="btn-row">' +
-          t.extensions
-            .map((other) =>
-              button(info(other).l.title, learningHref(other), "book"),
-            )
-            .join("") +
-          "</div></details>"
-        : "") +
-      '</section><details class="guide reader-sources"><summary>本课 GitHub 资料</summary>' +
-      sources +
-      "</details>" +
-      nav +
-      jumpBar(origin) +
-      "</article></div>"
+      "</nav></article></div>"
     );
+  }
+  function refreshUnit(s, focus) {
+    const unit = main.querySelector("#study-unit");
+    if (active !== s || activeId() !== s.id || unit?.dataset.lesson !== s.id)
+      return;
+    if (!s.record) {
+      main.innerHTML = reading(s.id);
+      return;
+    }
+    const t = content[s.id],
+      { l } = info(s.id);
+    unit.innerHTML = studyActivity(s.id, t, l, s, (v) =>
+      linkText(v, neighbors(t)),
+    );
+    restoreReading(s);
+    if (focus)
+      (
+        unit.querySelector(focus) || unit.querySelector("[data-study-heading]")
+      )?.focus({ preventScroll: true });
+  }
+  function restoreReading(s) {
+    if (
+      !s?.restore ||
+      !s.record ||
+      active !== s ||
+      main.querySelector("#study-unit")?.dataset.lesson !== s.id
+    )
+      return;
+    if (s.restore.step === s.step) {
+      main.querySelectorAll(".reader-paper details").forEach((el, i) => {
+        el.open = Boolean(s.restore.open[i]);
+      });
+      window.scrollTo(0, history.state?.readingY || 0);
+    }
+    s.restore = null;
+  }
+  function suggestedStage(record) {
+    if (Number.isInteger(record.step)) return record.step;
+    if (record.checkpoint?.correct && !record.checkpoint.superseded) return 3;
+    return record.mode === "guided" ? 0 : 2;
+  }
+  function loadProgress(id) {
+    const s = {
+      id,
+      frame: 0,
+      step: 0,
+      record: null,
+      busy: false,
+      hint: false,
+      retry: false,
+      problem: "",
+      pendingChoice: null,
+    };
+    const saved = history.state?.lessonReading;
+    if (saved?.id === id && Array.isArray(saved.open)) {
+      s.restore = saved;
+      s.frame = saved.frame;
+    }
+    active = s;
+    api("/api/learning/" + encodeURIComponent(id))
+      .then((data) => {
+        s.record = data;
+        s.step = suggestedStage(data);
+      })
+      .catch((err) => {
+        s.problem = err.message;
+      })
+      .finally(() => refreshUnit(s));
+    return s;
+  }
+  async function chooseStage(s, step) {
+    if (!s.record || s.busy || step === s.step || step < 0 || step > 3) return;
+    s.busy = true;
+    s.problem = "";
+    try {
+      s.record = await api(
+        "/api/learning/" + encodeURIComponent(s.id) + "/step",
+        "PUT",
+        { step },
+      );
+      s.step = step;
+    } catch (err) {
+      s.problem = err.message;
+    } finally {
+      s.busy = false;
+      refreshUnit(s, "[data-study-heading]");
+    }
+  }
+  async function predict(s, choice) {
+    if (!s.record || s.busy) return;
+    s.busy = true;
+    s.problem = "";
+    const event =
+      s.pendingChoice?.choice === choice
+        ? s.pendingChoice
+        : { choice, event_id: crypto.randomUUID() };
+    s.pendingChoice = event;
+    refreshUnit(s);
+    try {
+      s.record = await api(
+        "/api/learning/" + encodeURIComponent(s.id) + "/checkpoint",
+        "POST",
+        event,
+      );
+      s.step = 2;
+      s.retry = false;
+      s.hint = false;
+      s.pendingChoice = null;
+      window.dispatchEvent(new Event("studio:learning-changed"));
+    } catch (err) {
+      s.problem = err.message;
+    } finally {
+      s.busy = false;
+      refreshUnit(s, "[data-study-focus]");
+    }
   }
   const journey = [
     [
@@ -794,16 +1097,25 @@ window.createLessonReader = function ({
     }
   });
   function page(id) {
-    if (content) return id === null ? overview() : reading(id);
+    if (id && active?.id !== id) loadProgress(id);
+    if (!id) active = null;
+    if (content) {
+      if (active?.restore) requestAnimationFrame(() => restoreReading(active));
+      return id === null ? overview() : reading(id);
+    }
     if (loadError)
       return (
         pageHead("讲解暂时没有载入", loadError) +
         '<button class="btn primary" data-read-retry>重新加载</button>'
       );
     if (!loading)
-      loading = api("/api/tutorials")
-        .then((data) => {
+      loading = Promise.all([
+        api("/api/tutorials"),
+        api("/api/lesson-glossary"),
+      ])
+        .then(([data, words]) => {
           content = data;
+          glossary = words;
         })
         .catch((e) => {
           loadError = e.message;
@@ -820,12 +1132,43 @@ window.createLessonReader = function ({
   }
   main.addEventListener("click", (event) => {
     const b = event.target.closest("button");
+    const s = active;
+    const link = event.target.closest('a[href^="#"]');
+    if (link && s && activeId() === s.id && link.hash !== location.hash) {
+      const open = [...main.querySelectorAll(".reader-paper details")].map(
+        (e) => e.open,
+      );
+      history.replaceState(
+        {
+          ...history.state,
+          lessonReading: { id: s.id, frame: s.frame, step: s.step, open },
+        },
+        "",
+      );
+    }
     if (!b) return;
+    if (b.hasAttribute("data-progress-retry") && activeId()) {
+      loadProgress(activeId());
+      main.innerHTML = reading(activeId());
+      return;
+    }
+    if (s && activeId() === s.id && s.record && b.closest("#study-unit")) {
+      if (b.hasAttribute("data-stage")) chooseStage(s, Number(b.dataset.stage));
+      if (b.hasAttribute("data-walk")) {
+        s.frame = Number(b.dataset.walk);
+        refreshUnit(s, "[data-study-focus]");
+      }
+      if (b.hasAttribute("data-predict-hint")) {
+        s.hint = true;
+        refreshUnit(s, "[data-study-focus]");
+      }
+      if (b.hasAttribute("data-predict-again")) {
+        s.retry = true;
+        refreshUnit(s, "[data-predict]");
+      }
+      if (b.hasAttribute("data-predict")) predict(s, Number(b.dataset.predict));
+    }
     if (b.hasAttribute("data-read-back")) history.back();
-    if (b.hasAttribute("data-read-jump"))
-      document
-        .getElementById("read-" + b.dataset.readJump)
-        ?.scrollIntoView({ block: "start" });
     if (b.hasAttribute("data-read-retry")) {
       loadError = null;
       main.innerHTML = page(location.hash.split("/")[1] || null);
@@ -839,6 +1182,9 @@ window.createLessonReader = function ({
         main.querySelector(".reader-demo button:not(:disabled)");
       active?.focus({ preventScroll: true });
     }
+  });
+  window.addEventListener("hashchange", () => {
+    if (!activeId()) active = null;
   });
   return { page };
 };
