@@ -18,7 +18,8 @@
     const controls = document.createElement("div");
     controls.className = "reading-buttons";
     const select = document.createElement("select");
-    select.setAttribute("aria-label", "选择书签小节");
+    const sectionLabel = element("label", "选择书签小节");
+    sectionLabel.append(select);
     select.add(new Option("文档开头", "0"));
     doc.headings.forEach((h, i) => select.add(new Option(h, String(i + 1))));
     const hash = /^#s(\d+)$/.exec(location.hash);
@@ -35,7 +36,7 @@
     const save = element("button", "保存阅读位置"),
       done = element("button", "标为读完");
     save.type = done.type = "button";
-    controls.append(select, jump, save, done);
+    controls.append(sectionLabel, jump, save, done);
     const note = element("p", "");
     note.className = "reading-note";
     note.setAttribute("role", "status");
@@ -170,6 +171,7 @@
     // The new bookmark card may push an already-targeted heading down the page.
     if (hash) document.getElementById("s" + hash[1])?.scrollIntoView();
   } catch (e) {
+    box.setAttribute("role", "alert");
     box.textContent = e.message;
   }
 })();

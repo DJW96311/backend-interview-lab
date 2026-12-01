@@ -79,7 +79,7 @@ class LibraryStudyTests(unittest.TestCase):
                 self.assertGreaterEqual(source["stars"], 6000)
         css = self.client.get("/paper.css")
         self.assertEqual(css.status_code, 200)
-        self.assertIn("#f9f8f6", css.text)
+        self.assertIn("--e-ink-paper: #f5f3ea", css.text)
         for path in ("/", "/coverage", "/workshop", "/library"):
             self.assertIn('href="/paper.css"', self.client.get(path).text)
 

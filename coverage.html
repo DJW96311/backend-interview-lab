@@ -2,41 +2,64 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>原文通读 · 栈间</title>
+  <meta name="theme-color" content="#f5f3ea"><title>原文通读 · 栈间</title>
   <link rel="stylesheet" href="/paper.css">
   <script defer src="/coverage.js"></script>
   <style>
-    main { max-width: 960px; padding-block: 64px 96px; }
-    h1 { margin: 0 0 24px; }
-    h2 { margin: 0 0 24px; }
-    header p { margin: 0 0 12px; }
-    .cover-actions,.cover-paging { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
-    .cover-stats { margin: 48px 0 32px; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 24px; }
-    .cover-stats > div { border-top: 1px solid var(--line); padding-top: 16px; }
-    .cover-stats b { display: block; font: 400 clamp(30px,3.4vw,48px)/1.2 var(--font-serif); font-variant-numeric: tabular-nums; }
-    .cover-stats span,.doc-meta,.cover-count,.source-meta { color: var(--muted); font-size: 13px; }
-    .cover-panel { margin-top: var(--section-gap); }
-    .cover-controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px 24px; margin-top: 24px; }
-    label { display: block; color: var(--muted); font-size: 14px; }
-    select,input { display: block; width: 100%; margin-top: 8px; }
+    main { padding-block: 40px 64px; }
+    h1,h2,h3,p { margin-block-start: 0; }
+    h2 { margin-block-end: 16px; }
+    .cover-actions,.cover-paging { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+    .cover-hero { display: grid; grid-template-columns: minmax(16rem,.9fr) minmax(0,1.5fr); gap: 24px; align-items: start; }
+    .cover-hero h1 { margin: 0; }
+    .cover-intro p { margin: 0 0 12px; }
+    .resume { display: inline-flex; min-height: 44px; max-width: 100%; align-items: center; padding: 8px 16px; color: var(--paper); background: var(--ink); border: 1px solid var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+    .resume:hover { color: var(--ink); background: var(--panel); }
+    .resume:empty { display: none; }
+    .cover-stats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); margin-block: 32px 20px; border: 1px solid var(--line); background: var(--panel); }
+    .cover-stats > div { min-width: 0; padding: 16px 20px; }
+    .cover-stats > div + div { border-inline-start: 1px solid var(--line); }
+    .cover-stats b { display: block; margin-bottom: 4px; font: 600 24px/1.35 var(--mono); font-variant-numeric: tabular-nums; }
+    .cover-stats .unit { font: 500 13px var(--font-ui); margin-inline-start: 4px; }
+    .cover-stats span,.doc-meta,.cover-count,.source-meta { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .cover-panel { margin-block-start: var(--section-gap); }
+    .filter-panel { padding: 20px; border: 1px solid var(--line); }
+    .cover-controls { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px 16px; margin-top: 12px; }
+    label { display: block; font-size: 13px; font-weight: 600; }
+    select,input { display: block; width: 100%; margin-top: 4px; }
     details { font-size: 14px; }
-    .coverage-note { margin: 24px 0; }
-    .cover-count { margin: 32px 0 12px; }
-    .doc-row,.source-row { padding: 24px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; transition: border-color 500ms; }
-    .source-row:first-child { margin-top: 16px; }
-    :is(.doc-row,.source-row):hover { border-color: var(--strong-line); }
-    .doc-row h3 { font-size: clamp(23px,2.5vw,32px); margin: 0 0 8px; }
+    summary { padding-block: 10px; min-height: 44px; }
+    .coverage-note { margin: 8px 0; color: var(--muted); }
+    .coverage-note p { max-width: 64ch; }
+    .cover-count { margin: 20px 0 8px; font-variant-numeric: tabular-nums; }
+    .doc-row,.source-row { padding: 12px 0 16px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+    .doc-row.current { background: var(--panel); border-inline-start: 3px solid var(--ink); padding-inline: 16px; }
+    .doc-row h3 { margin: 0; font-size: 20px; font-weight: 500; }
+    .doc-row h3 a,.source-row a,.doc-links a { display: inline-block; padding-block: 9px; min-height: 44px; }
+    .doc-row h3 a { text-decoration: none; }
+    .doc-row h3 a:hover { text-decoration: underline; }
+    .doc-status { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; }
+    .doc-status::before { content: ""; width: 8px; height: 8px; border: 1px solid var(--ink); }
+    .doc-status.reading::before { border-width: 2px; }
+    .doc-status.done::before { background: var(--ink); }
+    .doc-path,.cover-count,.source-meta { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .doc-path { margin-block: 4px 0; }
     .doc-links { font-size: 14px; }
-    .doc-links a,.source-row a { margin-right: 8px; }
+    .doc-links a,.source-row a { margin-inline-end: 12px; }
     .source-row p { margin: 8px 0; }
     .source-meta { display: block; }
-    .cover-paging { margin-top: 32px; }
-    .resume:empty { display: none; }
-    @media (max-width:620px) {
-      main { padding-top: 40px; }
-      .cover-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .cover-paging { margin-top: 20px; }
+    @media (max-width: 720px) {
+      main { padding-top: 24px; }
+      .cover-hero { grid-template-columns: 1fr; gap: 12px; }
+      .cover-controls,.cover-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .cover-stats > div:nth-child(3) { border-inline-start: 0; }
+      .cover-stats > div:nth-child(n+3) { border-top: 1px solid var(--line); }
     }
-    @media (max-width:410px) { .cover-controls { grid-template-columns: minmax(0,1fr); } }
+    @media (max-width: 480px) {
+      .filter-panel { padding: 16px; }
+      .cover-controls { grid-template-columns: minmax(0,1fr); }
+    }
   </style>
 </head>
 <body>
@@ -45,15 +68,15 @@
     <div class="cover-actions"><a href="/#path">课程路线</a><a href="/library">全文检索</a></div>
   </nav></div>
   <main class="paper-column">
-    <header><h1>原文通读</h1>
-      <p>按主题读一篇原文，或直接跳到关心的小节。读到一半可以保存书签，下次从那一节继续。</p>
-      <a id="resume" class="resume"></a>
+    <header class="cover-hero"><h1>原文通读</h1>
+      <div class="cover-intro"><p>按主题读一篇原文，或直接跳到关心的小节。读到一半可以保存书签，下次从那一节继续。</p>
+      <a id="resume" class="resume"></a></div>
     </header>
     <div id="stats" class="cover-stats" aria-live="polite"></div>
     <details class="paper-callout" id="sources"><summary>中文社区增补 · 来源与近期更新依据</summary><div id="source-list"></div></details>
     <section class="cover-panel">
       <h2>资料目录</h2>
-      <label for="query">查标题、小节或路径</label>
+      <div class="filter-panel"><label for="query">查标题、小节或路径</label>
       <input id="query" placeholder="例如：拥塞控制、binlog、装饰器" type="search">
       <div class="cover-controls">
         <label>资料集<select id="collection"><option value="">全部资料</option><option value="cn">中文社区增补</option><option value="original">原有资料</option></select></label>
@@ -64,11 +87,11 @@
         <label>课堂引用<select id="linkage"><option value="">所有资料</option><option value="linked">有课堂直接引用</option><option value="source">独立通读资料</option></select></label>
         <label>通读进度<select id="tracking"><option value="">全部状态</option><option value="new">未保存进度</option><option value="reading">阅读中</option><option value="done">已读完</option></select></label>
       </div>
-      <details class="coverage-note"><summary>怎样判断时效、语言与课程覆盖？</summary>
+      </div><details class="coverage-note"><summary>怎样判断时效、语言与课程覆盖？</summary>
         <p>按北京时间 2025 年 12 月 2 日至 2026 年 12 月 1 日比较期初和归档版本的文件路径、Git 内容哈希。文字、排版和链接的改动都会改变哈希。新增路径可能来自重命名，两端相同的文件也可能经历过修改后还原。正文语言由去除代码后的文本估计。关联课堂只统计直接引用该文件的课程；原文书签和课程掌握度分别保存。</p>
       </details>
       <div id="count" class="cover-count" role="status">载入资料中…</div><div id="rows"></div>
-      <div class="cover-paging"><button id="prev">← 上一页</button><button id="next">下一页 →</button></div>
+      <div class="cover-paging"><button id="prev" disabled>← 上一页</button><button id="next" disabled>下一页 →</button></div>
     </section>
   </main>
 </body>

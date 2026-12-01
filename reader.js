@@ -244,7 +244,7 @@ window.createLessonReader = function ({
   };
   function labFigure(id) {
     const wrap = (title, body, note) =>
-      '<figure class="lab-figure"><figcaption>' +
+      '<figure class="lab-figure"><figcaption><span class="sample-caption">教学示例</span>' +
       title +
       "</figcaption>" +
       body +
@@ -253,11 +253,13 @@ window.createLessonReader = function ({
       "</p></figure>";
     const table = (heads, rows) =>
       '<div class="mini-table"><table><thead><tr>' +
-      heads.map((x) => "<th>" + x + "</th>").join("") +
+      heads.map((x) => '<th scope="col">' + x + "</th>").join("") +
       "</tr></thead><tbody>" +
       rows
         .map(
-          (r) => "<tr>" + r.map((x) => "<td>" + x + "</td>").join("") + "</tr>",
+          (r) => "<tr>" + r.map((x) =>
+            (/^\d+$/.test(x) ? '<td class="numeric">' : "<td>") + x + "</td>",
+          ).join("") + "</tr>",
         )
         .join("") +
       "</tbody></table></div>";
@@ -285,7 +287,7 @@ window.createLessonReader = function ({
           ([name, from, width, value]) =>
             "<div><span>" +
             name +
-            '</span><div class="bar-track"><i style="margin-left:' +
+            '</span><div class="bar-track" aria-hidden="true"><i style="margin-left:' +
             from +
             "%;width:" +
             width +
@@ -635,6 +637,9 @@ window.createLessonReader = function ({
               : ' aria-pressed="false"') +
             ">" +
             safe(label) +
+            (answered && last.choice === i
+              ? '<span class="study-current-label" aria-hidden="true">已选</span>'
+              : "") +
             "</button>",
         )
         .join("") +
@@ -725,10 +730,11 @@ window.createLessonReader = function ({
             i +
             '"' +
             (i === step ? ' aria-current="step"' : "") +
-            ">" +
+            '><span class="stage-count">' +
             (i + 1) +
-            "　" +
+            "</span>" +
             name +
+            (i === step ? '<span class="study-current-label" aria-hidden="true">当前</span>' : "") +
             "</button>",
         )
         .join("") +

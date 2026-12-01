@@ -3,26 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f9f8f6" />
+    <meta name="theme-color" content="#f5f3ea" />
     <meta name="description" content="面向 Python 后端实习的个人学习工作台。" />
     <title>栈间 · 后端学习工作台</title>
     <link rel="preload" as="fetch" href="/api/state" crossorigin="anonymous" />
-    <template id="home-cover"><img src="/studio-cover-800-v1.webp"
-      srcset="/studio-cover-480-v1.webp 480w, /studio-cover-800-v1.webp 800w, /studio-cover-1200-v1.webp 1200w"
-      sizes="(max-width: 720px) calc(100vw - clamp(48px, 8vw, 96px)), (min-width: 1296px) 634px, calc(50vw - 20px)"
-      width="1200" height="800" alt="木桌上的电脑与摊开的学习笔记" fetchpriority="high"></template>
-    <script>
-      if (["", "#home", "#"].includes(location.hash)) {
-        const cover = document.querySelector("#home-cover").content.firstElementChild;
-        const preload = document.createElement("link");
-        preload.rel = "preload";
-        preload.as = "image";
-        preload.imageSrcset = cover.srcset;
-        preload.imageSizes = cover.sizes;
-        preload.fetchPriority = "high";
-        document.head.append(preload);
-      }
-    </script>
     <link rel="stylesheet" href="/paper.css" />
     <link rel="stylesheet" href="/styles.css" />
     <link rel="stylesheet" href="/tutor-chat.css" />
@@ -36,7 +20,7 @@
       <aside class="sidebar" id="sidebar" aria-label="学习导航">
         <div class="side-head">
           <a class="brand" href="#home" aria-label="栈间 · 学习工作台">
-            <strong>栈间</strong><span lang="en">Backend Studio</span>
+            <span class="brand-mark" aria-hidden="true"></span><strong>栈间</strong>
           </a>
           <button class="icon-btn mobile-menu" id="close-menu" type="button" aria-label="关闭导航">×</button>
         </div>

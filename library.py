@@ -216,6 +216,8 @@ def render_document(d, text=None, figure_counts=None):
     tokens = md.parse(body(d["id"]) if text is None else text)
     count = 0
     for i, token in enumerate(tokens):
+        if token.type == "table_open":
+            token.attrSet("tabindex", "0")
         if token.type == "heading_open":
             count += 1
             token.attrSet("id", f"s{count}")
@@ -237,9 +239,11 @@ def render_document(d, text=None, figure_counts=None):
                 parts = LAYOUT_MARKUP.split(child.content)
                 child.type = "html_inline"
                 child.content = "".join(
-                    escape(part, quote=False)
-                    if i % 2 == 0
-                    else ("<br>" if part.lower().startswith("<br") else "")
+                    (
+                        escape(part, quote=False)
+                        if i % 2 == 0
+                        else ("<br>" if part.lower().startswith("<br") else "")
+                    )
                     for i, part in enumerate(parts)
                 )
             if child.type == "link_open":
@@ -272,75 +276,84 @@ def render_document(d, text=None, figure_counts=None):
 
 
 CSS = """
-.library-paper { font: 400 15px/1.7 var(--font-ui); }
-.library-paper header { border-bottom: 1px solid var(--line); }
-.library-paper header > nav,.library-paper main { width: min(calc(100% - 2 * var(--gutter)),var(--page-width)); margin-inline: auto; }
-.library-paper header > nav,.library-paper .pager,.reading-buttons,.related-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
-.library-paper header > nav { min-height: 72px; padding: 16px 0; }
-.library-paper header strong { margin-right: auto; font: 500 24px/1.2 var(--font-serif); }
-.library-paper main { padding: 64px 0 104px; max-width: 880px; overflow-wrap: anywhere; }
-.library-paper a { color: var(--ink); overflow-wrap: anywhere; }
-.library-paper header a,.library-paper .pager a { text-decoration: none; }
-.library-paper header a:hover,.library-paper .pager a:hover { text-decoration: underline; }
-.library-paper h1 { margin: 0 0 24px; }
-.library-paper h2,.library-paper h3 { scroll-margin-top: 24px; }
-.library-paper .crumb,.library-paper .meta,.library-paper small,.reading-note { color: var(--muted); font-size: 13px; }
-.library-paper .crumb { margin: 0 0 32px; }
-.library-paper form { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin: 32px 0 48px; }
-.library-paper label { display: grid; flex: 1 1 150px; min-width: 0; gap: 8px; font-size: 13px; }
-.library-paper label:first-child { flex-basis: 100%; }
-.library-paper :is(input,select) { max-width: 100%; }
-.library-paper form button { color: var(--paper); background: var(--ink); border-color: var(--ink); }
-.library-paper form button:hover { color: var(--ink); background: var(--paper); }
-.library-paper .toc,.library-paper .reading-card { padding: 16px 0; border-block: 1px solid var(--line); margin: 24px 0; }
-.library-paper .toc ul { max-height: 280px; overflow: auto; margin-bottom: 0; }
-.library-paper .card,.library-paper article { margin: var(--section-gap) 0 0; }
-.library-paper .rows { list-style: none; padding: 0; }
-.library-paper .rows li { padding: 24px 0; border-top: 1px solid var(--line); transition: border-color 500ms; }
-.library-paper .rows li:hover { border-color: var(--strong-line); }
-.library-paper .rows a { font: 500 clamp(21px,2.4vw,28px)/1.35 var(--font-serif); }
+.library-paper header strong { margin-inline-end: auto; }
+.library-paper header a[aria-current] { background: var(--panel); padding-inline: 12px; border-inline-start: 3px solid var(--ink); }
+.library-paper main { padding-block: 40px 88px; overflow-wrap: anywhere; }
+.library-paper main > :is(h1,.meta,p) { max-width: 76ch; }
+.library-paper main > h1 { margin: 0 0 12px; }
+.library-paper .crumb,.library-paper .meta,.library-paper small,.reading-note { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.library-paper .crumb { margin: 0 0 12px; }
+.library-paper .meta,.library-paper .rows small { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.library-paper .crumb a,.library-paper .meta a,.library-paper .pager a,.library-paper .related-links a,.library-paper .toc a { display: inline-flex; align-items: center; min-height: 44px; }
+.library-paper form { display: grid; align-items: end; grid-template-columns: repeat(3,minmax(0,1fr)) auto; gap: 12px 16px; padding: 20px; border: 1px solid var(--line); margin-block: 24px 16px; }
+.library-paper label { display: grid; min-width: 0; gap: 4px; font-size: 13px; font-weight: 600; }
+.library-paper form label:first-child { grid-column: 1/-1; }
+.library-paper :is(input,select) { min-width: 0; max-width: 100%; width: 100%; }
+.library-paper form button,.library-paper .floating-bookmark { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+.library-paper form button:enabled:hover,.library-paper .floating-bookmark:enabled:hover { color: var(--ink); background: var(--panel); }
+.library-paper .toc { margin: 12px 0; border-block: 1px solid var(--line); }
+.library-paper summary { min-height: 44px; padding-block: 10px; }
+.library-paper .toc ul { max-height: 280px; overflow: auto; margin: 0 0 12px; padding-inline-start: 24px; }
+.library-paper .reading-card { max-width: 55rem; margin-block: 20px; padding: 20px; border: 1px solid var(--line); }
+.library-paper .card,.library-paper article { margin-top: var(--section-gap); }
+.library-paper .rows { list-style: none; padding: 0; margin: 8px 0; }
+.library-paper .rows li { padding: 12px 0; border-top: 1px solid var(--line); }
+.library-paper .rows a { display: inline-block; min-height: 44px; padding-block: 8px; font: 500 20px/1.35 var(--font-ui); text-decoration: none; }
+.library-paper .rows a:hover { text-decoration: underline; }
 .library-paper .rows small { display: block; margin-block: 4px; }
-.library-paper .rows p { margin: 4px 0; }
-.library-paper .pager { margin-top: 24px; }
-.library-paper article { font-size: 16px; min-width: 0; max-width: var(--reading-width); }
-.library-paper article :is(h1,h2,h3) { margin: 48px 0 16px; font-size: clamp(26px,3vw,36px); }
-.library-paper article .repeated-title { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
-.library-paper article img { max-width: 100%; height: auto; display: block; margin: 24px 0; }
-.library-paper article pre { white-space: pre; overflow: auto; padding: 16px; background: var(--hover); }
-.library-paper article code { font-size: .91em; }
-.library-paper article blockquote { border-left: 2px solid var(--ink); margin: 32px 24px; padding-left: 24px; font: italic 400 24px/1.4 var(--font-serif); }
+.library-paper .rows p { margin-block: 8px 0; }
+.library-paper .pager,.reading-buttons,.related-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.library-paper .pager { margin-top: 20px; }
+.library-paper article { width: min(100%,46rem); min-width: 0; font: 400 16px/1.55 var(--font-ui); }
+.library-paper article :is(h1,h2,h3,h4) { margin: 32px 0 12px; scroll-margin-top: 16px; }
+.library-paper article .repeated-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+.library-paper article img { max-width: 100%; height: auto; display: block; margin-block: 20px; }
+.library-paper article pre { white-space: pre; overflow: auto; padding: 16px; background: var(--panel); border-inline-start: 2px solid var(--ink); }
+.library-paper article code { font: 400 14px/1.45 var(--mono); }
+.library-paper article blockquote { margin: 20px 0; padding-inline-start: 16px; border-inline-start: 3px solid var(--ink); color: var(--muted); font: 400 16px/1.55 var(--font-ui); }
 .library-paper article blockquote p { margin: 0; }
-.library-paper article table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
-.library-paper article :is(th,td) { padding: 8px 12px; border: 1px solid var(--line); text-align: left; }
-.library-paper article th { background: var(--hover); }
-.library-paper hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+.library-paper article table { display: block; width: max-content; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.library-paper article :is(th,td) { padding: 8px 12px; border: 1px solid var(--line); text-align: start; }
+.library-paper article th { background: var(--panel); }
+.library-paper hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
 .library-paper .outside { font-size: 14px; }
-.reading-buttons { margin: 12px 0; }
-.reading-buttons select { flex: 1 1 180px; }
-.reading-card summary,.reading-card p { margin: 8px 0; }
-.reading-card .explanation:not(:empty) { border-left: 2px solid var(--ink); padding: 8px 16px; margin: 16px 0; }
+.reading-buttons { margin-block: 12px; align-items: end; }
+.reading-buttons label { flex: 1 1 192px; }
+.reading-card p { margin-block: 8px; }
+.reading-card .explanation:not(:empty) { border-inline-start: 2px solid var(--ink); padding: 8px 12px; margin-block: 16px; }
 .reading-card .explanation :is(h3,p) { margin: 4px 0 12px; }
-.reading-card .explanation small { display: block; margin-bottom: 16px; }
-.library-paper .floating-bookmark { position: fixed; right: var(--gutter); bottom: max(12px,env(safe-area-inset-bottom)); z-index: 2; background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.library-paper .floating-bookmark:hover { color: var(--ink); background: var(--paper); }
-@media(max-width:600px) {
-  .library-paper main { padding-top: 40px; }
-  .library-paper header strong,.library-paper .reading-buttons select { flex-basis: 100%; }
-  .library-paper article blockquote { margin-inline: 0; }
+.reading-card .explanation small { display: block; margin-bottom: 12px; }
+.library-paper .floating-bookmark { position: fixed; right: var(--gutter); bottom: max(12px,env(safe-area-inset-bottom)); z-index: 2; }
+@media(max-width: 720px) {
+  .library-paper main { padding-block-start: 24px; }
+  .library-paper header strong { flex-basis: 100%; }
+  .library-paper form { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width: 480px) {
+  .library-paper form { grid-template-columns: minmax(0,1fr); padding: 16px; }
+  .library-paper .reading-card { padding: 16px; }
+  .reading-buttons label { flex-basis: 100%; }
 }
 """
 
 
-def page(title, body_html, script=False):
+def page(title, body_html, script=False, *, at_index=False):
     scripts = '<script defer src="/reading-tools.js"></script>' if script else ""
+    search_link = (
+        '<a href="/library" aria-current="page">当前 · 资料检索</a>'
+        if at_index
+        else '<a href="/library">资料检索</a>'
+    )
     return HTMLResponse(
-        '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'
+        '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f3ea"><title>'
         + escape(title)
-        + " · 栈间</title><style>"
+        + ' · 栈间</title><link rel="stylesheet" href="/paper.css"><style>'
         + CSS
-        + '</style><link rel="stylesheet" href="/paper.css">'
+        + "</style>"
         + scripts
-        + '</head><body class="library-paper"><header><nav aria-label="学习导航"><strong>栈间 · 本地资料库</strong><a href="/">学习台</a><a href="/coverage">覆盖与阅读进度</a><a href="/library">资料检索</a></nav></header><main>'
+        + '</head><body class="library-paper"><header class="paper-top"><nav class="paper-column paper-nav" aria-label="学习导航"><strong>栈间 / 本地资料库</strong><a href="/">学习台</a><a href="/coverage">原文通读</a>'
+        + search_link
+        + '</nav></header><main class="paper-column">'
         + body_html
         + "</main></body></html>",
         headers={"Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff"},
@@ -438,9 +451,12 @@ def library(
         + '</ul></details><section class="card"><p class="meta">'
         + f'找到 {len(hits)} 篇 · 第 {p} / {pages} 页</p><ul class="rows">'
         + "".join(listing)
-        + '</ul><nav class="pager">'
+        + "</ul>"
+        + ("" if hits else "<p>没有匹配的原文。可以更换关键词或调整筛选条件。</p>")
+        + '<nav class="pager" aria-label="检索结果翻页">'
         + prev_next
         + "</nav></section>",
+        at_index=True,
     )
 
 

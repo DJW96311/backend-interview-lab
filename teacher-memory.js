@@ -15,6 +15,10 @@
   const action = (text, fn) => {const el=node("button",text);el.type="button";el.onclick=fn;return el;};
   function card(record) {
     const el=document.createElement("article");
+    const isCurrent = record.key === chosen;
+    if (isCurrent) el.className = "current";
+    const date = node("small", (isCurrent ? "当前经历 · " : "") + record.day);
+    date.className = "episode-date";
     const heading=node("h3",record.title);
     const list=document.createElement("ol");
     for(const line of record.lines) list.append(node("li",line));
@@ -30,11 +34,12 @@
       controls.replaceChildren(note,cancel,yes);cancel.focus();
     });
     const original=link("回到这节课","/#learn/"+encodeURIComponent(record.lesson_id));
-    controls.append(original,forget);el.append(node("small",record.day),heading,list,controls);return el;
+    controls.append(original,forget);el.append(date,heading,list,controls);return el;
   }
   async function refresh() {
     const state=await api("?offset="+offset);
     $("choice").value=state.preference.origin==="inferred"?"auto":state.preference.value;
+    $("preference").querySelector("button").disabled=false;
     const reason=$("reason");reason.replaceChildren(node("strong",state.preference.label+"。"),document.createTextNode(state.preference.reason));
     state.preference.evidence.forEach((url,i)=>reason.append(link("查看依据 "+(i+1),url)));
     const list=$("timeline");list.replaceChildren();
@@ -49,14 +54,21 @@
       if(offset>0) pages.append(link("上一页","/memory?offset="+Math.max(0,offset-15)));
       if(offset+15<state.total) pages.append(link("下一页","/memory?offset="+(offset+15)));
     }
+    list.setAttribute("aria-busy","false");
     const k=state.index.knowledge, r=state.index.ragflow;
-    $("index-status").textContent="本机可检索 "+k.lessons+" 课、"+k.archives+" 份归档，共 "+k.chunks+" 个教材片段。"+
-      (r.configured?"RAGFlow 已确认教材 "+k.synced+" 份、学习经历 "+state.index.memory.synced+" 段。待同步 "+(k.pending+state.index.memory.pending)+" 份，解析失败 "+(k.failed+state.index.memory.failed)+" 份，远端删除待确认 "+(k.pending_removal+state.index.memory.pending_removal)+" 份。"+(r.error?"最近一次同步遇到错误："+r.error+"。":""):"RAGFlow 尚未连接，当前使用本机全文检索。");
+    const totals=$("totals");totals.replaceChildren();
+    for (const [label,value,unit] of [["可检索课程",k.lessons,"课"],["本地归档",k.archives,"份"],["教材片段",k.chunks,"个"]]) {
+      const row=document.createElement("div");
+      row.append(node("dt",label),node("dd",value.toLocaleString("zh-CN")+" "+unit));totals.append(row);
+    }
+    const status=$("index-status");
+    status.dataset.state=!r.configured ? "offline" : r.error || k.failed + state.index.memory.failed ? "warning" : r.checked ? "ready" : "pending";
+    status.textContent=(r.configured?"RAGFlow 已确认教材 "+k.synced+" 份、学习经历 "+state.index.memory.synced+" 段。待同步 "+(k.pending+state.index.memory.pending)+" 份，解析失败 "+(k.failed+state.index.memory.failed)+" 份，远端删除待确认 "+(k.pending_removal+state.index.memory.pending_removal)+" 份。"+(r.error?"最近一次同步遇到错误："+r.error+"。":""):"RAGFlow 尚未连接，当前使用本机全文检索。");
   }
   $("preference").onsubmit=async e=>{
     e.preventDefault();const btn=e.currentTarget.querySelector("button");btn.disabled=true;
     try {await api("/preference","PUT",{value:$("choice").value});await refresh();show("已保存。下次进入尚未读过的课堂时生效。");}
     catch(err){show(err.message);}finally{btn.disabled=false;}
   };
-  refresh().catch(err=>show(err.message));
+  refresh().catch(err=>{ $("timeline").setAttribute("aria-busy","false"); $("timeline").textContent="学习经历暂时无法读取。"; $("index-status").textContent="索引状态暂时无法读取。"; $("reason").textContent="教学偏好暂时无法读取。"; show(err.message); });
 })();

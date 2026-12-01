@@ -5,9 +5,9 @@
   host.id = "lesson-tutor";
   host.innerHTML = `
     <button type="button" class="tutor-launch" aria-expanded="false" aria-controls="tutor-drawer" hidden>随课提问 <span aria-hidden="true">↗</span></button>
-    <div class="tutor-scrim" hidden></div>
+    <div class="tutor-scrim" aria-hidden="true" hidden></div>
     <aside id="tutor-drawer" aria-labelledby="tutor-heading" hidden>
-      <header class="tutor-head"><div><p class="tutor-kicker">DeepSeek</p><h2 id="tutor-heading">随课提问</h2></div>
+      <header class="tutor-head"><h2 id="tutor-heading">随课提问</h2>
         <button type="button" class="tutor-close" aria-label="收起提问栏">关闭 ×</button></header>
       <p class="tutor-course"></p>
       <div class="tutor-history" tabindex="0" aria-label="本课对话"></div>
@@ -205,6 +205,7 @@
     const key = lesson,
       version = ++loadVersion;
     clearTimeout(poll);
+    if (!ready) status.textContent = "正在读取本课对话…";
     try {
       const response = await fetch(
         "/api/tutor-chat/" + encodeURIComponent(key),
@@ -468,9 +469,9 @@
     if (e.key !== "Tab" || !compact.matches) return;
     const items = [
       ...drawer.querySelectorAll(
-        "button:not(:disabled), textarea, summary, [tabindex='0']",
+        "a[href], button:not(:disabled), textarea, summary, [tabindex='0']",
       ),
-    ].filter((el) => el.getClientRects().length);
+    ].filter((el) => el.getClientRects().length && (el.checkVisibility?.() ?? true));
     const first = items[0],
       last = items.at(-1);
     if (e.shiftKey && document.activeElement === first) {

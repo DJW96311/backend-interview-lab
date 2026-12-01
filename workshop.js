@@ -40,15 +40,16 @@ async function refresh() {
 }
 function tbl(columns, rows) {
   if (!columns.length) return "";
+  const numeric = columns.map((_, i) => rows.length > 0 && rows.every(row => typeof row[i] === "number" || row[i] === null));
   return (
-    '<div class="scroll"><table><thead><tr>' +
-    columns.map((v) => "<th>" + esc(v) + "</th>").join("") +
+    '<div class="scroll" role="region" aria-label="数据表，可横向浏览" tabindex="0"><table><thead><tr>' +
+    columns.map((v, i) => (numeric[i] ? '<th scope="col" class="number">' : '<th scope="col">') + esc(v) + "</th>").join("") +
     "</tr></thead><tbody>" +
     rows
       .map(
         (row) =>
           "<tr>" +
-          row.map((v) => "<td>" + esc(v ?? "NULL") + "</td>").join("") +
+          row.map((v, i) => (numeric[i] ? '<td class="number">' : "<td>") + esc(v ?? "NULL") + "</td>").join("") +
           "</tr>",
       )
       .join("") +
@@ -275,8 +276,7 @@ function renderHistory() {
             '<details class="item"><summary>' +
             esc(title) +
             " · " +
-            esc(date) +
-            "</summary>" +
+            '<span class="history-date">' + esc(date) + "</span></summary>" +
             body +
             "</details>"
           );

@@ -70,12 +70,12 @@ function overview(scope) {
     ["added", "changed"].includes(x.window),
   ).length;
   $("stats").innerHTML = [
-    [scope.length, "所选资料集文档"],
-    [recent, "其中近一年新增或有变"],
-    [lessonCount, "全站可练习课时"],
-    [complete, "资料集内已读完"],
+    [scope.length, "份", "所选资料集文档"],
+    [recent, "份", "近一年新增或有变"],
+    [lessonCount, "节", "全站可练习课时"],
+    [complete, "份", "资料集内已读完"],
   ]
-    .map(([n, t]) => "<div><b>" + n + "</b><span>" + t + "</span></div>")
+    .map(([n, unit, label]) => `<div><b>${n.toLocaleString("zh-CN")}<span class="unit">${unit}</span></b><span>${label}</span></div>`)
     .join("");
   const reading = scope
     .filter((d) => phase(d.id) === "reading")
@@ -88,6 +88,7 @@ function overview(scope) {
     : "";
   if (next) $("resume").href = locationFor(next, records[next.id]?.section);
   else $("resume").removeAttribute("href");
+  return reading?.id;
 }
 function locationFor(doc, section = 0) {
   return (
@@ -109,7 +110,7 @@ function render() {
   const scope = docs.filter(
     (d) => !$("collection").value || $("collection").value === d.collection,
   );
-  overview(scope);
+  const currentReading = overview(scope);
   const list = scope.filter(
     (d) =>
       (!$("language").value || d.language === $("language").value) &&
@@ -153,8 +154,11 @@ function render() {
               " ↗</a>",
           )
           .join("");
+        const progress = phase(d.id);
+        const isCurrent = d.id === currentReading;
+        const status = isCurrent ? "当前阅读" : {new: "未保存进度", reading: "阅读中", done: "已读完"}[progress];
         return (
-          '<article class="doc-row"><h3><a href="' +
+          '<article class="doc-row' + (isCurrent ? ' current' : '') + '"><span class="doc-status ' + progress + '">' + status + '</span><h3><a href="' +
           locationFor(d, records[d.id]?.section) +
           '">' +
           esc(d.title) +
@@ -167,14 +171,11 @@ function render() {
             d.duplicate_of ? "上游同文路径" : "",
             statusName[d.window],
             d.headings.length + " 个标题",
-            { new: "未保存进度", reading: "阅读中", done: "已读完" }[
-              phase(d.id)
-            ],
           ]
             .filter(Boolean)
             .map(esc)
             .join(" · ") +
-          '</div><div class="doc-meta">' +
+          '</div><div class="doc-meta doc-path">' +
           esc(d.path) +
           "</div>" +
           (matching.length
