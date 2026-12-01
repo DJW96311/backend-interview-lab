@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "SQL 与关系建模",
+    "output": "m07.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "right",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "m07",
+      "label": "SQL 与关系建模"
+    },
+    {
+      "id": "m07-01",
+      "parent": "m07",
+      "label": "表关系与约束"
+    },
+    {
+      "id": "m07-02",
+      "parent": "m07",
+      "label": "连接与空值"
+    },
+    {
+      "id": "m07-03",
+      "parent": "m07",
+      "label": "聚合与窗口函数"
+    },
+    {
+      "id": "m07-04",
+      "parent": "m07",
+      "label": "事务与约束"
+    },
+    {
+      "id": "m07-05",
+      "parent": "m07",
+      "label": "SQL 性能诊断"
+    }
+  ]
+}

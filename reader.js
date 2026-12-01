@@ -500,30 +500,6 @@ window.createLessonReader = function ({
         .map(({ name, def }) => [name, def]),
     ].slice(0, 4);
   }
-  function diagramView(t) {
-    const kind = t.diagram?.kind || t.visual_kind || "flow";
-    const nodes = t.diagram?.nodes || t.visual.map((label) => [label, ""]);
-    return (
-      '<figure class="concept-figure"><figcaption>' +
-      safe(t.diagram?.caption || "从图中找出本课的关键环节") +
-      '</figcaption><ol class="node-diagram ' +
-      safe(kind) +
-      '">' +
-      nodes
-        .map(
-          ([name, detail], i) =>
-            '<li><span class="node-number">' +
-            (i + 1) +
-            "</span><strong>" +
-            safe(name) +
-            "</strong>" +
-            (detail ? "<span>" + safe(detail) + "</span>" : "") +
-            "</li>",
-        )
-        .join("") +
-      "</ol></figure>"
-    );
-  }
   function showTerms(l, t, text) {
     const words = termsFor(l, t);
     if (!words.length) return "";
@@ -559,56 +535,28 @@ window.createLessonReader = function ({
       ["遇到异常怎么查", t.handling],
     ];
   }
-  function lessonFrames(t) {
-    const first = [["从题目里找线索", t.pedagogy.hint]];
-    if (t.intro) first.push(["换到一个后端例子", t.intro]);
-    return [...first, ...workedSteps(t)];
-  }
   function walkthrough(id, t, text, s) {
-    const steps = lessonFrames(t);
-    const index = Math.min(s.frame, steps.length - 1);
-    const [name, detail] = steps[index];
+    const model = window.lessonVisuals.model(id, t);
+    const index = Math.max(0, Math.min(s.frame || 0, model.rows.length - 1));
+    const experiment = window.lessonVisuals.experiment(id, s.visualCase, safe);
     return (
-      '<p class="study-step-label">推演 ' +
-      (index + 1) +
-      " / " +
-      steps.length +
-      "</p>" +
-      '<h3 tabindex="-1" data-study-focus>' +
-      safe(name) +
-      "</h3>" +
-      (index === 0
-        ? '<p class="study-scene">' + text(t.pedagogy.scene) + "</p>"
-        : "") +
-      "<p>" +
-      text(detail) +
-      "</p>" +
-      (index > 0 || s.record.teacher_preference?.value === "diagram" ? diagramView(t) : "") +
+      experiment +
+      (experiment ? '<p class="vis-return">回到本课原题 · 下面沿原题的条件推演，实验中的数值仅用于观察规律。</p>' : "") +
+      '<h3 class="study-step-label" tabindex="-1" data-study-focus>读图 ' +
+      (index + 1) + ' / ' + model.rows.length + ' · ' + safe(model.rows[index][0]) + '</h3>' +
+      window.lessonVisuals.draw(id, t, index, safe, text) +
       '<div class="btn-row">' +
-      (index
-        ? '<button type="button" class="btn outline" data-walk="' +
-          (index - 1) +
-          '">上一步推演</button>'
-        : "") +
-      (index + 1 < steps.length
-        ? '<button type="button" class="btn primary" data-walk="' +
-          (index + 1) +
-          '">看下一步</button>'
+      (index ? '<button type="button" class="btn outline" data-walk="' + (index - 1) + '">上一项</button>' : "") +
+      (index + 1 < model.rows.length
+        ? '<button type="button" class="btn primary" data-walk="' + (index + 1) + '">看下一项</button>'
         : stepButton(2, "试着预测", true)) +
-      "</div>" +
-      (labFigure(id)
-        ? '<details class="guide"><summary>展开实例图解</summary>' +
-          labFigure(id) +
-          "</details>"
-        : "") +
+      "</div>" + labFigure(id) + demoFrame(id, s.demoFrame || 0) +
+      '<details class="guide"><summary>展开老师的逐步讲解</summary><p>' + text(t.pedagogy.hint) + '</p>' +
+      workedSteps(t).map(([name, detail]) => '<h4>' + safe(name) + '</h4><p>' + text(detail) + '</p>').join("") +
+      '</details>' +
       (t.example
         ? '<details class="guide" id="read-example"><summary>再看一个完整例子</summary><pre tabindex="0"><code>' +
-          safe(t.example) +
-          "</code></pre><p>" +
-          text(t.explain) +
-          "</p>" +
-          demoFrame(id) +
-          "</details>"
+          safe(t.example) + "</code></pre><p>" + text(t.explain) + "</p></details>"
         : "")
     );
   }
@@ -665,9 +613,11 @@ window.createLessonReader = function ({
   function studyActivity(id, t, l, s, text) {
     const step = s.step,
       q = t.pedagogy;
+    const rows = window.lessonVisuals.model(id, t).rows;
+    const node = rows[Math.max(0, Math.min(s.frame || 0, rows.length - 1))][0];
     const context = [
       l.title + " · 问题情境",
-      l.title + " · " + lessonFrames(t)[s.frame]?.[0],
+      l.title + " · " + node,
       l.title + " · " + q.prompt,
       l.title + " · 迁移复述",
     ][step];
@@ -680,6 +630,9 @@ window.createLessonReader = function ({
           "</p><h3>" +
           safe(q.prompt) +
           "</h3>" +
+          '<figure class="scene-choices"><figcaption>先比较两种可能的结果</figcaption><ul class="forecast-options">' +
+          q.options.map((option, i) => '<li><small>假设 ' + (i + 1) + '</small>' + text(option) + '</li>').join("") +
+          "</ul></figure>" +
           showTerms(l, t, text) +
           '<div class="btn-row">' +
           stepButton(1, "带我从头推演", true) +
@@ -766,8 +719,10 @@ window.createLessonReader = function ({
       "<p>" +
       text(t.intro || t.concept) +
       "</p>" +
-      diagramView(t) +
-      labFigure(l.id) +
+      '<details class="guide"><summary>逐项阅读图注</summary><dl class="reader-terms">' +
+      (t.diagram?.nodes || window.lessonVisuals.model(l.id, t).rows).map(([name, detail]) =>
+        '<div><dt>' + safe(name) + '</dt><dd>' + text(detail) + '</dd></div>').join("") +
+      '</dl></details>' + labFigure(l.id) +
       '<ol class="reader-steps">' +
       workedSteps(t)
         .map(
@@ -795,28 +750,19 @@ window.createLessonReader = function ({
       text(t.answer) +
       "</p></details></details>" +
       '<details id="read-related" class="guide reader-neighbors"><summary>回顾相关知识点</summary>' +
-      related
-        .map(
-          ([other, why]) =>
-            '<a class="related-entry" href="' +
-            learningHref(other) +
-            '"><strong>' +
-            safe(info(other).l.title) +
-            " ↗</strong><span>" +
-            safe(why) +
-            "</span></a>",
-        )
-        .join("") +
+      '<div class="vis-neighbors"><strong class="vis-current-topic"><small>本课</small>' + safe(l.title) + '</strong>' +
+      '<ul aria-label="相连课程">' +
+      related.map(([other, why]) => {
+        const title = info(other).l.title;
+        return '<li><a class="related-entry" href="' + learningHref(other) + '"><strong>' + safe(title) +
+          ' ↗</strong>' + (why === title ? "" : '<span>' + safe(why) + '</span>') + '</a></li>';
+      }).join("") +
+      '</ul></div>' +
       (add.length
-        ? '<div class="btn-row">' +
-          add
-            .map((other) =>
-              button(info(other).l.title, learningHref(other), "book"),
-            )
-            .join("") +
-          "</div>"
+        ? '<details class="guide"><summary>沿本课延伸的 ' + add.length + ' 节课</summary><div class="btn-row">' +
+          add.map(other => button(info(other).l.title, learningHref(other), "book")).join("") + '</div></details>'
         : "") +
-      '<a href="#concepts">查找其他术语</a></details><details class="guide reader-sources"><summary>本课参考原文</summary>' +
+      '<a href="#concepts/' + encodeURIComponent(l.id) + '">在全景中查看本课的相连知识点</a></details><details class="guide reader-sources"><summary>本课参考原文</summary>' +
       refs +
       '<a href="/coverage">浏览原文目录</a></details>'
     );
@@ -851,7 +797,8 @@ window.createLessonReader = function ({
       pageHead(
         l.title,
         m.title + " · 第 " + (li + 1) + " 课",
-        button("本课练习", lessonHref(id), "checklist"),
+        '<div class="btn-row">' + button("在全景中定位", "#concepts/" + encodeURIComponent(id), "back") +
+          button("本课练习", lessonHref(id), "checklist") + "</div>",
       ) +
       '<div class="reading-grid"><article class="reader-paper"><div id="study-unit" data-lesson="' +
       safe(id) +
@@ -930,6 +877,8 @@ window.createLessonReader = function ({
     if (saved?.id === id && Array.isArray(saved.open)) {
       s.restore = saved;
       s.frame = saved.frame;
+      s.visualCase = saved.visualCase || 0;
+      s.demoFrame = saved.demoFrame || 0;
     }
     active = s;
     api("/api/learning/" + encodeURIComponent(id))
@@ -997,128 +946,11 @@ window.createLessonReader = function ({
       refreshUnit(s, "[data-study-focus]");
     }
   }
-  const journey = [
-    [
-      "浏览器收集答案",
-      "你输入的中文先留在浏览器。点击提交，前端把课程编号、答案和本次请求编号装进一条 JSON 消息。JSON 可以看作标明字段名的一张记录单。",
-      "m01-02",
-      "字典如何保存键和值",
-    ],
-    [
-      "HTTP 传递请求",
-      "浏览器把这条消息作为 POST /api/attempts 的请求体，发给本机正在监听的服务。端口 " + (location.port || "80") + " 帮操作系统找到正确的进程。",
-      "m05-01",
-      "一次请求怎样找到服务",
-    ],
-    [
-      "FastAPI 检查输入",
-      "路由根据请求方法和路径找到处理函数。服务先检查输入，再按课程编号取出题目。开启 AI 评阅时，这里还要等模型返回评分和反馈。",
-      "m06-01",
-      "请求如何进入 Python 函数",
-    ],
-    [
-      "数据库保存结果",
-      "处理函数把作答和得分写入 SQLite，并用本次请求编号防止重复保存。事务提交成功，稍后重新打开页面才能查回这条记录。",
-      "m07-04",
-      "为什么一组写入要一起提交",
-    ],
-    [
-      "浏览器显示新计划",
-      "后端先返回作答结果。前端再读取学习状态，服务根据历史得分和时间预算计算复习日期。页面显示反馈和下次练习安排，一次学习就闭环了。",
-      "m06-04",
-      "超时后再提交会发生什么",
-    ],
-  ];
-  let query = "";
-  function conceptResults() {
-    const needle = query.trim().toLowerCase();
-    const rows = [];
-    for (const { l, m } of lessons()) {
-      const t = content[l.id];
-      if (!t) continue;
-      const words = t.terms || [[l.title, t.concept]];
-      const matches = words.filter(([term, definition]) =>
-        (term + " " + definition).toLowerCase().includes(needle),
-      );
-      if (
-        needle &&
-        !matches.length &&
-        !(l.title + " " + m.title + " " + (aliases[l.id] || []).join(" "))
-          .toLowerCase()
-          .includes(needle)
-      )
-        continue;
-      rows.push(
-        '<a href="' +
-          learningHref(l.id) +
-          '" class="related-entry"><strong>' +
-          safe(l.title) +
-          " ↗</strong><span>" +
-          safe(m.title) +
-          " · " +
-          safe(
-            needle && matches.length
-              ? matches.map((pair) => pair.join("：")).join("；")
-              : words.map((pair) => pair[0]).join("、"),
-          ) +
-          "</span></a>",
-      );
-    }
-    return (
-      '<p class="help">' +
-      (rows.length
-        ? "找到 " + rows.length + " 节课"
-        : "没有找到，可以换用中文或英文缩写搜索。") +
-      "</p>" +
-      rows.join("")
-    );
-  }
-  function overview() {
-    const map = journey
-      .map(
-        ([name, description, id, title], i) =>
-          '<details class="journey-stop" ' +
-          (!i ? "open" : "") +
-          "><summary><span>" +
-          String(i + 1).padStart(2, "0") +
-          "</span>" +
-          safe(name) +
-          "</summary><p>" +
-          safe(description) +
-          '</p><a class="knowledge-link" href="' +
-          learningHref(id) +
-          '">' +
-          safe(title) +
-          " ↗</a></details>",
-      )
-      .join("");
-    return (
-      pageHead(
-        "知识导览",
-        "从你正在使用的学习台，看懂后端各部分如何配合。",
-        button("从第一课开始", learningHref("m01-01"), "book"),
-      ) +
-      '<article class="reader-paper"><h2>点击「提交答案」以后，发生了什么？</h2><p>眼前的网页负责显示内容和接收操作。在背后运行的 Python 程序负责检查请求、处理业务、保存结果。沿着一条答案走完下面五站，再开始按课学习。</p><div class="journey-map">' +
-      map +
-      '</div><section><h2>按知识点找课</h2><label class="field">搜索术语、英文缩写或课程名<input id="reader-search" type="search" placeholder="例如：事务、GIL、连接池" value="' +
-      safe(query) +
-      '"></label><div id="concept-results">' +
-      conceptResults() +
-      "</div></section></article>"
-    );
-  }
-  main.addEventListener("input", (e) => {
-    if (e.target.id === "reader-search") {
-      query = e.target.value;
-      main.querySelector("#concept-results").innerHTML = conceptResults();
-    }
-  });
   function page(id) {
     if (id && active?.id !== id) loadProgress(id);
-    if (!id) active = null;
     if (content) {
       if (active?.restore) requestAnimationFrame(() => restoreReading(active));
-      return id === null ? overview() : reading(id);
+      return reading(id);
     }
     if (loadError)
       return (
@@ -1140,8 +972,8 @@ window.createLessonReader = function ({
         .finally(() => {
           loading = null;
           const match = /^#learn\/([^/]+)$/.exec(location.hash);
-          if (match || location.hash === "#concepts") {
-            main.innerHTML = page(match ? decodeURIComponent(match[1]) : null);
+          if (match) {
+            main.innerHTML = page(decodeURIComponent(match[1]));
             window.scrollTo(0, history.state?.readingY || 0);
           }
         });
@@ -1158,7 +990,7 @@ window.createLessonReader = function ({
       history.replaceState(
         {
           ...history.state,
-          lessonReading: { id: s.id, frame: s.frame, step: s.step, open },
+          lessonReading: { id: s.id, frame: s.frame, step: s.step, visualCase: s.visualCase, demoFrame: s.demoFrame, open },
         },
         "",
       );
@@ -1170,6 +1002,18 @@ window.createLessonReader = function ({
       return;
     }
     if (s && activeId() === s.id && s.record && b.closest("#study-unit")) {
+      if (b.hasAttribute("data-visual-point")) {
+        s.frame = Number(b.dataset.visualPoint);
+        refreshUnit(s, '[data-visual-point="' + s.frame + '"]');
+        return;
+      }
+      if (b.hasAttribute("data-visual-case")) {
+        s.visualCase = Number(b.dataset.visualCase);
+        const figure = b.closest(".vis-lab");
+        figure.outerHTML = window.lessonVisuals.experiment(s.id, s.visualCase, safe);
+        main.querySelector('#study-current [data-visual-case="' + s.visualCase + '"]')?.focus({ preventScroll: true });
+        return;
+      }
       if (b.hasAttribute("data-stage")) chooseStage(s, Number(b.dataset.stage));
       if (b.hasAttribute("data-walk")) {
         s.frame = Number(b.dataset.walk);
@@ -1199,6 +1043,7 @@ window.createLessonReader = function ({
     if (b.hasAttribute("data-frame")) {
       const box = b.closest("[data-demo]"),
         i = Number(b.dataset.frame);
+      if (s && s.id === box.dataset.demo) s.demoFrame = i;
       box.outerHTML = demoFrame(box.dataset.demo, i);
       const active =
         main.querySelector(".reader-demo button:not(:disabled):last-child") ||
@@ -1209,5 +1054,5 @@ window.createLessonReader = function ({
   window.addEventListener("hashchange", () => {
     if (!activeId()) active = null;
   });
-  return { page };
+  return { page, aliases: id => aliases[id] || [] };
 };

@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Python 值、函数与模块",
+    "output": "app-python.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "down",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "app-python",
+      "label": "Python 值、函数与模块"
+    },
+    {
+      "id": "group-1",
+      "label": "值与容器",
+      "parent": "app-python"
+    },
+    {
+      "id": "app-python-01",
+      "parent": "group-1",
+      "label": "值相等、对象身份与可变性"
+    },
+    {
+      "id": "app-python-02",
+      "parent": "group-1",
+      "label": "列表、元组、集合与字典怎么选"
+    },
+    {
+      "id": "group-2",
+      "label": "函数与迭代",
+      "parent": "app-python"
+    },
+    {
+      "id": "app-python-03",
+      "parent": "group-2",
+      "label": "位置参数、关键字参数与默认值"
+    },
+    {
+      "id": "app-python-04",
+      "parent": "group-2",
+      "label": "作用域、闭包与延迟绑定"
+    },
+    {
+      "id": "app-python-05",
+      "parent": "group-2",
+      "label": "装饰器、包装顺序与元数据"
+    },
+    {
+      "id": "app-python-06",
+      "parent": "group-2",
+      "label": "推导式、惰性迭代和一次性消费"
+    },
+    {
+      "id": "group-3",
+      "label": "程序边界",
+      "parent": "app-python"
+    },
+    {
+      "id": "app-python-07",
+      "parent": "group-3",
+      "label": "异常分类、finally 和资源清理"
+    },
+    {
+      "id": "app-python-08",
+      "parent": "group-3",
+      "label": "编码、字节流和结构化序列化"
+    },
+    {
+      "id": "app-python-09",
+      "parent": "group-3",
+      "label": "模块导入、包边界与依赖锁定"
+    },
+    {
+      "id": "app-python-10",
+      "parent": "group-3",
+      "label": "类型注解、Protocol 与运行时校验"
+    }
+  ]
+}

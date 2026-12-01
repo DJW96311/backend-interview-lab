@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "数据结构与手写题",
+    "output": "m02.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "right",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "m02",
+      "label": "数据结构与手写题"
+    },
+    {
+      "id": "m02-01",
+      "parent": "m02",
+      "label": "哈希查找"
+    },
+    {
+      "id": "m02-02",
+      "parent": "m02",
+      "label": "滑动窗口"
+    },
+    {
+      "id": "m02-03",
+      "parent": "m02",
+      "label": "链表反转"
+    },
+    {
+      "id": "m02-04",
+      "parent": "m02",
+      "label": "二分边界"
+    },
+    {
+      "id": "m02-05",
+      "parent": "m02",
+      "label": "依赖图与 BFS"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "缓存与消息",
+    "output": "delivery.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "right",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "delivery",
+      "label": "缓存与消息"
+    },
+    {
+      "id": "m09",
+      "label": "Redis 与缓存",
+      "parent": "delivery",
+      "sublabel": "5 节课"
+    },
+    {
+      "id": "infra-cache",
+      "label": "Redis、NoSQL 与检索存储",
+      "parent": "delivery",
+      "sublabel": "14 节课"
+    },
+    {
+      "id": "m10",
+      "label": "消息队列与后台任务",
+      "parent": "delivery",
+      "sublabel": "5 节课"
+    },
+    {
+      "id": "infra-mq",
+      "label": "消息中间件与异步交付",
+      "parent": "delivery",
+      "sublabel": "8 节课"
+    }
+  ]
+}

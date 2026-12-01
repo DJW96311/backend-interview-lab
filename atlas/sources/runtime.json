@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "操作系统与并发",
+    "output": "runtime.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "right",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "runtime",
+      "label": "操作系统与并发"
+    },
+    {
+      "id": "m03",
+      "label": "操作系统与 Linux",
+      "parent": "runtime",
+      "sublabel": "5 节课"
+    },
+    {
+      "id": "infra-os",
+      "label": "操作系统、Linux 与 I/O",
+      "parent": "runtime",
+      "sublabel": "14 节课"
+    },
+    {
+      "id": "m04",
+      "label": "并发与 asyncio",
+      "parent": "runtime",
+      "sublabel": "5 节课"
+    },
+    {
+      "id": "app-parallel",
+      "label": "并发、超时与执行资源",
+      "parent": "runtime",
+      "sublabel": "6 节课"
+    }
+  ]
+}

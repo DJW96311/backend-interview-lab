@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "FastAPI、Django 与 ORM",
+    "output": "app-framework.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "right",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "app-framework",
+      "label": "FastAPI、Django 与 ORM"
+    },
+    {
+      "id": "app-framework-01",
+      "parent": "app-framework",
+      "label": "ASGI、WSGI、应用服务与反向代理"
+    },
+    {
+      "id": "app-framework-02",
+      "parent": "app-framework",
+      "label": "依赖注入、生命周期与中间件"
+    },
+    {
+      "id": "app-framework-03",
+      "parent": "app-framework",
+      "label": "Django、DRF 与框架选型"
+    },
+    {
+      "id": "app-framework-04",
+      "parent": "app-framework",
+      "label": "ORM、惰性查询与 N+1"
+    },
+    {
+      "id": "app-framework-05",
+      "parent": "app-framework",
+      "label": "ORM 事务、会话边界与批处理"
+    },
+    {
+      "id": "app-framework-06",
+      "parent": "app-framework",
+      "label": "迁移、滚动发布和兼容窗口"
+    }
+  ]
+}

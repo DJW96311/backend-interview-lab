@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "系统设计与 Agent 项目面试",
+    "output": "m12.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "right",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "m12",
+      "label": "系统设计与 Agent 项目面试"
+    },
+    {
+      "id": "m12-01",
+      "parent": "m12",
+      "label": "异步分析服务设计"
+    },
+    {
+      "id": "m12-02",
+      "parent": "m12",
+      "label": "RAG 检索与评测"
+    },
+    {
+      "id": "m12-03",
+      "parent": "m12",
+      "label": "工具执行与恢复"
+    },
+    {
+      "id": "m12-04",
+      "parent": "m12",
+      "label": "系统设计估算"
+    },
+    {
+      "id": "m12-05",
+      "parent": "m12",
+      "label": "项目答辩与模拟面试"
+    }
+  ]
+}

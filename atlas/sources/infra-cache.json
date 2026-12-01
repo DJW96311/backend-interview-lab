@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Redis、NoSQL 与检索存储",
+    "output": "infra-cache.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "down",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "infra-cache",
+      "label": "Redis、NoSQL 与检索存储"
+    },
+    {
+      "id": "group-1",
+      "label": "结构与内存",
+      "parent": "infra-cache"
+    },
+    {
+      "id": "infra-cache-01",
+      "parent": "group-1",
+      "label": "String、Hash、Set、List、ZSet 的选择"
+    },
+    {
+      "id": "infra-cache-02",
+      "parent": "group-1",
+      "label": "Bitmap、HyperLogLog、GEO、Stream 的边界"
+    },
+    {
+      "id": "infra-cache-03",
+      "parent": "group-1",
+      "label": "哈希表、跳表、压缩表示与编码转换"
+    },
+    {
+      "id": "infra-cache-04",
+      "parent": "group-1",
+      "label": "过期删除、内存淘汰与内存碎片"
+    },
+    {
+      "id": "group-2",
+      "label": "恢复与集群",
+      "parent": "infra-cache"
+    },
+    {
+      "id": "infra-cache-05",
+      "parent": "group-2",
+      "label": "RDB、AOF、重写与重启恢复"
+    },
+    {
+      "id": "infra-cache-06",
+      "parent": "group-2",
+      "label": "主从同步、复制积压区与读旧数据"
+    },
+    {
+      "id": "infra-cache-07",
+      "parent": "group-2",
+      "label": "哨兵监控、客观下线与故障切换"
+    },
+    {
+      "id": "infra-cache-08",
+      "parent": "group-2",
+      "label": "Cluster 槽位、重定向、扩容与多键约束"
+    },
+    {
+      "id": "group-3",
+      "label": "热点与缓存",
+      "parent": "infra-cache"
+    },
+    {
+      "id": "infra-cache-09",
+      "parent": "group-3",
+      "label": "大键、热键、慢命令、管道与阻塞"
+    },
+    {
+      "id": "infra-cache-10",
+      "parent": "group-3",
+      "label": "Cache Aside、读写穿透、写回与多级缓存"
+    },
+    {
+      "id": "infra-cache-11",
+      "parent": "group-3",
+      "label": "布隆过滤器、空值缓存、请求合并与预热"
+    },
+    {
+      "id": "group-4",
+      "label": "文档与搜索",
+      "parent": "infra-cache"
+    },
+    {
+      "id": "infra-cache-12",
+      "parent": "group-4",
+      "label": "NoSQL 选型、MongoDB 文档建模与副本集"
+    },
+    {
+      "id": "infra-cache-13",
+      "parent": "group-4",
+      "label": "Elasticsearch 倒排索引、分词、分片与刷新"
+    },
+    {
+      "id": "infra-cache-14",
+      "parent": "group-4",
+      "label": "CDC、数据库到搜索索引同步与对账"
+    }
+  ]
+}

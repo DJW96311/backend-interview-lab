@@ -211,7 +211,7 @@ def mapped_target(d, raw, image=False):
     )
 
 
-def render_document(d, text=None, figure_counts=None):
+def render_document(d, text=None, figure_counts=None, outline=None):
     md = MarkdownIt("commonmark", {"html": False}).enable(["table", "strikethrough"])
     tokens = md.parse(body(d["id"]) if text is None else text)
     count = 0
@@ -221,11 +221,10 @@ def render_document(d, text=None, figure_counts=None):
         if token.type == "heading_open":
             count += 1
             token.attrSet("id", f"s{count}")
-            if (
-                i == 0
-                and token.tag == "h1"
-                and heading_text(tokens[i + 1]) == d["title"]
-            ):
+            title = heading_text(tokens[i + 1])
+            if outline is not None:
+                outline.append((int(token.tag[1]), count, title))
+            if i == 0 and token.tag == "h1" and title == d["title"]:
                 token.attrSet("class", "repeated-title")
                 token.attrSet("aria-hidden", "true")
         for child in token.children or ():
@@ -275,6 +274,44 @@ def render_document(d, text=None, figure_counts=None):
     return md.renderer.render(tokens, md.options, {})
 
 
+def chapter_map(outline):
+    if not outline:
+        return '<p class="toc empty-map">这篇原文没有分节标题。<a href="#original-text">直接读正文 ↓</a></p>'
+    roots = []
+    parents = [(0, roots)]
+    for level, number, title in outline:
+        while parents[-1][0] >= level:
+            parents.pop()
+        children = []
+        parents[-1][1].append((number, title or f"第 {number} 节", children))
+        parents.append((level, children))
+
+    def branches(nodes, open_single=False):
+        rows = []
+        for number, title, children in nodes:
+            label = escape(title)
+            url = f"#s{number}"
+            if children:
+                opened = " open" if open_single and len(nodes) == 1 else ""
+                row = (
+                    f"<details{opened}><summary>{label} <small>（{len(children)} 个子节）</small></summary>"
+                    f'<a href="{url}" aria-label="阅读本节 · {escape(title, quote=True)}">阅读本节 ↓</a>'
+                    + branches(children)
+                    + "</details>"
+                )
+            else:
+                row = f'<a href="{url}">{label}</a>'
+            rows.append("<li>" + row + "</li>")
+        return "<ul>" + "".join(rows) + "</ul>"
+
+    return (
+        f'<details class="toc chapter-map" open><summary>章节结构图 · {len(outline)} 个标题</summary>'
+        '<nav class="chapter-tree" aria-label="原文章节">'
+        + branches(roots, open_single=True)
+        + "</nav></details>"
+    )
+
+
 CSS = """
 .library-paper header strong { margin-inline-end: auto; }
 .library-paper header a[aria-current] { background: var(--panel); padding-inline: 12px; border-inline-start: 3px solid var(--ink); }
@@ -293,7 +330,16 @@ CSS = """
 .library-paper form button:enabled:hover,.library-paper .floating-bookmark:enabled:hover { color: var(--ink); background: var(--panel); }
 .library-paper .toc { margin: 12px 0; border-block: 1px solid var(--line); }
 .library-paper summary { min-height: 44px; padding-block: 10px; }
-.library-paper .toc ul { max-height: 280px; overflow: auto; margin: 0 0 12px; padding-inline-start: 24px; }
+.library-paper .chapter-tree { max-block-size: 20rem; overflow-y: auto; margin-block: 0 12px; padding: 4px 8px 4px 2px; }
+.chapter-tree ul { list-style: none; margin: 0; padding-inline-start: 12px; }
+.chapter-tree li { position: relative; border-inline-start: 1px solid var(--line); padding-inline-start: clamp(10px,2vw,20px); }
+.chapter-tree li::before { content: ""; position: absolute; top: 22px; inset-inline-start: 0; width: 8px; border-top: 1px solid var(--line); }
+.chapter-tree li:last-child { border-color: transparent; }
+.chapter-tree li:last-child::before { top: 0; height: 23px; border: 0; border-inline-start: 1px solid var(--line); border-bottom: 1px solid var(--line); inset-inline-start: -1px; }
+.chapter-tree summary { font-weight: 600; }
+.chapter-tree a { scroll-margin-block: 8px; }
+.chapter-tree a[aria-current] { font-weight: 700; text-decoration-thickness: 3px; }
+.library-paper .empty-map { color: var(--muted); }
 .library-paper .reading-card { max-width: 55rem; margin-block: 20px; padding: 20px; border: 1px solid var(--line); }
 .library-paper .card,.library-paper article { margin-top: var(--section-gap); }
 .library-paper .rows { list-style: none; padding: 0; margin: 8px 0; }
@@ -465,10 +511,6 @@ def document(doc_id: str):
     d = catalog()[1].get(doc_id)
     if not d:
         raise HTTPException(404, "找不到资料")
-    toc = "".join(
-        f'<li><a href="#s{i}">{escape(title)}</a></li>'
-        for i, title in enumerate(d["headings"], 1)
-    )
     message = "Markdown 原文"
     if d["adapted"]:
         message = "防御性主题整理"
@@ -477,7 +519,8 @@ def document(doc_id: str):
     elif d["path"].endswith(".ipynb"):
         message = "Notebook 阅读版，展示文字与代码单元"
     figures = {}
-    article = render_document(d, figure_counts=figures)
+    outline = []
+    article = render_document(d, figure_counts=figures, outline=outline)
     image_note = ""
     if figures:
         local = sum(figures.values())
@@ -498,16 +541,8 @@ def document(doc_id: str):
         + d["id"]
         + '">本地文件全文</a></p>'
         + image_note
-        + (
-            '<details class="toc"><summary>本文目录（'
-            + str(len(d["headings"]))
-            + "）</summary><ul>"
-            + toc
-            + "</ul></details>"
-            if toc
-            else ""
-        )
-        + '<div id="reading-controls"></div><article>'
+        + chapter_map(outline)
+        + '<div id="reading-controls"></div><article id="original-text">'
         + article
         + "</article>",
         True,
@@ -575,10 +610,8 @@ def course_source(source_id: str):
         "headings": version["headings"],
     }
     text = source_text(ROOT / "course_versions" / version["file"])[1]
-    toc = "".join(
-        f'<li><a href="#s{i}">{escape(h)}</a></li>'
-        for i, h in enumerate(version["headings"], 1)
-    )
+    outline = []
+    article = render_document(original, text, outline=outline)
     return page(
         version["title"],
         '<p class="crumb"><a href="/library">← 返回资料检索</a></p><h1>'
@@ -591,10 +624,10 @@ def course_source(source_id: str):
         + doc_url(doc)
         + '">同一文件的资料库快照</a>　<a href="'
         + escape(version["url"])
-        + '">GitHub 固定版本</a></p><details class="toc"><summary>本版本目录</summary><ul>'
-        + toc
-        + "</ul></details><article>"
-        + render_document(original, text)
+        + '">GitHub 固定版本</a></p>'
+        + chapter_map(outline)
+        + '<article id="original-text">'
+        + article
         + "</article>",
     )
 

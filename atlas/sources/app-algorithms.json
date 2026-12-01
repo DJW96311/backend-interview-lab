@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "数据结构与算法选型",
+    "output": "app-algorithms.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "down",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "app-algorithms",
+      "label": "数据结构与算法选型"
+    },
+    {
+      "id": "group-1",
+      "label": "成本与线性结构",
+      "parent": "app-algorithms"
+    },
+    {
+      "id": "app-algorithms-01",
+      "parent": "group-1",
+      "label": "时间复杂度、空间复杂度与摊还成本"
+    },
+    {
+      "id": "app-algorithms-02",
+      "parent": "group-1",
+      "label": "数组、链表、栈与双端队列"
+    },
+    {
+      "id": "app-algorithms-03",
+      "parent": "group-1",
+      "label": "哈希、排序与双指针"
+    },
+    {
+      "id": "group-2",
+      "label": "区间、栈与树",
+      "parent": "app-algorithms"
+    },
+    {
+      "id": "app-algorithms-04",
+      "parent": "group-2",
+      "label": "前缀和、差分与区间合并"
+    },
+    {
+      "id": "app-algorithms-05",
+      "parent": "group-2",
+      "label": "栈和单调结构"
+    },
+    {
+      "id": "app-algorithms-06",
+      "parent": "group-2",
+      "label": "树、二叉搜索树、堆与 Top K"
+    },
+    {
+      "id": "group-3",
+      "label": "遍历与算法选择",
+      "parent": "app-algorithms"
+    },
+    {
+      "id": "app-algorithms-07",
+      "parent": "group-3",
+      "label": "图遍历、拓扑序与最短路"
+    },
+    {
+      "id": "app-algorithms-08",
+      "parent": "group-3",
+      "label": "递归、回溯、贪心和动态规划"
+    },
+    {
+      "id": "app-algorithms-09",
+      "parent": "group-3",
+      "label": "排序稳定性、外部排序与二分边界"
+    },
+    {
+      "id": "app-algorithms-10",
+      "parent": "group-3",
+      "label": "位运算与权限标志"
+    }
+  ]
+}

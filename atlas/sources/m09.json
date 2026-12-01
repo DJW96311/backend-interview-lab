@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Redis 与缓存",
+    "output": "m09.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "right",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "m09",
+      "label": "Redis 与缓存"
+    },
+    {
+      "id": "m09-01",
+      "parent": "m09",
+      "label": "数据结构选择"
+    },
+    {
+      "id": "m09-02",
+      "parent": "m09",
+      "label": "缓存一致性"
+    },
+    {
+      "id": "m09-03",
+      "parent": "m09",
+      "label": "穿透、击穿与雪崩"
+    },
+    {
+      "id": "m09-04",
+      "parent": "m09",
+      "label": "过期、淘汰与持久化"
+    },
+    {
+      "id": "m09-05",
+      "parent": "m09",
+      "label": "锁的所有者与过期"
+    }
+  ]
+}

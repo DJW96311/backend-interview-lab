@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Agent 应用背后的后端工程",
+    "output": "app-agent.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "down",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "app-agent",
+      "label": "Agent 应用背后的后端工程"
+    },
+    {
+      "id": "group-1",
+      "label": "模型与检索",
+      "parent": "app-agent"
+    },
+    {
+      "id": "app-agent-01",
+      "parent": "group-1",
+      "label": "模型调用、上下文窗口与成本预算"
+    },
+    {
+      "id": "app-agent-02",
+      "parent": "group-1",
+      "label": "分词、嵌入和关键词检索"
+    },
+    {
+      "id": "app-agent-03",
+      "parent": "group-1",
+      "label": "分类、生成、阈值和人工复核"
+    },
+    {
+      "id": "app-agent-04",
+      "parent": "group-1",
+      "label": "RAG 管道、引用与分段评测"
+    },
+    {
+      "id": "group-2",
+      "label": "执行与上线",
+      "parent": "app-agent"
+    },
+    {
+      "id": "app-agent-05",
+      "parent": "group-2",
+      "label": "工具调用、结构化输出与动作权限"
+    },
+    {
+      "id": "app-agent-06",
+      "parent": "group-2",
+      "label": "长任务状态机、检查点与取消"
+    },
+    {
+      "id": "app-agent-07",
+      "parent": "group-2",
+      "label": "数据漂移、离线基线与发布验证"
+    },
+    {
+      "id": "app-agent-08",
+      "parent": "group-2",
+      "label": "云服务职责、对象存储与运维分工"
+    }
+  ]
+}

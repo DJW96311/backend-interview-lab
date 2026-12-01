@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "测试策略、诊断与协作交付",
+    "output": "app-quality.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "down",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "app-quality",
+      "label": "测试策略、诊断与协作交付"
+    },
+    {
+      "id": "group-1",
+      "label": "测试设计",
+      "parent": "app-quality"
+    },
+    {
+      "id": "app-quality-01",
+      "parent": "group-1",
+      "label": "单元、集成、端到端与契约测试"
+    },
+    {
+      "id": "app-quality-02",
+      "parent": "group-1",
+      "label": "fixture、替身、时间与数据隔离"
+    },
+    {
+      "id": "app-quality-03",
+      "parent": "group-1",
+      "label": "并发、重试与边界用例"
+    },
+    {
+      "id": "group-2",
+      "label": "观测与容量",
+      "parent": "app-quality"
+    },
+    {
+      "id": "app-quality-04",
+      "parent": "group-2",
+      "label": "日志、指标、追踪与敏感数据"
+    },
+    {
+      "id": "app-quality-05",
+      "parent": "group-2",
+      "label": "压测、吞吐、延迟与容量"
+    },
+    {
+      "id": "group-3",
+      "label": "发布与协作",
+      "parent": "app-quality"
+    },
+    {
+      "id": "app-quality-06",
+      "parent": "group-3",
+      "label": "配置、密钥、依赖与发布产物"
+    },
+    {
+      "id": "app-quality-07",
+      "parent": "group-3",
+      "label": "容器、镜像、持久卷与健康检查"
+    },
+    {
+      "id": "app-quality-08",
+      "parent": "group-3",
+      "label": "CI、灰度、回滚与故障复盘"
+    },
+    {
+      "id": "app-quality-09",
+      "parent": "group-3",
+      "label": "Git 协作、兼容修复与可维护性"
+    }
+  ]
+}

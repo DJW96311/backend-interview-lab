@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "网络分层、传输可靠性与 HTTP",
+    "output": "infra-net.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "down",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "infra-net",
+      "label": "网络分层、传输可靠性与 HTTP"
+    },
+    {
+      "id": "group-1",
+      "label": "寻址与解析",
+      "parent": "infra-net"
+    },
+    {
+      "id": "infra-net-01",
+      "parent": "group-1",
+      "label": "分层、封装、MTU 与路径边界"
+    },
+    {
+      "id": "infra-net-02",
+      "parent": "group-1",
+      "label": "IP、子网、网关、路由与 ARP"
+    },
+    {
+      "id": "infra-net-03",
+      "parent": "group-1",
+      "label": "NAT、端口、连接四元组与容量"
+    },
+    {
+      "id": "infra-net-04",
+      "parent": "group-1",
+      "label": "DNS 递归、迭代、记录与缓存"
+    },
+    {
+      "id": "group-2",
+      "label": "传输与连接",
+      "parent": "infra-net"
+    },
+    {
+      "id": "infra-net-05",
+      "parent": "group-2",
+      "label": "TCP、UDP、ICMP 与连通性判断"
+    },
+    {
+      "id": "infra-net-06",
+      "parent": "group-2",
+      "label": "TCP 序号、累计确认、超时与快速重传"
+    },
+    {
+      "id": "infra-net-07",
+      "parent": "group-2",
+      "label": "流量控制：接收窗口、滑动窗口与零窗口"
+    },
+    {
+      "id": "infra-net-08",
+      "parent": "group-2",
+      "label": "拥塞控制：慢启动、拥塞避免、快速恢复与 RTT"
+    },
+    {
+      "id": "infra-net-09",
+      "parent": "group-2",
+      "label": "半关闭、TIME_WAIT、CLOSE_WAIT 与保活"
+    },
+    {
+      "id": "group-3",
+      "label": "安全与应用协议",
+      "parent": "infra-net"
+    },
+    {
+      "id": "infra-net-10",
+      "parent": "group-3",
+      "label": "TLS、证书链、主机名校验与密钥协商"
+    },
+    {
+      "id": "infra-net-11",
+      "parent": "group-3",
+      "label": "HTTP 方法、状态码、重定向与条件请求"
+    },
+    {
+      "id": "infra-net-12",
+      "parent": "group-3",
+      "label": "HTTP/1.1、HTTP/2、HTTP/3 与队头阻塞"
+    },
+    {
+      "id": "infra-net-13",
+      "parent": "group-3",
+      "label": "正向代理、反向代理、负载均衡与 CDN"
+    },
+    {
+      "id": "infra-net-14",
+      "parent": "group-3",
+      "label": "HTTP、RPC、序列化、长轮询、SSE 与 WebSocket"
+    }
+  ]
+}

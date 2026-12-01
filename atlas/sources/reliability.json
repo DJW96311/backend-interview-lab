@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "交付与可靠性",
+    "output": "reliability.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "right",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "reliability",
+      "label": "交付与可靠性"
+    },
+    {
+      "id": "m11",
+      "label": "服务交付与可观测性",
+      "parent": "reliability",
+      "sublabel": "5 节课"
+    },
+    {
+      "id": "app-quality",
+      "label": "测试策略、诊断与协作交付",
+      "parent": "reliability",
+      "sublabel": "9 节课"
+    },
+    {
+      "id": "infra-dist",
+      "label": "分布式协议、服务治理与可靠性",
+      "parent": "reliability",
+      "sublabel": "13 节课"
+    }
+  ]
+}

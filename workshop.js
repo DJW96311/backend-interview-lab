@@ -83,6 +83,32 @@ function button(id, label) {
 function latest(kind, id) {
   return work.history.find((x) => x.kind === kind && x.item === id);
 }
+function sqlSample(task) {
+  const byTime = task.id === "page";
+  const recentFirst = byTime || task.id === "latest";
+  const rows = work.seed.slice();
+  if (recentFirst) rows.sort((a, b) => b[3] - a[3] || b[0] - a[0]);
+  // The SQLite fixture defines four users, including a user with no task.
+  const groups = new Map(byTime ? [] : [1, 2, 3, 4].map(id => [id, []]));
+  for (const row of rows) {
+    const key = row[byTime ? 3 : 1];
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+  }
+  const branches = [...groups].map(([key, tasks], i) => {
+    const items = tasks.map(([id, user, status, time]) =>
+      `<li><b>任务 #${esc(id)}</b><span>${byTime ? "用户 " + esc(user) : "时间 " + esc(time)} · ${esc(status)}</span></li>`
+    ).join("");
+    return `<details class="seed-branch"${i === 0 ? " open" : ""}>
+      <summary>${byTime ? "时间 " : "用户 "}${esc(key)} <small>${tasks.length} 条任务</small></summary>
+      ${items ? "<ul>" + items + "</ul>" : "<p>这位用户在 tasks 中没有记录。</p>"}</details>`;
+  }).join("");
+  const caption = byTime ? "任务按时间排列" : "用户与任务的关系";
+  const key = byTime ? "created_at ↓　同一时间内 id ↓" :
+    "users.id → tasks.user_id" + (recentFirst ? "　组内按 created_at ↓、id ↓" : "");
+  return `<figure class="seed-map"><figcaption>${caption}</figcaption><p class="label">${key}</p>${branches}</figure>
+    <details><summary>查看完整样例表 · tasks</summary>${tbl(["id", "user_id", "status", "created_at"], work.seed)}</details>`;
+}
 function renderSql() {
   const t = work.sql[sqlIndex],
     last = latest("sql", t.id);
@@ -92,8 +118,8 @@ function renderSql() {
       esc(t.title) +
       "</h2><p>" +
       esc(t.goal) +
-      '</p><p class="muted">SQLite · users(id) 有 1、2、3、4 四个用户。tasks 的全部样例行如下。判题会再换一组数据核对结果和顺序。</p>' +
-      tbl(["id", "user_id", "status", "created_at"], work.seed) +
+      '</p><p class="muted">SQLite 练习。点开分组查看样例。提交后还会换一组数据核对结果和顺序。</p>' +
+      sqlSample(t) +
       "<details><summary>查看思路提示</summary><p>" +
       esc(t.hint) +
       '</p></details><label>你的 SQL<textarea id="query" class="code" spellcheck="false" placeholder="SELECT …">' +

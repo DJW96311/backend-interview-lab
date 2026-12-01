@@ -1,0 +1,78 @@
+[
+  {
+    "id": "language",
+    "title": "Python 与数据结构",
+    "question": "程序怎样表示数据、组织逻辑和选择算法？",
+    "modules": [
+      "m01",
+      "app-python",
+      "app-objects",
+      "m02",
+      "app-algorithms"
+    ]
+  },
+  {
+    "id": "runtime",
+    "title": "操作系统与并发",
+    "question": "多个任务怎样共享 CPU、内存和 I/O？",
+    "modules": [
+      "m03",
+      "infra-os",
+      "m04",
+      "app-parallel"
+    ]
+  },
+  {
+    "id": "web",
+    "title": "网络与接口",
+    "question": "一次请求怎样到达服务并得到响应？",
+    "modules": [
+      "m05",
+      "infra-net",
+      "m06",
+      "app-httpapi",
+      "app-framework"
+    ]
+  },
+  {
+    "id": "database",
+    "title": "数据库与事务",
+    "question": "数据怎样组织、查找，并在并发和故障时保持正确？",
+    "modules": [
+      "m07",
+      "m08",
+      "infra-sql"
+    ]
+  },
+  {
+    "id": "delivery",
+    "title": "缓存与消息",
+    "question": "怎样加快重复读取，把耗时工作交给后台？",
+    "modules": [
+      "m09",
+      "infra-cache",
+      "m10",
+      "infra-mq"
+    ]
+  },
+  {
+    "id": "reliability",
+    "title": "交付与可靠性",
+    "question": "怎样测试、观测和恢复一个正在运行的服务？",
+    "modules": [
+      "m11",
+      "app-quality",
+      "infra-dist"
+    ]
+  },
+  {
+    "id": "design",
+    "title": "系统设计与 Agent",
+    "question": "怎样把接口、存储和任务组合成可交付的产品？",
+    "modules": [
+      "m12",
+      "app-services",
+      "app-agent"
+    ]
+  }
+]

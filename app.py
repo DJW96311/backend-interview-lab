@@ -21,6 +21,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 import teacher_index
 import teacher_memory
+from atlas_api import atlas_router
 from breadth import add_lessons, readings
 from classroom import (
     classroom_router,
@@ -574,6 +575,7 @@ def submit(data: Submission):
 
 
 app.include_router(tutor_router(request_coach))
+app.include_router(atlas_router(catalog, tutorials, lesson_glossary))
 app.include_router(memory_router(get_lesson, get_activity))
 app.include_router(
     chat_router(

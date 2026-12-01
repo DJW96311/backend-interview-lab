@@ -22,7 +22,7 @@
   const navigation = [
     ["home", "学习工作台"],
     ["path", "课程路线"],
-    ["concepts", "知识导览"],
+    ["concepts", "知识全景"],
     ["plan", "学习计划"],
     ["review", "复习与记录"],
     ["workshop", "实战工坊"],
@@ -232,6 +232,10 @@
     sourceRow,
     lessons: () => [...lessonById.values()],
   });
+  const atlas = window.createKnowledgeAtlas({
+    main, api, safe, info, progress, render, aliases: reader.aliases,
+    lessons: () => [...lessonById.values()], modules: () => state.modules, source: id => sourceById.get(id),
+  });
   function interactionHref(id, item = plan().find((row) => row.lesson_id === id)) {
     if (item?.interaction !== "transfer") return learningHref(id);
     const seen = new Set(attempts(id).map(a => a.prompt));
@@ -298,7 +302,7 @@
           ? todayPlan.slice(0, 4).map(p => taskRow(p)).join("")
           : "<p class='empty'>今天没有剩余任务。可以开始下次练习，或回看自己的答题记录。</p>"
       }${todayPlan.length > 4 ? `<a class="link" href="#plan">再看 ${todayPlan.length - 4} 节 ${icon("right")}</a>` : ""}${state.revision_note ? hint(state.revision_note) : ""}</section>
-      <section class="panel"><div class="panel-head"><h2>路线导航</h2><a class="link" href="#path">完整路线 ${icon("arrow")}</a></div>${modules.map((m, i) => moduleRow(m, moduleIndex + i, m.id === first?.m.id)).join("")}</section></div>`;
+      <section class="panel"><div class="panel-head"><h2>路线导航</h2><a class="link" href="#concepts">全景地图 ${icon("arrow")}</a></div>${modules.map((m, i) => moduleRow(m, moduleIndex + i, m.id === first?.m.id)).join("")}</section></div>`;
   }
   function workedGuide(m) {
     const g = m.guide;
@@ -456,6 +460,32 @@
     const options = (coach?.items || []).filter((item) => info(item.lesson_id));
     return `<section class="panel"><div class="panel-head"><h2>AI 学习建议</h2>${state.ai.configured ? `<button class="btn outline" id="ask-coach" ${coachBusy ? "disabled" : ""}>${icon("bolt")}${coachBusy ? "正在分析…" : coach ? "重新分析" : "分析当前计划"}</button>` : `<a class="link" href="#settings">配置 DeepSeek ${icon("right")}</a>`}</div><p class="module-intro">${state.ai.configured ? "教练将结合评分、复习日期和可用时间推荐优先项。你可以进入练习手动改期。" : "在项目的 .env 中配置 DeepSeek 后即可获取建议。当前学习计划按本机记录自动更新。"}</p>${coachError ? `<p class="error" role="alert">${safe(coachError)}</p>` : ""}${coach ? `<p class="lesson-text">${safe(coach.summary)}</p>` : ""}${options.map((item) => `<a class="task" href="${attr(lessonHref(item.lesson_id))}"><span><b class="task-title">${safe(info(item.lesson_id).l.title)}</b><span class="task-sub">${prettyDate(item.date)} · ${safe(item.reason)}</span></span>${icon("right", "ico-end")}</a>`).join("")}</section>`;
   }
+  function planWeek(days) {
+    const start = new Date(today() + "T00:00:00Z");
+    const week = Array.from({ length: 7 }, (_, i) => {
+      const day = new Date(start);
+      day.setUTCDate(start.getUTCDate() + i);
+      const date = day.toISOString().slice(0, 10);
+      const items = days.get(date) || [];
+      const weekday = day.getUTCDay();
+      const budget = weekday === 0 || weekday === 6 ? state.settings.weekend_minutes : state.settings.weekday_minutes;
+      const review = items.reduce((n, p) => n + (p.kind === "review" ? p.minutes : 0), 0);
+      const total = items.reduce((n, p) => n + p.minutes, 0);
+      return { date, weekday, count: items.length, budget, review, total };
+    });
+    const scale = Math.max(...week.map(day => Math.max(day.budget, day.total)));
+    const width = minutes => (100 * minutes / scale).toFixed(2) + "%";
+    const rows = week.map(({ date, weekday, count, budget, review, total }, i) => {
+      const label = (i === 0 ? "今天" : "周" + "日一二三四五六"[weekday]) + " " + date.slice(5).replace("-", "/");
+      return `<details class="plan-week-row" name="plan-week-selection" ${i === 0 ? "open" : ""}>
+        <summary><span>${label}</span><span class="plan-week-track" aria-hidden="true"><i class="plan-week-new" style="width:${width(total - review)}"></i><i class="plan-week-review" style="width:${width(review)}"></i><i class="plan-week-budget" style="left:${width(budget)}"></i></span><span class="plan-week-total">${total} / ${budget} <small>分</small></span></summary>
+        <div class="plan-week-selection">${count ? `<span>新课 ${total - review} 分钟 · 复习 ${review} 分钟${total > budget ? ` · 超出预算 ${total - budget} 分钟` : ""}</span><button type="button" class="link" data-plan-jump="${date}" aria-controls="plan-day-${date}">查看当天 ${count} 节排课 ↓</button>` : "<span>当天暂无待学课程。</span>"}</div>
+      </details>`;
+    }).join("");
+    return `<section class="panel plan-week" aria-labelledby="plan-week-title"><h2 id="plan-week-title">未来七天的学习量</h2>
+      <div class="plan-week-key"><span><i class="plan-week-new"></i>新课</span><span><i class="plan-week-review"></i>复习</span><span><i class="plan-week-budget"></i>每日预算</span></div>
+      <p class="help">右侧是待学分钟 / 当日预算。展开日期可查看排课。</p>${rows}</section>`;
+  }
   function planView() {
     const days = new Map();
     plan().forEach((p) => {
@@ -468,8 +498,9 @@
         "计划使用作答表现、复习到期日和每日可用时间排序。进入任一练习即可手动调整日期。",
         button("学习设置", "#settings", "settings"),
       ) +
+      planWeek(days) +
       coachPanel() +
-      `<section class="panel"><h2>每日安排</h2>${state.revision_note ? hint(state.revision_note) : ""}${[...days].map(([date, items], i) => `<details class="plan-group" ${i < 2 ? "open" : ""}><summary>${icon("date")} ${date === today() ? "今天 · " : ""}${prettyDate(date)} <span class="count">${items.length} 节 / ${items.reduce((s, p) => s + p.minutes, 0)} 分钟</span>${icon("right", "caret")}</summary>${items.map((p) => taskRow(p, true)).join("")}</details>`).join("") || "<p class='empty'>目前没有待安排的课程。</p>"}</section>`
+      `<section class="panel"><h2>每日安排</h2>${state.revision_note ? hint(state.revision_note) : ""}${[...days].map(([date, items], i) => `<details id="plan-day-${attr(date)}" class="plan-group" ${i < 2 ? "open" : ""}><summary>${icon("date")} ${date === today() ? "今天 · " : ""}${prettyDate(date)} <span class="count">${items.length} 节 / ${items.reduce((s, p) => s + p.minutes, 0)} 分钟</span>${icon("right", "caret")}</summary>${items.map((p) => taskRow(p, true)).join("")}</details>`).join("") || "<p class='empty'>目前没有待安排的课程。</p>"}</section>`
     );
   }
   function settingsView() {
@@ -499,7 +530,7 @@
       path: () => pathView(id),
       lesson: () => lessonView(id, practice),
       learn: () => reader.page(id),
-      concepts: () => reader.page(null),
+      concepts: () => atlas.page(id),
       review: () => reviewView(id),
       sources: sourcesView,
       settings: settingsView,
@@ -556,7 +587,14 @@
   main.addEventListener("click", async (event) => {
     const btn = event.target.closest("button");
     if (!btn) return;
-    if (btn.id === "next-followup") {
+    if (btn.dataset.planJump) {
+      const group = document.getElementById("plan-day-" + btn.dataset.planJump);
+      if (group) {
+        group.open = true;
+        group.querySelector("summary").focus({ preventScroll: true });
+        group.scrollIntoView({ block: "start" });
+      }
+    } else if (btn.id === "next-followup") {
       openFollowup = resultByLesson.get(route().id)?.followup || "";
       render();
       $("#answer")?.focus();

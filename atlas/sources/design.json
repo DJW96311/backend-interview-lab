@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "系统设计与 Agent",
+    "output": "design.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "right",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "design",
+      "label": "系统设计与 Agent"
+    },
+    {
+      "id": "m12",
+      "label": "系统设计与 Agent 项目面试",
+      "parent": "design",
+      "sublabel": "5 节课"
+    },
+    {
+      "id": "app-services",
+      "label": "服务拆分与常见系统设计题",
+      "parent": "design",
+      "sublabel": "8 节课"
+    },
+    {
+      "id": "app-agent",
+      "label": "Agent 应用背后的后端工程",
+      "parent": "design",
+      "sublabel": "8 节课"
+    }
+  ]
+}

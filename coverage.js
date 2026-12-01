@@ -48,7 +48,7 @@ function saveFilters() {
   history.replaceState(
     null,
     "",
-    location.pathname + (params.size ? "?" + params : ""),
+    location.pathname + (params.size ? "?" + params : "") + location.hash,
   );
 }
 function renderSources(sources) {
@@ -100,6 +100,39 @@ function locationFor(doc, section = 0) {
 function phase(id) {
   return records[id]?.complete ? "done" : records[id] ? "reading" : "new";
 }
+function categoryChart(documents, selected) {
+  const totals = new Map();
+  for (const doc of documents) {
+    totals.set(doc.category, (totals.get(doc.category) || 0) + 1);
+  }
+  const entries = [...totals].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "zh-CN"));
+  const maximum = entries[0]?.[1] || 1;
+  const bars = entries.map(([name, count]) =>
+    `<button type="button" data-category="${esc(name)}" aria-pressed="${name === selected}">
+      <span>${esc(name)}</span><meter min="0" max="${maximum}" value="${count}" aria-hidden="true"></meter><small>${count} 份</small></button>`
+  );
+  $("category-scale").textContent = entries.length
+    ? `按其余筛选条件共 ${entries.length} 个主题、${documents.length} 份原文。点主题查看原文，再点一次恢复全部主题。`
+    : "当前筛选条件下没有原文。";
+  $("top-categories").innerHTML = bars.slice(0, 6).join("");
+  $("other-categories").innerHTML = bars.slice(6).join("");
+  const more = $("more-categories");
+  more.hidden = entries.length <= 6;
+  if (!more.hidden) {
+    more.querySelector("summary").textContent = `其余 ${entries.length - 6} 个主题`;
+    if (entries.slice(6).some(([name]) => name === selected)) more.open = true;
+  }
+}
+$("category-map").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-category]");
+  if (!button) return;
+  const name = button.dataset.category;
+  $("category").value = $("category").value === name ? "" : name;
+  page = 0;
+  render();
+  $("count").focus();
+  $("count").scrollIntoView({ block: "start" });
+});
 function render() {
   const q = $("query").value.toLowerCase().trim(),
     r = $("repo").value,
@@ -111,11 +144,10 @@ function render() {
     (d) => !$("collection").value || $("collection").value === d.collection,
   );
   const currentReading = overview(scope);
-  const list = scope.filter(
+  const candidates = scope.filter(
     (d) =>
       (!$("language").value || d.language === $("language").value) &&
       (!r || d.repo === r) &&
-      (!c || d.category === c) &&
       (!period ||
         (period === "recent"
           ? ["added", "changed"].includes(d.window)
@@ -125,6 +157,8 @@ function render() {
       (!track || phase(d.id) === track) &&
       (!q || d.search.includes(q)),
   );
+  categoryChart(candidates, c);
+  const list = c ? candidates.filter((doc) => doc.category === c) : candidates;
   const pages = Math.ceil(list.length / limit);
   page = Math.min(page, Math.max(0, pages - 1));
   $("count").textContent =

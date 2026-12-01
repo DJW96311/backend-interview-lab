@@ -29,6 +29,16 @@
       .code { font: 14px/1.55 var(--mono); }
       pre { padding: 16px; background: var(--panel); white-space: pre-wrap; overflow-wrap: anywhere; }
       .scroll { max-width: 100%; overflow-x: auto; }
+      .seed-map { margin: 16px 0; padding: 16px; border: 1px solid var(--line); }
+      .seed-map figcaption { font-size: 20px; font-weight: 600; }
+      .seed-map > p { margin: 4px 0 12px; }
+      .seed-branch { margin: 0; border-top: 1px solid var(--line); }
+      .seed-branch small { display: inline-block; margin-inline-start: 8px; color: var(--muted); font-family: var(--mono); }
+      .seed-branch ul { list-style: none; padding: 0; margin: 0 0 12px 8px; }
+      .seed-branch li { position: relative; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding: 5px 0 5px 20px; border-inline-start: 1px solid var(--line); }
+      .seed-branch li::before { content: ""; width: 12px; position: absolute; inset-inline-start: 0; top: 16px; border-top: 1px solid var(--line); }
+      .seed-branch li span,.seed-branch > p { color: var(--muted); font-size: 13px; }
+      .seed-branch > p { margin: 0 0 12px 20px; }
       table { width: 100%; border-collapse: collapse; font: 400 14px/1.45 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
       th,td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); }
       th { background: var(--panel); font-weight: 600; }

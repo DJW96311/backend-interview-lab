@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "FastAPI 与接口工程",
+    "output": "m06.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "right",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "m06",
+      "label": "FastAPI 与接口工程"
+    },
+    {
+      "id": "m06-01",
+      "parent": "m06",
+      "label": "请求生命周期"
+    },
+    {
+      "id": "m06-02",
+      "parent": "m06",
+      "label": "身份与权限"
+    },
+    {
+      "id": "m06-03",
+      "parent": "m06",
+      "label": "游标分页"
+    },
+    {
+      "id": "m06-04",
+      "parent": "m06",
+      "label": "接口幂等"
+    },
+    {
+      "id": "m06-05",
+      "parent": "m06",
+      "label": "接口测试"
+    }
+  ]
+}

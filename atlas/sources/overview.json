@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "后端实习知识地图",
+    "output": "overview.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "down",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "overview",
+      "label": "后端实习知识地图"
+    },
+    {
+      "id": "group-1",
+      "parent": "overview",
+      "label": "程序基础"
+    },
+    {
+      "id": "language",
+      "parent": "group-1",
+      "label": "Python 与数据结构",
+      "sublabel": "5 个模块"
+    },
+    {
+      "id": "runtime",
+      "parent": "group-1",
+      "label": "操作系统与并发",
+      "sublabel": "4 个模块"
+    },
+    {
+      "id": "group-2",
+      "parent": "overview",
+      "label": "请求与数据"
+    },
+    {
+      "id": "web",
+      "parent": "group-2",
+      "label": "网络与接口",
+      "sublabel": "5 个模块"
+    },
+    {
+      "id": "database",
+      "parent": "group-2",
+      "label": "数据库与事务",
+      "sublabel": "3 个模块"
+    },
+    {
+      "id": "delivery",
+      "parent": "group-2",
+      "label": "缓存与消息",
+      "sublabel": "4 个模块"
+    },
+    {
+      "id": "group-3",
+      "parent": "overview",
+      "label": "运行与设计"
+    },
+    {
+      "id": "reliability",
+      "parent": "group-3",
+      "label": "交付与可靠性",
+      "sublabel": "3 个模块"
+    },
+    {
+      "id": "design",
+      "parent": "group-3",
+      "label": "系统设计与 Agent",
+      "sublabel": "3 个模块"
+    }
+  ]
+}

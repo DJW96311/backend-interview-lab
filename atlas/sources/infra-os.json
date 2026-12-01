@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "操作系统、Linux 与 I/O",
+    "output": "infra-os.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "down",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "infra-os",
+      "label": "操作系统、Linux 与 I/O"
+    },
+    {
+      "id": "group-1",
+      "label": "进程与同步",
+      "parent": "infra-os"
+    },
+    {
+      "id": "infra-os-01",
+      "parent": "group-1",
+      "label": "程序、进程、线程与协程各自保存什么"
+    },
+    {
+      "id": "infra-os-02",
+      "parent": "group-1",
+      "label": "进程生命周期、僵尸进程与孤儿进程"
+    },
+    {
+      "id": "infra-os-03",
+      "parent": "group-1",
+      "label": "时间片、抢占、负载平均值与上下文切换"
+    },
+    {
+      "id": "infra-os-04",
+      "parent": "group-1",
+      "label": "用户态、内核态、中断与异常"
+    },
+    {
+      "id": "infra-os-05",
+      "parent": "group-1",
+      "label": "IPC：管道、消息队列、共享内存、套接字与信号"
+    },
+    {
+      "id": "infra-os-06",
+      "parent": "group-1",
+      "label": "互斥量、自旋锁、信号量、条件变量与读写锁"
+    },
+    {
+      "id": "group-2",
+      "label": "虚拟内存",
+      "parent": "infra-os"
+    },
+    {
+      "id": "infra-os-07",
+      "parent": "group-2",
+      "label": "分页、分段、TLB 与多级页表"
+    },
+    {
+      "id": "infra-os-08",
+      "parent": "group-2",
+      "label": "缺页、页面置换、Swap 与 OOM"
+    },
+    {
+      "id": "infra-os-09",
+      "parent": "group-2",
+      "label": "堆、栈、mmap、写时复制与内存映射文件"
+    },
+    {
+      "id": "group-3",
+      "label": "文件与 I/O",
+      "parent": "infra-os"
+    },
+    {
+      "id": "infra-os-10",
+      "parent": "group-3",
+      "label": "文件描述符、inode、目录与链接"
+    },
+    {
+      "id": "infra-os-11",
+      "parent": "group-3",
+      "label": "页缓存、缓冲写、fsync 与落盘"
+    },
+    {
+      "id": "infra-os-12",
+      "parent": "group-3",
+      "label": "阻塞、非阻塞、同步 I/O、select、poll 与 epoll"
+    },
+    {
+      "id": "infra-os-13",
+      "parent": "group-3",
+      "label": "零拷贝、DMA、sendfile 与传输边界"
+    },
+    {
+      "id": "infra-os-14",
+      "parent": "group-3",
+      "label": "Linux 诊断与 Shell：按资源缩小范围"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "并发与 asyncio",
+    "output": "m04.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "right",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "m04",
+      "label": "并发与 asyncio"
+    },
+    {
+      "id": "m04-01",
+      "parent": "m04",
+      "label": "GIL 与并行"
+    },
+    {
+      "id": "m04-02",
+      "parent": "m04",
+      "label": "事件循环与让出执行权"
+    },
+    {
+      "id": "m04-03",
+      "parent": "m04",
+      "label": "并发上限与背压"
+    },
+    {
+      "id": "m04-04",
+      "parent": "m04",
+      "label": "超时与取消"
+    },
+    {
+      "id": "m04-05",
+      "parent": "m04",
+      "label": "并发正确性"
+    }
+  ]
+}

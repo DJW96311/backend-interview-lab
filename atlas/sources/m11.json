@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "服务交付与可观测性",
+    "output": "m11.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "right",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "m11",
+      "label": "服务交付与可观测性"
+    },
+    {
+      "id": "m11-01",
+      "parent": "m11",
+      "label": "连接池与容量预算"
+    },
+    {
+      "id": "m11-02",
+      "parent": "m11",
+      "label": "指标与追踪"
+    },
+    {
+      "id": "m11-03",
+      "parent": "m11",
+      "label": "限流与过载保护"
+    },
+    {
+      "id": "m11-04",
+      "parent": "m11",
+      "label": "健康检查与发布"
+    },
+    {
+      "id": "m11-05",
+      "parent": "m11",
+      "label": "测试与故障演练"
+    }
+  ]
+}

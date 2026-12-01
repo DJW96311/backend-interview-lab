@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "操作系统与 Linux",
+    "output": "m03.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "right",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "m03",
+      "label": "操作系统与 Linux"
+    },
+    {
+      "id": "m03-01",
+      "parent": "m03",
+      "label": "进程与线程"
+    },
+    {
+      "id": "m03-02",
+      "parent": "m03",
+      "label": "虚拟内存与缺页"
+    },
+    {
+      "id": "m03-03",
+      "parent": "m03",
+      "label": "锁与死锁"
+    },
+    {
+      "id": "m03-04",
+      "parent": "m03",
+      "label": "用户态与 I/O"
+    },
+    {
+      "id": "m03-05",
+      "parent": "m03",
+      "label": "Linux 排障"
+    }
+  ]
+}

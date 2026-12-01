@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "并发、超时与执行资源",
+    "output": "app-parallel.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "right",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "app-parallel",
+      "label": "并发、超时与执行资源"
+    },
+    {
+      "id": "app-parallel-01",
+      "parent": "app-parallel",
+      "label": "并发、并行与工作负载"
+    },
+    {
+      "id": "app-parallel-02",
+      "parent": "app-parallel",
+      "label": "协程、任务、Future 与结构化并发"
+    },
+    {
+      "id": "app-parallel-03",
+      "parent": "app-parallel",
+      "label": "线程池、进程池与跨进程代价"
+    },
+    {
+      "id": "app-parallel-04",
+      "parent": "app-parallel",
+      "label": "锁、信号量、条件变量与队列"
+    },
+    {
+      "id": "app-parallel-05",
+      "parent": "app-parallel",
+      "label": "超时预算、重试与取消传播"
+    },
+    {
+      "id": "app-parallel-06",
+      "parent": "app-parallel",
+      "label": "生产者消费者、有界队列与优雅退出"
+    }
+  ]
+}

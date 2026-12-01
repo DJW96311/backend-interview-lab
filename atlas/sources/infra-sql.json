@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "关系数据库、InnoDB 与数据恢复",
+    "output": "infra-sql.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "down",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "infra-sql",
+      "label": "关系数据库、InnoDB 与数据恢复"
+    },
+    {
+      "id": "group-1",
+      "label": "模型与查询",
+      "parent": "infra-sql"
+    },
+    {
+      "id": "infra-sql-01",
+      "parent": "group-1",
+      "label": "关系模型、候选键、范式与反范式"
+    },
+    {
+      "id": "infra-sql-02",
+      "parent": "group-1",
+      "label": "数据类型、字符集、排序规则与时间"
+    },
+    {
+      "id": "infra-sql-03",
+      "parent": "group-1",
+      "label": "SQL 的逻辑执行顺序、NULL 与集合"
+    },
+    {
+      "id": "infra-sql-04",
+      "parent": "group-1",
+      "label": "连接、子查询、CTE 与窗口排名"
+    },
+    {
+      "id": "group-2",
+      "label": "执行与索引",
+      "parent": "infra-sql"
+    },
+    {
+      "id": "infra-sql-05",
+      "parent": "group-2",
+      "label": "SQL 从连接器到优化器和存储引擎"
+    },
+    {
+      "id": "infra-sql-06",
+      "parent": "group-2",
+      "label": "InnoDB 页、聚簇索引、覆盖索引与主键代价"
+    },
+    {
+      "id": "infra-sql-07",
+      "parent": "group-2",
+      "label": "联合索引、最左前缀、下推与失效"
+    },
+    {
+      "id": "infra-sql-08",
+      "parent": "group-2",
+      "label": "EXPLAIN、统计信息、慢查询与真实耗时"
+    },
+    {
+      "id": "group-3",
+      "label": "事务与并发",
+      "parent": "infra-sql"
+    },
+    {
+      "id": "infra-sql-09",
+      "parent": "group-3",
+      "label": "Buffer Pool、脏页、刷盘与预读"
+    },
+    {
+      "id": "infra-sql-10",
+      "parent": "group-3",
+      "label": "redo、undo、binlog、WAL 与两阶段协调"
+    },
+    {
+      "id": "infra-sql-11",
+      "parent": "group-3",
+      "label": "隔离级别、脏读、不可重复读与幻读"
+    },
+    {
+      "id": "infra-sql-12",
+      "parent": "group-3",
+      "label": "记录锁、间隙锁、临键锁与死锁"
+    },
+    {
+      "id": "infra-sql-13",
+      "parent": "group-3",
+      "label": "自增主键、唯一冲突与幂等落库"
+    },
+    {
+      "id": "group-4",
+      "label": "复制与恢复",
+      "parent": "infra-sql"
+    },
+    {
+      "id": "infra-sql-14",
+      "parent": "group-4",
+      "label": "主从复制、读写分离、延迟与读己之写"
+    },
+    {
+      "id": "infra-sql-15",
+      "parent": "group-4",
+      "label": "分库分表、分片键、热点与深分页"
+    },
+    {
+      "id": "infra-sql-16",
+      "parent": "group-4",
+      "label": "备份、时间点恢复、RPO 与 RTO"
+    }
+  ]
+}

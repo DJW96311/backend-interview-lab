@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "消息中间件与异步交付",
+    "output": "infra-mq.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "down",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "infra-mq",
+      "label": "消息中间件与异步交付"
+    },
+    {
+      "id": "group-1",
+      "label": "交付基础",
+      "parent": "infra-mq"
+    },
+    {
+      "id": "infra-mq-01",
+      "parent": "group-1",
+      "label": "队列、发布订阅、竞争消费与积压"
+    },
+    {
+      "id": "infra-mq-02",
+      "parent": "group-1",
+      "label": "投递语义、生产确认、持久化与消费确认"
+    },
+    {
+      "id": "group-2",
+      "label": "中间件语义",
+      "parent": "infra-mq"
+    },
+    {
+      "id": "infra-mq-03",
+      "parent": "group-2",
+      "label": "RabbitMQ 的 exchange、binding、queue 与 ack"
+    },
+    {
+      "id": "infra-mq-04",
+      "parent": "group-2",
+      "label": "Kafka 的分区、消费者组、offset 与再均衡"
+    },
+    {
+      "id": "infra-mq-05",
+      "parent": "group-2",
+      "label": "Kafka 的副本、ISR、acks、幂等生产与保留"
+    },
+    {
+      "id": "infra-mq-06",
+      "parent": "group-2",
+      "label": "RocketMQ 的队列、顺序、延迟和事务消息"
+    },
+    {
+      "id": "group-3",
+      "label": "重试与重放",
+      "parent": "infra-mq"
+    },
+    {
+      "id": "infra-mq-07",
+      "parent": "group-3",
+      "label": "延迟任务、死信、重试退避与补偿"
+    },
+    {
+      "id": "infra-mq-08",
+      "parent": "group-3",
+      "label": "Redis Stream、消费组、待确认清单与重放"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "面向对象与设计取舍",
+    "output": "app-objects.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "down",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "app-objects",
+      "label": "面向对象与设计取舍"
+    },
+    {
+      "id": "group-1",
+      "label": "属性与继承",
+      "parent": "app-objects"
+    },
+    {
+      "id": "app-objects-01",
+      "parent": "group-1",
+      "label": "实例、类属性与三种方法"
+    },
+    {
+      "id": "app-objects-02",
+      "parent": "group-1",
+      "label": "封装、property 与描述符"
+    },
+    {
+      "id": "app-objects-03",
+      "parent": "group-1",
+      "label": "继承、MRO 与 super"
+    },
+    {
+      "id": "group-2",
+      "label": "接口与组合",
+      "parent": "app-objects"
+    },
+    {
+      "id": "app-objects-04",
+      "parent": "group-2",
+      "label": "鸭子类型、抽象基类与多态"
+    },
+    {
+      "id": "app-objects-05",
+      "parent": "group-2",
+      "label": "组合、策略、工厂与适配器"
+    },
+    {
+      "id": "group-3",
+      "label": "对象行为与寿命",
+      "parent": "app-objects"
+    },
+    {
+      "id": "app-objects-06",
+      "parent": "group-3",
+      "label": "相等、哈希与数据对象"
+    },
+    {
+      "id": "app-objects-07",
+      "parent": "group-3",
+      "label": "解释器、对象寿命与内存分析"
+    }
+  ]
+}

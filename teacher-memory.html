@@ -23,9 +23,17 @@ form button:enabled:hover { color: var(--ink); background: var(--panel); }
 .episodes article { border-top: 1px solid var(--line); padding: 16px 0; }
 .episodes article.current { padding-inline: 16px; border-inline-start: 3px solid var(--ink); background: var(--panel); }
 .episodes h3 { margin: 8px 0; }
-.episodes ol { padding-inline-start: 1.6rem; }
-.episodes li { margin: 4px 0; overflow-wrap: anywhere; }
-.episodes li::marker,.episode-date { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.event-trail { list-style: none; margin: 12px 0; padding: 0; }
+.event-trail li { position: relative; padding-inline-start: 24px; overflow-wrap: anywhere; }
+.event-trail li::before { content: ""; position: absolute; inset-inline-start: 4px; top: 0; bottom: 0; border-inline-start: 1px solid var(--strong-line); }
+.event-trail li:first-child::before { top: 22px; }
+.event-trail li:last-child::before { bottom: auto; height: 22px; }
+.event-trail li:only-child::before { display: none; }
+.event-trail li::after { content: ""; position: absolute; top: 18px; inset-inline-start: 0; width: 9px; height: 9px; background: var(--paper); border: 1px solid var(--ink); }
+.event-trail li:last-child::after { background: var(--ink); }
+.event-trail summary { padding-block: 10px; min-height: 44px; font-weight: 600; }
+.event-trail p { margin: 0; padding-block: 0 12px; }
+.episode-date { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 small,.episode-date { font-size: 13px; color: var(--muted); }
 #feedback:empty { margin: 0; }
 #feedback:not(:empty) { margin: 12px 0 0; padding-inline-start: 12px; border-inline-start: 2px solid var(--ink); }
@@ -54,6 +62,6 @@ small,.episode-date { font-size: 13px; color: var(--muted); }
 <option value="auto">根据近期学习情况安排</option><option value="predict">先让我猜，再讲原因</option>
 <option value="diagram">先看图解，再分步推演</option><option value="hint">预测时先给我一条线索</option></select>
 <button type="submit" disabled>保存偏好</button></form><small>重新选择「根据近期学习情况安排」会清除当前推断，从之后的学习重新观察。</small><p id="feedback" role="status" aria-live="polite"></p></section>
-<section class="episodes" aria-labelledby="episodes"><h2 id="episodes">学习经历</h2><p>同一天、同一课的预测、提示、提问和正式作答合为一段。忘记后，老师会停止检索这段经历，助教也会从下一轮重新积累对话上下文。你仍可查看原始作答，复习日期继续按正式评分计算。</p><div id="timeline" aria-busy="true">正在读取学习经历…</div><div id="pagination" class="actions"></div></section>
+<section class="episodes" aria-labelledby="episodes"><h2 id="episodes">学习经历</h2><p>每段按日期和课程归集。沿线从上往下读，可展开最近十条记录查看当时的内容。</p><details class="paper-callout"><summary>忘记一段经历会怎样？</summary><p>老师会停止检索这段经历，助教也会从下一轮重新积累对话上下文。你仍可查看原始作答，复习日期继续按正式评分计算。</p></details><div id="timeline" aria-busy="true">正在读取学习经历…</div><div id="pagination" class="actions"></div></section>
 <section class="resources" aria-labelledby="library"><h2 id="library">老师能查哪些资料</h2><dl id="totals"></dl><p id="index-status" role="status">正在读取索引状态…</p><a href="/library">浏览本地原文 →</a></section></div>
 </main></body></html>

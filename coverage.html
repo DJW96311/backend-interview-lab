@@ -23,6 +23,18 @@
     .cover-stats .unit { font: 500 13px var(--font-ui); margin-inline-start: 4px; }
     .cover-stats span,.doc-meta,.cover-count,.source-meta { color: var(--muted); font-size: 13px; line-height: 1.5; }
     .cover-panel { margin-block-start: var(--section-gap); }
+    .category-map { margin: 20px 0; padding: 16px 0; border-block: 1px solid var(--line); }
+    .category-map figcaption { margin-bottom: 8px; font-size: 20px; font-weight: 600; }
+    .category-map p { margin: 4px 0 12px; color: var(--muted); font-size: 13px; }
+    .category-bars { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px 20px; }
+    .category-bars button { display: grid; grid-template-columns: minmax(0,1fr) 32% auto; align-items: center; gap: 8px; padding: 8px; min-height: 44px; text-align: start; border: 1px solid transparent; }
+    .category-bars button[aria-pressed="true"] { border-color: var(--ink); background: var(--panel); }
+    .category-bars small { font: 500 13px/1.4 var(--mono); color: var(--muted); min-width: 4ch; text-align: end; }
+    .category-bars meter { width: 100%; height: 10px; appearance: none; background: var(--panel); }
+    .category-bars meter::-webkit-meter-bar { height: 100%; background: var(--panel); border: 0; border-radius: 0; }
+    .category-bars meter::-webkit-meter-optimum-value { background: var(--ink); }
+    .category-bars meter::-moz-meter-bar { background: var(--ink); }
+    #more-categories { margin-top: 4px; }
     .filter-panel { padding: 20px; border: 1px solid var(--line); }
     .cover-controls { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px 16px; margin-top: 12px; }
     label { display: block; font-size: 13px; font-weight: 600; }
@@ -58,7 +70,7 @@
     }
     @media (max-width: 480px) {
       .filter-panel { padding: 16px; }
-      .cover-controls { grid-template-columns: minmax(0,1fr); }
+      .cover-controls,.category-bars { grid-template-columns: minmax(0,1fr); }
     }
   </style>
 </head>
@@ -87,10 +99,17 @@
         <label>课堂引用<select id="linkage"><option value="">所有资料</option><option value="linked">有课堂直接引用</option><option value="source">独立通读资料</option></select></label>
         <label>通读进度<select id="tracking"><option value="">全部状态</option><option value="new">未保存进度</option><option value="reading">阅读中</option><option value="done">已读完</option></select></label>
       </div>
-      </div><details class="coverage-note"><summary>怎样判断时效、语言与课程覆盖？</summary>
+      </div>
+      <figure class="category-map" id="category-map" aria-labelledby="category-caption">
+        <figcaption id="category-caption">各主题收录了多少原文？</figcaption>
+        <p id="category-scale">正在读取主题分布…</p>
+        <div id="top-categories" class="category-bars"></div>
+        <details id="more-categories" hidden><summary></summary><div id="other-categories" class="category-bars"></div></details>
+      </figure>
+      <details class="coverage-note"><summary>怎样判断时效、语言与课程覆盖？</summary>
         <p>按北京时间 2025 年 12 月 2 日至 2026 年 12 月 1 日比较期初和归档版本的文件路径、Git 内容哈希。文字、排版和链接的改动都会改变哈希。新增路径可能来自重命名，两端相同的文件也可能经历过修改后还原。正文语言由去除代码后的文本估计。关联课堂只统计直接引用该文件的课程；原文书签和课程掌握度分别保存。</p>
       </details>
-      <div id="count" class="cover-count" role="status">载入资料中…</div><div id="rows"></div>
+      <div id="count" class="cover-count" role="status" tabindex="-1">载入资料中…</div><div id="rows"></div>
       <div class="cover-paging"><button id="prev" disabled>← 上一页</button><button id="next" disabled>下一页 →</button></div>
     </section>
   </main>

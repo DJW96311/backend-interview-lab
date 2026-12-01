@@ -13,6 +13,14 @@
   }
   const show = text => { $("feedback").textContent=text; };
   const action = (text, fn) => {const el=node("button",text);el.type="button";el.onclick=fn;return el;};
+  function eventLabel(line) {
+    if (line.startsWith("预测「")) return line.endsWith("判断正确。") ? "预测 · 判断正确" : line.endsWith("判断有误，系统给出线索。") ? "预测 · 收到纠错线索" : "预测";
+    if (line.startsWith("主动打开线索")) return "查看线索";
+    if (line.startsWith("看过本课分步推演")) return "查看分步推演";
+    if (line.startsWith("口述题「")) return "口述作答";
+    if (line.startsWith("随课追问「")) return "向老师提问";
+    return "学习记录";
+  }
   function card(record) {
     const el=document.createElement("article");
     const isCurrent = record.key === chosen;
@@ -20,8 +28,14 @@
     const date = node("small", (isCurrent ? "当前经历 · " : "") + record.day);
     date.className = "episode-date";
     const heading=node("h3",record.title);
-    const list=document.createElement("ol");
-    for(const line of record.lines) list.append(node("li",line));
+    const list=document.createElement("ol");list.className="event-trail";
+    list.setAttribute("aria-label","本段经历按发生顺序排列");
+    record.lines.forEach((line, index) => {
+      const item=document.createElement("li"), detail=document.createElement("details");
+      detail.open = index === record.lines.length - 1;
+      detail.append(node("summary",eventLabel(line)),node("p",line));
+      item.append(detail);list.append(item);
+    });
     const controls=document.createElement("div");controls.className="actions";
     const forget=action("忘记这段经历",() => {
       const note=node("span","停止把这段经历用于教学？");

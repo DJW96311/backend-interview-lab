@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Web API 契约、身份与校验",
+    "output": "app-httpapi.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "down",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "app-httpapi",
+      "label": "Web API 契约、身份与校验"
+    },
+    {
+      "id": "group-1",
+      "label": "资源与契约",
+      "parent": "app-httpapi"
+    },
+    {
+      "id": "app-httpapi-01",
+      "parent": "group-1",
+      "label": "资源、CRUD、方法与状态码"
+    },
+    {
+      "id": "app-httpapi-02",
+      "parent": "group-1",
+      "label": "路径、查询、请求头与请求体"
+    },
+    {
+      "id": "app-httpapi-03",
+      "parent": "group-1",
+      "label": "输入模型、输出模型与 OpenAPI"
+    },
+    {
+      "id": "app-httpapi-04",
+      "parent": "group-1",
+      "label": "分页、条件过滤、排序与版本兼容"
+    },
+    {
+      "id": "group-2",
+      "label": "身份与浏览器",
+      "parent": "app-httpapi"
+    },
+    {
+      "id": "app-httpapi-05",
+      "parent": "group-2",
+      "label": "Cookie、Session、JWT 与撤销"
+    },
+    {
+      "id": "app-httpapi-06",
+      "parent": "group-2",
+      "label": "OAuth、OIDC、RBAC 与 ABAC"
+    },
+    {
+      "id": "app-httpapi-07",
+      "parent": "group-2",
+      "label": "浏览器同源、CORS 与 CSRF 防护"
+    },
+    {
+      "id": "group-3",
+      "label": "更新与传输",
+      "parent": "app-httpapi"
+    },
+    {
+      "id": "app-httpapi-08",
+      "parent": "group-3",
+      "label": "幂等、并发更新与条件请求"
+    },
+    {
+      "id": "app-httpapi-09",
+      "parent": "group-3",
+      "label": "WebSocket、SSE、长轮询与重连"
+    },
+    {
+      "id": "app-httpapi-10",
+      "parent": "group-3",
+      "label": "文件上传、下载和对象存储"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "数据库与事务",
+    "output": "database.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "right",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "database",
+      "label": "数据库与事务"
+    },
+    {
+      "id": "m07",
+      "label": "SQL 与关系建模",
+      "parent": "database",
+      "sublabel": "5 节课"
+    },
+    {
+      "id": "m08",
+      "label": "MySQL 索引与并发事务",
+      "parent": "database",
+      "sublabel": "5 节课"
+    },
+    {
+      "id": "infra-sql",
+      "label": "关系数据库、InnoDB 与数据恢复",
+      "parent": "database",
+      "sublabel": "16 节课"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "MySQL 索引与并发事务",
+    "output": "m08.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "right",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "m08",
+      "label": "MySQL 索引与并发事务"
+    },
+    {
+      "id": "m08-01",
+      "parent": "m08",
+      "label": "B+ 树与回表"
+    },
+    {
+      "id": "m08-02",
+      "parent": "m08",
+      "label": "联合索引与 EXPLAIN"
+    },
+    {
+      "id": "m08-03",
+      "parent": "m08",
+      "label": "隔离级别与 MVCC"
+    },
+    {
+      "id": "m08-04",
+      "parent": "m08",
+      "label": "条件更新与行锁"
+    },
+    {
+      "id": "m08-05",
+      "parent": "m08",
+      "label": "死锁与安全重试"
+    }
+  ]
+}

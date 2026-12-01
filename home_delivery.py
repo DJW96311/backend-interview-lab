@@ -16,6 +16,12 @@ class HomeCompression:
             "/reader.js",
             "/tutor-chat.js",
             "/api/state",
+            "/atlas.js",
+            "/atlas.css",
+            "/lesson-visuals.js",
+            "/lesson-labs-extra.js",
+            "/lesson-visuals.css",
+            "/api/atlas",
         }
     )
 

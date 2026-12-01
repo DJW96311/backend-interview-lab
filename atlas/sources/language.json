@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Python 与数据结构",
+    "output": "language.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "right",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "language",
+      "label": "Python 与数据结构"
+    },
+    {
+      "id": "m01",
+      "label": "Python 对象与运行时",
+      "parent": "language",
+      "sublabel": "5 节课"
+    },
+    {
+      "id": "app-python",
+      "label": "Python 值、函数与模块",
+      "parent": "language",
+      "sublabel": "10 节课"
+    },
+    {
+      "id": "app-objects",
+      "label": "面向对象与设计取舍",
+      "parent": "language",
+      "sublabel": "7 节课"
+    },
+    {
+      "id": "m02",
+      "label": "数据结构与手写题",
+      "parent": "language",
+      "sublabel": "5 节课"
+    },
+    {
+      "id": "app-algorithms",
+      "label": "数据结构与算法选型",
+      "parent": "language",
+      "sublabel": "10 节课"
+    }
+  ]
+}

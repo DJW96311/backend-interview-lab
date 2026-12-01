@@ -1,0 +1,329 @@
+/* Relations keep their own geometry when a phone reflows the classroom. */
+.lesson-visual,
+.scene-choices {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.lesson-visual figcaption,
+.scene-choices figcaption {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 12px;
+}
+.lesson-visual figcaption strong {
+  font: 600 20px/1.35 var(--font-ui);
+}
+.vis-kicker,
+.vis-instruction,
+.vis-annotation,
+.vis-table caption {
+  color: var(--muted);
+  font: 500 13px/1.5 var(--font-ui);
+}
+.vis-rail,
+.forecast-options {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 16px;
+}
+.vis-rail {
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+}
+.vis-rail li {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.vis-rail button {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 4px;
+  text-align: left;
+  padding: 8px;
+  width: 100%;
+  height: 100%;
+  min-height: 54px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.vis-rail small {
+  font-family: var(--mono);
+  color: var(--muted);
+  font-size: 12px;
+}
+.lesson-visual button[aria-pressed="true"] {
+  border: 2px solid var(--ink);
+  background: var(--panel);
+}
+.vis-flow li + li::before {
+  content: "→";
+  position: absolute;
+  width: 16px;
+  left: -16px;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: center;
+  color: var(--muted);
+  pointer-events: none;
+}
+.vis-timeline {
+  border-top: 1px solid var(--muted);
+  padding-top: 10px;
+  margin-top: 16px;
+}
+.vis-timeline li::before {
+  content: "";
+  position: absolute;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  width: 7px;
+  height: 7px;
+  top: -14px;
+  left: 10px;
+  border-radius: 50%;
+}
+.vis-comparison {
+  gap: 6px;
+}
+.vis-comparison li {
+  border-top: 2px solid var(--line);
+  padding-top: 4px;
+}
+.vis-layers {
+  display: grid;
+  gap: 0;
+  border-inline-start: 2px solid var(--muted);
+  padding-inline-start: 12px;
+}
+.vis-layers li {
+  border-bottom: 1px solid var(--line);
+}
+.vis-layers button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+.vis-branch {
+  border-top: 1px solid var(--muted);
+  padding-top: 10px;
+  margin: 16px 0;
+}
+.vis-branch li::before {
+  content: "";
+  position: absolute;
+  height: 10px;
+  border-inline-start: 1px solid var(--muted);
+  left: 50%;
+  top: -10px;
+}
+.vis-return {
+  margin: 20px 0 10px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+.vis-detail {
+  border-inline-start: 3px solid var(--ink);
+  padding: 10px 12px;
+  background: var(--panel);
+  font-size: 15px;
+}
+.vis-switch {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.vis-switch button {
+  min-height: 44px;
+  padding: 8px 12px;
+}
+.vis-code {
+  overflow-wrap: anywhere;
+  padding: 8px;
+  background: var(--panel);
+}
+.vis-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0;
+  font: 400 14px/1.45 var(--mono);
+}
+.vis-table caption {
+  text-align: left;
+  padding: 6px 0;
+}
+.vis-table th,
+.vis-table td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.vis-table th {
+  font-weight: 600;
+}
+.vs-hit {
+  background: var(--panel);
+  color: var(--ink);
+}
+.vs-skip {
+  color: var(--muted);
+}
+.vis-summary {
+  font: 600 14px/1.45 var(--mono);
+  margin: 8px 0;
+}
+.vis-lab > p:last-child {
+  font-size: 14px;
+}
+.vis-slots {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.vis-slots > div {
+  min-width: 2.3em;
+  border: 1px dashed var(--muted);
+  padding: 6px;
+  text-align: center;
+  font: 600 14px/1.35 var(--mono);
+}
+.vis-slots .vs-hit {
+  border: 1px solid var(--ink);
+}
+.vis-slots small {
+  display: block;
+  font: 400 12px/1.4 var(--font-ui);
+}
+.vis-lanes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.vis-lane b {
+  font-size: 13px;
+}
+.forecast-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 0;
+}
+.forecast-options li {
+  border-top: 1px solid var(--muted);
+  padding: 8px 0 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.forecast-options li small {
+  display: block;
+  color: var(--muted);
+  font: 400 12px/1.45 var(--mono);
+}
+.vis-neighbors {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 20px;
+}
+.vis-current-topic {
+  position: relative;
+  padding: 10px;
+  border: 1px solid var(--ink);
+  background: var(--panel);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.vis-current-topic small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+.vis-current-topic::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: 21px;
+  border-top: 1px solid var(--muted);
+}
+.vis-neighbors ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 14px;
+  border-inline-start: 1px solid var(--muted);
+}
+.vis-neighbors li {
+  position: relative;
+}
+.vis-neighbors li::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 50%;
+  width: 14px;
+  border-top: 1px solid var(--muted);
+}
+.vis-neighbors .related-entry strong {
+  font-size: 16px;
+}
+@media (max-width: 720px) {
+  .vis-neighbors {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .vis-current-topic::after {
+    display: none;
+  }
+  .vis-neighbors ul {
+    margin-inline-start: 16px;
+  }
+  .lesson-visual,
+  .scene-choices {
+    padding: 12px;
+  }
+  .vis-rail:not(.vis-branch, .vis-comparison) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .vis-flow li + li::before {
+    content: "↓";
+    left: 16px;
+    top: -6px;
+  }
+  .vis-timeline {
+    border-top: 0;
+    border-inline-start: 1px solid var(--muted);
+    padding-top: 0;
+    padding-inline-start: 10px;
+  }
+  .vis-timeline li::before {
+    top: 18px;
+    left: -14px;
+  }
+  .vis-rail button {
+    min-height: 44px;
+  }
+  .vis-comparison {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vis-table td,
+  .vis-table th {
+    padding: 6px 3px;
+    font-size: 12px;
+  }
+  .vis-lanes {
+    grid-template-columns: 1fr;
+  }
+}

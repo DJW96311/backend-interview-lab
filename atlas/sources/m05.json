@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "计算机网络与 HTTP",
+    "output": "m05.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "right",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "m05",
+      "label": "计算机网络与 HTTP"
+    },
+    {
+      "id": "m05-01",
+      "parent": "m05",
+      "label": "从 URL 到响应"
+    },
+    {
+      "id": "m05-02",
+      "parent": "m05",
+      "label": "握手与断连"
+    },
+    {
+      "id": "m05-03",
+      "parent": "m05",
+      "label": "字节流与消息边界"
+    },
+    {
+      "id": "m05-04",
+      "parent": "m05",
+      "label": "HTTP 语义与缓存"
+    },
+    {
+      "id": "m05-05",
+      "parent": "m05",
+      "label": "流式响应"
+    }
+  ]
+}

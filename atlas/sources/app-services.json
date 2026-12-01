@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "服务拆分与常见系统设计题",
+    "output": "app-services.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "down",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "app-services",
+      "label": "服务拆分与常见系统设计题"
+    },
+    {
+      "id": "group-1",
+      "label": "边界与通信",
+      "parent": "app-services"
+    },
+    {
+      "id": "app-services-01",
+      "parent": "group-1",
+      "label": "模块化单体、微服务与服务边界"
+    },
+    {
+      "id": "app-services-02",
+      "parent": "group-1",
+      "label": "同步 RPC、异步事件与接口协议"
+    },
+    {
+      "id": "app-services-03",
+      "parent": "group-1",
+      "label": "负载均衡、无状态服务与会话黏性"
+    },
+    {
+      "id": "app-services-04",
+      "parent": "group-1",
+      "label": "超时、熔断、降级与隔离"
+    },
+    {
+      "id": "group-2",
+      "label": "业务设计题",
+      "parent": "app-services"
+    },
+    {
+      "id": "app-services-05",
+      "parent": "group-2",
+      "label": "短链接：标识、碰撞与热点读取"
+    },
+    {
+      "id": "app-services-06",
+      "parent": "group-2",
+      "label": "订单库存：预留、确认与补偿"
+    },
+    {
+      "id": "app-services-07",
+      "parent": "group-2",
+      "label": "通知投递：偏好、通道与送达语义"
+    },
+    {
+      "id": "app-services-08",
+      "parent": "group-2",
+      "label": "多租户、配额与故障影响范围"
+    }
+  ]
+}

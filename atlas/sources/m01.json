@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Python 对象与运行时",
+    "output": "m01.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "right",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "m01",
+      "label": "Python 对象与运行时"
+    },
+    {
+      "id": "m01-01",
+      "parent": "m01",
+      "label": "共享引用"
+    },
+    {
+      "id": "m01-02",
+      "parent": "m01",
+      "label": "哈希与字典"
+    },
+    {
+      "id": "m01-03",
+      "parent": "m01",
+      "label": "迭代器与生成器"
+    },
+    {
+      "id": "m01-04",
+      "parent": "m01",
+      "label": "对象回收与长期占用"
+    },
+    {
+      "id": "m01-05",
+      "parent": "m01",
+      "label": "上下文与异常"
+    }
+  ]
+}

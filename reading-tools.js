@@ -22,16 +22,38 @@
     sectionLabel.append(select);
     select.add(new Option("文档开头", "0"));
     doc.headings.forEach((h, i) => select.add(new Option(h, String(i + 1))));
-    const hash = /^#s(\d+)$/.exec(location.hash);
-    select.value = String(hash ? Number(hash[1]) : bookmark?.section || 0);
+    select.value = String(bookmark?.section || 0);
+    function syncSection(fragment) {
+      const number = /^#s([1-9]\d*)$/.exec(fragment)?.[1];
+      const section = number && Number(number) <= doc.headings.length ? number : "0";
+      if (select.value !== section) {
+        select.value = section;
+        select.dispatchEvent(new Event("change"));
+      }
+      const map = document.querySelector(".chapter-tree");
+      map?.querySelector("[aria-current]")?.removeAttribute("aria-current");
+      const link = map?.querySelector(`a[href="#s${section}"]`);
+      if (link) {
+        link.setAttribute("aria-current", "location");
+        for (let parent = link.closest("details"); parent && map.contains(parent); parent = parent.parentElement.closest("details")) {
+          parent.open = true;
+        }
+      }
+    }
+    if (location.hash) syncSection(location.hash);
+    window.addEventListener("hashchange", () => syncSection(location.hash));
+    document.querySelector(".chapter-tree")?.addEventListener("click", (event) => {
+      const anchor = event.target.closest("a");
+      if (anchor && !event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey) {
+        syncSection(anchor.hash);
+      }
+    });
     const jump = element("button", "跳到小节");
     jump.type = "button";
     jump.onclick = () => {
-      if (select.value === "0") {
-        window.scrollTo(0, 0);
-      } else {
-        location.hash = "s" + select.value;
-      }
+      const target = select.value === "0" ? "original-text" : "s" + select.value;
+      if (location.hash === "#" + target) document.getElementById(target)?.scrollIntoView();
+      else location.hash = target;
     };
     const save = element("button", "保存阅读位置"),
       done = element("button", "标为读完");
@@ -169,7 +191,7 @@
     box.append(card);
     document.body.append(floatSave);
     // The new bookmark card may push an already-targeted heading down the page.
-    if (hash) document.getElementById("s" + hash[1])?.scrollIntoView();
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   } catch (e) {
     box.setAttribute("role", "alert");
     box.textContent = e.message;

@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "网络与接口",
+    "output": "web.html",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "direction": "right",
+    "nodeW": 136,
+    "nodeMaxW": 216,
+    "gapX": 24,
+    "gapY": 32
+  },
+  "nodes": [
+    {
+      "id": "web",
+      "label": "网络与接口"
+    },
+    {
+      "id": "m05",
+      "label": "计算机网络与 HTTP",
+      "parent": "web",
+      "sublabel": "5 节课"
+    },
+    {
+      "id": "infra-net",
+      "label": "网络分层、传输可靠性与 HTTP",
+      "parent": "web",
+      "sublabel": "14 节课"
+    },
+    {
+      "id": "m06",
+      "label": "FastAPI 与接口工程",
+      "parent": "web",
+      "sublabel": "5 节课"
+    },
+    {
+      "id": "app-httpapi",
+      "label": "Web API 契约、身份与校验",
+      "parent": "web",
+      "sublabel": "10 节课"
+    },
+    {
+      "id": "app-framework",
+      "label": "FastAPI、Django 与 ORM",
+      "parent": "web",
+      "sublabel": "6 节课"
+    }
+  ]
+}
