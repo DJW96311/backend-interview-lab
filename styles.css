@@ -120,7 +120,7 @@ details[open] > summary > .caret { rotate: 90deg; }
 .field { display: grid; gap: 8px; min-width: 0; }
 .field input { width: 100%; }
 .fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; }
-.writing-area { width: 100%; min-height: 160px; resize: vertical; margin-top: 8px; padding: 16px; }
+.writing-area { border: 1px solid var(--color-graphite); width: 100%; min-height: 160px; resize: vertical; margin-top: 8px; padding: 16px; }
 .error { border-left: 2px solid var(--ink); margin: 16px 0; padding: 8px 16px; }
 #toast { position: fixed; bottom: 24px; right: 24px; z-index: 12; max-width: calc(100% - 48px); padding: 12px 20px; color: var(--paper); background: var(--ink); }
 #toast:empty { display: none; }

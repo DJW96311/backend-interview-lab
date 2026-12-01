@@ -457,7 +457,7 @@ window.createLessonReader = function ({
   const modeNames = {
     guided: "分步学习",
     remedial: "提示练习",
-    challenge: "独立挑战",
+    challenge: "试着迁移",
   };
   let active = null;
   let glossary = {};
@@ -581,7 +581,7 @@ window.createLessonReader = function ({
       "<p>" +
       text(detail) +
       "</p>" +
-      (index > 0 ? diagramView(t) : "") +
+      (index > 0 || s.record.teacher_preference?.value === "diagram" ? diagramView(t) : "") +
       '<div class="btn-row">' +
       (index
         ? '<button type="button" class="btn outline" data-walk="' +
@@ -645,7 +645,7 @@ window.createLessonReader = function ({
           '</p></div><div class="btn-row">' +
           stepButton(3, "换个场景，试着讲给别人", true) +
           '<button class="btn outline" type="button" data-predict-again>重新预测</button></div>'
-        : (wrong || s.record.mode === "remedial" || s.hint
+        : (wrong || s.record.mode === "remedial" || s.hint || s.record.teacher_preference?.value === "hint"
             ? '<div class="study-feedback" role="status" tabindex="-1" data-study-focus><strong>' +
               (wrong ? "再推一次" : "思考提示") +
               "</strong><p>" +
@@ -714,6 +714,8 @@ window.createLessonReader = function ({
       safe(modeNames[s.record.mode] || "分步学习") +
       "</strong> · " +
       safe(s.record.reason) +
+      (s.record.teacher_preference?.value && s.record.teacher_preference.value !== "auto" ? " " + safe(s.record.teacher_preference.reason) : "") +
+      ' <a class="link" href="/memory">查看或纠正老师的记忆</a>' +
       "</p>" +
       '<nav class="study-stage-nav btn-row" aria-label="课堂步骤">' +
       stages
@@ -903,6 +905,7 @@ window.createLessonReader = function ({
   function suggestedStage(record) {
     if (Number.isInteger(record.step)) return record.step;
     if (record.checkpoint?.correct && !record.checkpoint.superseded) return 3;
+    if (Number.isInteger(record.preferred_step)) return record.preferred_step;
     return record.mode === "guided" ? 0 : 2;
   }
   function loadProgress(id) {
@@ -927,12 +930,19 @@ window.createLessonReader = function ({
       .then((data) => {
         s.record = data;
         s.step = suggestedStage(data);
+        if (s.step === 1) return markWalk(s);
       })
       .catch((err) => {
         s.problem = err.message;
       })
       .finally(() => refreshUnit(s));
     return s;
+  }
+  async function markWalk(s) {
+    if (s.walked) return;
+    s.walkKey ||= crypto.randomUUID();
+    await api("/api/teacher-memory/help/" + encodeURIComponent(s.id), "POST", {event_id:s.walkKey, kind:"walk"});
+    s.walked = true;
   }
   async function chooseStage(s, step) {
     if (!s.record || s.busy || step === s.step || step < 0 || step > 3) return;
@@ -945,6 +955,7 @@ window.createLessonReader = function ({
         { step },
       );
       s.step = step;
+      if (step === 1) await markWalk(s);
     } catch (err) {
       s.problem = err.message;
     } finally {
@@ -959,7 +970,7 @@ window.createLessonReader = function ({
     const event =
       s.pendingChoice?.choice === choice
         ? s.pendingChoice
-        : { choice, event_id: crypto.randomUUID() };
+        : { choice, event_id: crypto.randomUUID(), assisted: Boolean(s.walked || s.hint || s.record.mode === "remedial" || s.record.teacher_preference?.value === "hint" || (!s.record.checkpoint?.superseded && s.record.checkpoint?.had_error)) };
     s.pendingChoice = event;
     refreshUnit(s);
     try {
@@ -989,7 +1000,7 @@ window.createLessonReader = function ({
     ],
     [
       "HTTP 传递请求",
-      "浏览器把这条消息作为 POST /api/attempts 的请求体，发给本机正在监听的服务。端口 8841 帮操作系统找到正确的进程。",
+      "浏览器把这条消息作为 POST /api/attempts 的请求体，发给本机正在监听的服务。端口 " + (location.port || "80") + " 帮操作系统找到正确的进程。",
       "m05-01",
       "一次请求怎样找到服务",
     ],
@@ -1159,8 +1170,14 @@ window.createLessonReader = function ({
         refreshUnit(s, "[data-study-focus]");
       }
       if (b.hasAttribute("data-predict-hint")) {
-        s.hint = true;
-        refreshUnit(s, "[data-study-focus]");
+        if (s.busy) return;
+        s.busy = true;
+        s.pendingHelp ||= crypto.randomUUID();
+        b.disabled = true;
+        api("/api/teacher-memory/help/" + encodeURIComponent(s.id), "POST", {event_id: s.pendingHelp})
+          .then(() => { s.hint = true; s.pendingHelp = null; s.problem = ""; })
+          .catch(err => { s.problem = err.message; })
+          .finally(() => { s.busy = false; refreshUnit(s, "[data-study-focus]"); });
       }
       if (b.hasAttribute("data-predict-again")) {
         s.retry = true;

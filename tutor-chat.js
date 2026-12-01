@@ -20,7 +20,7 @@
         <textarea id="tutor-question" maxlength="2000" rows="3" placeholder="哪一个词、哪一步还没弄懂？"></textarea>
         <div class="tutor-actions"><button type="button" class="tutor-add-quote" hidden>引用选中文字</button>
           <button type="button" class="tutor-stop" hidden>停止回答</button><button class="tutor-send" type="submit">发送提问</button></div>
-        <details class="tutor-disclosure"><summary>提问会发送哪些内容？</summary><p>点击发送，会将本课材料、当前步骤的简短课文、学习状态、问题、所引用的文字和最近四轮本课对话交给 DeepSeek。对话保存在本机。</p></details>
+        <details class="tutor-disclosure"><summary>提问会发送哪些内容？</summary><p>点击发送，会将本课材料、当前步骤、问题、选段、近期最多四轮本课对话，以及相关教材（最多三段）、教学偏好和相关跨课经历（最多两段）交给 DeepSeek。可在<a href="/memory">学习记忆</a>查看与纠正。</p></details>
       </form>
     </aside>`;
   document.body.append(host);
@@ -173,6 +173,21 @@
       answer.className = "tutor-answer";
       formatAnswer(answer, turn.answer || "");
       article.append(answer);
+      if (turn.evidence?.length) {
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.textContent = "查看本次带入的材料";
+        details.append(summary);
+        for (const item of turn.evidence) {
+          if (!item.url?.startsWith("/") || item.url.startsWith("//")) continue;
+          const line = document.createElement("p"), link = document.createElement("a");
+          link.href = item.url;
+          link.textContent = "[" + item.label + "] " + item.title;
+          line.append(link);
+          details.append(line);
+        }
+        article.append(details);
+      }
       if (turn.status === "interrupted") {
         const note = document.createElement("p");
         note.className = "tutor-note";
@@ -331,6 +346,7 @@
       if (!line.trim()) return;
       const packet = JSON.parse(line);
       if (packet.type === "error") throw Error(packet.text || "回答中断。");
+      if (packet.type === "evidence") turn.evidence = packet.sources;
       if (packet.type === "delta") {
         const follow =
           transcript.scrollHeight -
@@ -390,7 +406,7 @@
       turn.note = ctrl.signal.aborted
         ? "已停止回答，可以重新回答。"
         : error.message;
-      status.textContent = turn.note;
+      status.textContent = "";
     } finally {
       if (key === lesson && ctrl === stream) {
         stream = null;

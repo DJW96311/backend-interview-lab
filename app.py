@@ -5,7 +5,7 @@ import json
 import os
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
-from functools import lru_cache
+from functools import lru_cache, partial
 from pathlib import Path
 from threading import Lock
 from typing import Literal
@@ -19,6 +19,8 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+import teacher_index
+import teacher_memory
 from breadth import add_lessons, readings
 from classroom import (
     classroom_router,
@@ -28,11 +30,13 @@ from classroom import (
     module_neighbors,
     profile,
 )
+from home_delivery import HomeCompression
 from library import router as library_router
 from planner import SCORES, learning_progress, make_plan
 from reading_progress import init_reading_db, reading_router
 from section_tutor import tutor_router
 from storage import database
+from teacher_routes import context_for, memory_router, with_preference
 from tutor_chat import chat_router, init_chat_db
 from workshop import router as workshop_router
 
@@ -121,10 +125,21 @@ async def lifespan(app):
     init_reading_db()
     init_classroom()
     init_chat_db()
-    yield
+    teacher_memory.init_memory()
+    teacher_index.init_index()
+    teacher_memory.reconcile_index()
+    stop, worker = teacher_memory.start_projection(get_lesson, get_activity)
+    sync = teacher_index.start_sync_worker()
+    try:
+        yield
+    finally:
+        stop.set()
+        worker.join(timeout=5)
+        teacher_index.stop_sync_worker(sync)
 
 
 app = FastAPI(title="后端学习工作台", lifespan=lifespan)
+app.add_middleware(HomeCompression)
 app.add_middleware(
     TrustedHostMiddleware,
     allowed_hosts=["localhost", "127.0.0.1", "[::1]", "testserver"],
@@ -158,6 +173,17 @@ def homepage():
 @app.get("/studio-cover.jpg", include_in_schema=False)
 def studio_cover():
     return FileResponse(ROOT / "studio-cover.jpg", media_type="image/jpeg")
+
+
+@app.get("/studio-cover-{width:int}-v1.webp", include_in_schema=False)
+def responsive_studio_cover(width: int):
+    if width not in (480, 800, 1200):
+        raise HTTPException(404)
+    return FileResponse(
+        ROOT / f"studio-cover-{width}-v1.webp",
+        media_type="image/webp",
+        headers={"Cache-Control": "public, max-age=31536000, immutable"},
+    )
 
 
 @app.get("/paper.css", include_in_schema=False)
@@ -213,7 +239,7 @@ def learning_profile(key):
     siblings = module_neighbors(catalog()[0])[key]
     with database() as db:
         db.execute("BEGIN")
-        return profile(db, key, siblings)
+        return with_preference(db, profile(db, key, siblings, now().date().isoformat()))
 
 
 app.include_router(classroom_router(learning_profile, get_activity, lambda: now()))
@@ -278,7 +304,7 @@ def get_state():
                 f"SELECT {ATTEMPT_FIELDS} FROM attempts ORDER BY id DESC"
             )
         ]
-        grades, checks = interaction_signals(db, attempts)
+        grades, checks = interaction_signals(db)
         overrides = dict(db.execute("SELECT lesson_id, date FROM overrides"))
     today = now().date()
     settings.pop("id")
@@ -534,7 +560,7 @@ def submit(data: Submission):
                 ),
             )
             history = db.execute(
-                "SELECT lesson_id,created_at,score FROM attempts WHERE lesson_id=? ORDER BY id DESC",
+                "SELECT lesson_id,created_at,score,prompt FROM attempts WHERE lesson_id=? ORDER BY id DESC",
                 (data.lesson_id,),
             ).fetchall()
             due = learning_progress(history)[data.lesson_id]["due_date"]
@@ -548,4 +574,17 @@ def submit(data: Submission):
 
 
 app.include_router(tutor_router(request_coach))
-app.include_router(chat_router(get_lesson, ai_config, learning_profile))
+app.include_router(memory_router(get_lesson, get_activity))
+app.include_router(
+    chat_router(
+        get_lesson,
+        ai_config,
+        learning_profile,
+        partial(
+            context_for,
+            get_activity=get_activity,
+            get_lesson=get_lesson,
+            lesson_catalog=catalog,
+        ),
+    )
+)

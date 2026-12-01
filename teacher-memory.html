@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>老师的学习记忆 · 栈间</title><link rel="stylesheet" href="/paper.css">
+<style>
+main{max-width:64rem;margin:auto;padding:2rem var(--gutter) 5rem}nav,form,.actions{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}nav{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:1rem}section{margin-top:3rem}article{border-top:1px solid var(--line);padding:1.25rem 0}article p,li{max-width:50em;overflow-wrap:anywhere}small{color:var(--muted)}select{max-width:100%;padding:.45rem;background:var(--paper)}#feedback{min-height:1.75rem}h1{margin-bottom:1rem}article:target{border-top-color:var(--accent)}summary{cursor:pointer}#reason a{margin-left:.75em}button{min-height:40px}
+</style><script defer src="/teacher-memory.js"></script></head>
+<body><main><nav aria-label="返回学习"><a href="/">栈间 · 学习工作台</a><a href="/#settings">学习设置</a></nav>
+<header><h1>老师的学习记忆</h1><p>查看老师从哪次学习得到线索，也可以告诉它，下一课怎样讲更适合你。</p></header>
+<section aria-labelledby="habit"><h2 id="habit">下一课怎么讲</h2><p id="reason"></p>
+<form id="preference"><label for="choice">我希望老师</label><select id="choice">
+<option value="auto">根据近期学习情况安排</option><option value="predict">先让我猜，再讲原因</option>
+<option value="diagram">先看图解，再分步推演</option><option value="hint">预测时先给我一条线索</option></select>
+<button type="submit">保存偏好</button></form><small>重新选择「根据近期学习情况安排」会清除当前推断，从之后的学习重新观察。</small></section>
+<p id="feedback" role="status" aria-live="polite"></p>
+<section aria-labelledby="episodes"><h2 id="episodes">学习经历</h2><p>同一天、同一课的预测、提示、提问和正式作答合为一段。忘记后，老师会停止检索这段经历，助教也会从下一轮重新积累对话上下文。你仍可查看原始作答，复习日期继续按正式评分计算。</p><div id="timeline"></div><div id="pagination" class="actions"></div></section>
+<section aria-labelledby="library"><h2 id="library">老师能查哪些资料</h2><p id="index-status"></p><a href="/library">浏览本地原文 →</a></section>
+</main></body></html>

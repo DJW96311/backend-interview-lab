@@ -58,7 +58,7 @@ class ClassroomTests(unittest.TestCase):
         )
         self.assertEqual(self.predict(key, True, identifier).status_code, 409)
         retry = self.predict(key, True).json()
-        self.assertEqual((retry["mode"], retry["correct"]), ("challenge", True))
+        self.assertEqual((retry["mode"], retry["correct"]), ("guided", True))
         self.assertTrue(retry["checkpoint"]["had_error"])
         self.assertEqual(self.client.get("/api/state").json()["attempts"], [])
         app.init_classroom()

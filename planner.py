@@ -18,14 +18,17 @@ def learning_progress(attempts):
         last = history[0]
         daily = {}
         for attempt in history:
-            daily.setdefault(attempt["created_at"][:10], attempt["score"])
+            daily.setdefault(attempt["created_at"][:10], attempt)
         streak = 0
-        for score in daily.values():
-            if score < 2:
+        prompts = set()
+        for observation in daily.values():
+            if observation["score"] < 2:
                 break
             streak += 1
+            if observation["prompt"]:
+                prompts.add(observation["prompt"].strip())
         score = last["score"]
-        mastered = score == 3 and streak >= 2
+        mastered = score == 3 and streak >= 2 and len(prompts) >= 2
         interval = (1, 1, 3, 7)[score]
         if mastered:
             interval = 14 if streak == 2 else 28
