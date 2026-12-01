@@ -365,16 +365,16 @@ The Atlas 3D view includes the unmodified minified build of
 License. It is embedded in the analysis page and runs only when Atlas 3D is
 opened. The complete license is preserved in
 `modules/code-analysis/overlay/vendor/THREE-LICENSE.txt` in the packaged Skill.
-Derived SVG: course navigation, e-paper palette, original tree geometry.
-</metadata><style>.atlas-map {background:#f5f3ea}
-.atlas-edge {fill:none;stroke:#555750;stroke-width:1.45;stroke-linejoin:round}
-.atlas-map text {font-family:"Public Sans","Microsoft YaHei","PingFang SC",system-ui,sans-serif;fill:#20211e}
-.atlas-box {fill:#f5f3ea;stroke:#555750;stroke-width:1.25}
-.atlas-branch .atlas-box {fill:#e6e4da}
-.atlas-root .atlas-box {fill:#20211e;stroke:#20211e}
-.atlas-root text {fill:#f5f3ea}
-.atlas-map .atlas-detail {fill:#555750}
+Derived SVG: course navigation, study palette, original tree geometry.
+</metadata><style>.atlas-map {background:#f6f8fc}
+.atlas-edge {fill:none;stroke:#879ab3;stroke-width:1.45;stroke-linejoin:round}
+.atlas-map text {font-family:Inter,"Microsoft YaHei","PingFang SC",system-ui,sans-serif;fill:#1d2a44}
+.atlas-box {fill:#fff;stroke:#a5b4ce;stroke-width:1.25;rx:6px}
+.atlas-branch .atlas-box {fill:#e6f3f2;stroke:#81aeac}
+.atlas-root .atlas-box {fill:#404fa9;stroke:#3647aa}
+.atlas-root text {fill:#fff}
+.atlas-map .atlas-detail {fill:#52647a}
 .atlas-link {cursor:pointer}
-.atlas-link:hover .atlas-box,.atlas-link:focus-visible .atlas-box {fill:#e6e4da;stroke:#20211e;stroke-width:3}
+.atlas-link:hover .atlas-box,.atlas-link:focus-visible .atlas-box {fill:#edf0ff;stroke:#414db0;stroke-width:3}
 .atlas-link:focus-visible {outline:none}
 .atlas-link:focus-visible text {text-decoration:underline}</style><path class="atlas-edge" aria-hidden="true" d="M 237 230.5 L 243 230.5 Q 249 230.5 249 224.5 L 249 90.5 Q 249 84.5 255 84.5 L 261 84.5" data-edge-from="m01" data-edge-to="m01-01" /><path class="atlas-edge" aria-hidden="true" d="M 237 230.5 L 243 230.5 Q 249 230.5 249 224.5 L 249 163.5 Q 249 157.5 255 157.5 L 261 157.5" data-edge-from="m01" data-edge-to="m01-02" /><path class="atlas-edge" aria-hidden="true" d="M 237 231 L 261 231" data-edge-from="m01" data-edge-to="m01-03" /><path class="atlas-edge" aria-hidden="true" d="M 237 230.5 L 243 230.5 Q 249 230.5 249 236.5 L 249 297.5 Q 249 303.5 255 303.5 L 261 303.5" data-edge-from="m01" data-edge-to="m01-04" /><path class="atlas-edge" aria-hidden="true" d="M 237 230.5 L 243 230.5 Q 249 230.5 249 236.5 L 249 370.5 Q 249 376.5 255 376.5 L 261 376.5" data-edge-from="m01" data-edge-to="m01-05" /><g class="atlas-root" data-node-id="m01"><title>Python 对象与运行时</title><rect class="atlas-box" x="32" y="210" width="205" height="41" /><text x="134.5" font-size="14.5" font-weight="700" text-anchor="middle"><tspan x="134.5" y="234.5">Python 对象与运行时</tspan></text></g><a class="atlas-leaf atlas-link" data-node-id="m01-01" href="/#concepts/m01-01" target="_top" tabindex="0" data-atlas-id="m01-01" aria-label="打开共享引用"><title>共享引用</title><rect x="261" y="62.5" width="179" height="44" fill="transparent" /><rect class="atlas-box" x="261" y="64" width="179" height="41" /><text x="350.5" font-size="13" font-weight="560" text-anchor="middle"><tspan x="350.5" y="88.5">共享引用</tspan></text></a><a class="atlas-leaf atlas-link" data-node-id="m01-02" href="/#concepts/m01-02" target="_top" tabindex="0" data-atlas-id="m01-02" aria-label="打开哈希与字典"><title>哈希与字典</title><rect x="261" y="135.5" width="179" height="44" fill="transparent" /><rect class="atlas-box" x="261" y="137" width="179" height="41" /><text x="350.5" font-size="13" font-weight="560" text-anchor="middle"><tspan x="350.5" y="161.5">哈希与字典</tspan></text></a><a class="atlas-leaf atlas-link" data-node-id="m01-03" href="/#concepts/m01-03" target="_top" tabindex="0" data-atlas-id="m01-03" aria-label="打开迭代器与生成器"><title>迭代器与生成器</title><rect x="261" y="208.5" width="179" height="44" fill="transparent" /><rect class="atlas-box" x="261" y="210" width="179" height="41" /><text x="350.5" font-size="13" font-weight="560" text-anchor="middle"><tspan x="350.5" y="234.5">迭代器与生成器</tspan></text></a><a class="atlas-leaf atlas-link" data-node-id="m01-04" href="/#concepts/m01-04" target="_top" tabindex="0" data-atlas-id="m01-04" aria-label="打开对象回收与长期占用"><title>对象回收与长期占用</title><rect x="261" y="281.5" width="179" height="44" fill="transparent" /><rect class="atlas-box" x="261" y="283" width="179" height="41" /><text x="350.5" font-size="13" font-weight="560" text-anchor="middle"><tspan x="350.5" y="307.5">对象回收与长期占用</tspan></text></a><a class="atlas-leaf atlas-link" data-node-id="m01-05" href="/#concepts/m01-05" target="_top" tabindex="0" data-atlas-id="m01-05" aria-label="打开上下文与异常"><title>上下文与异常</title><rect x="261" y="354.5" width="179" height="44" fill="transparent" /><rect class="atlas-box" x="261" y="356" width="179" height="41" /><text x="350.5" font-size="13" font-weight="560" text-anchor="middle"><tspan x="350.5" y="380.5">上下文与异常</tspan></text></a></svg>

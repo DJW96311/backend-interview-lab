@@ -56,9 +56,10 @@ function tbl(columns, rows) {
     "</tbody></table></div>"
   );
 }
-function dropdown(items, index) {
+function taskHeading(items, index) {
   return (
-    '<label>选择练习　<select id="pick">' +
+    '<div class="task-head"><h2 tabindex="-1">' + esc(items[index].title) +
+    '</h2><details><summary>切换题目</summary><select id="pick" aria-label="选择练习">' +
     items
       .map(
         (t, i) =>
@@ -71,7 +72,7 @@ function dropdown(items, index) {
           "</option>",
       )
       .join("") +
-    "</select></label>"
+    "</select></details></div>"
   );
 }
 function section(content) {
@@ -113,30 +114,24 @@ function renderSql() {
   const t = work.sql[sqlIndex],
     last = latest("sql", t.id);
   return section(
-    dropdown(work.sql, sqlIndex) +
-      '<h2 style="margin-top:24px">' +
-      esc(t.title) +
-      "</h2><p>" +
+    taskHeading(work.sql, sqlIndex) +
+      "<p>" +
       esc(t.goal) +
-      '</p><p class="muted">SQLite 练习。点开分组查看样例。提交后还会换一组数据核对结果和顺序。</p>' +
-      sqlSample(t) +
-      "<details><summary>查看思路提示</summary><p>" +
-      esc(t.hint) +
-      '</p></details><label>你的 SQL<textarea id="query" class="code" spellcheck="false" placeholder="SELECT …">' +
+      '</p><div class="sql-grid"><div><label>你的 SQL<textarea id="query" class="code" spellcheck="false" placeholder="SELECT …">' +
       esc(sessionStorage.getItem("sql-" + t.id) ?? last?.payload.sql ?? "") +
       '</textarea></label><div class="actions">' +
       button("run", "运行并核对") +
-      '</div><div id="result"></div>',
+      '</div><p class="muted">SQLite · 使用两组数据核对结果与顺序。</p><div id="result"></div>' +
+      "<details><summary>思路提示</summary><p>" + esc(t.hint) +
+      "</p></details></div><div>" + sqlSample(t) + "</div></div>",
   );
 }
 function renderProject() {
   const t = work.project[projectIndex],
     last = latest("project", t.id);
   return section(
-    dropdown(work.project, projectIndex) +
-      '<h2 style="margin-top:24px">' +
-      esc(t.title) +
-      "</h2><p>" +
+    taskHeading(work.project, projectIndex) +
+      "<p>" +
       esc(t.brief) +
       '</p><p class="notice">' +
       esc(t.check) +
@@ -339,6 +334,7 @@ document.addEventListener("change", ({ target: t }) => {
     if (tab === "sql") sqlIndex = Number(t.value);
     else projectIndex = Number(t.value);
     draw();
+    output.querySelector("h2")?.focus();
   }
   if (t.hasAttribute("data-score")) {
     const r = draft();

@@ -365,16 +365,16 @@ The Atlas 3D view includes the unmodified minified build of
 License. It is embedded in the analysis page and runs only when Atlas 3D is
 opened. The complete license is preserved in
 `modules/code-analysis/overlay/vendor/THREE-LICENSE.txt` in the packaged Skill.
-Derived SVG: course navigation, e-paper palette, original tree geometry.
-</metadata><style>.atlas-map {background:#f5f3ea}
-.atlas-edge {fill:none;stroke:#555750;stroke-width:1.45;stroke-linejoin:round}
-.atlas-map text {font-family:"Public Sans","Microsoft YaHei","PingFang SC",system-ui,sans-serif;fill:#20211e}
-.atlas-box {fill:#f5f3ea;stroke:#555750;stroke-width:1.25}
-.atlas-branch .atlas-box {fill:#e6e4da}
-.atlas-root .atlas-box {fill:#20211e;stroke:#20211e}
-.atlas-root text {fill:#f5f3ea}
-.atlas-map .atlas-detail {fill:#555750}
+Derived SVG: course navigation, study palette, original tree geometry.
+</metadata><style>.atlas-map {background:#f6f8fc}
+.atlas-edge {fill:none;stroke:#879ab3;stroke-width:1.45;stroke-linejoin:round}
+.atlas-map text {font-family:Inter,"Microsoft YaHei","PingFang SC",system-ui,sans-serif;fill:#1d2a44}
+.atlas-box {fill:#fff;stroke:#a5b4ce;stroke-width:1.25;rx:6px}
+.atlas-branch .atlas-box {fill:#e6f3f2;stroke:#81aeac}
+.atlas-root .atlas-box {fill:#404fa9;stroke:#3647aa}
+.atlas-root text {fill:#fff}
+.atlas-map .atlas-detail {fill:#52647a}
 .atlas-link {cursor:pointer}
-.atlas-link:hover .atlas-box,.atlas-link:focus-visible .atlas-box {fill:#e6e4da;stroke:#20211e;stroke-width:3}
+.atlas-link:hover .atlas-box,.atlas-link:focus-visible .atlas-box {fill:#edf0ff;stroke:#414db0;stroke-width:3}
 .atlas-link:focus-visible {outline:none}
 .atlas-link:focus-visible text {text-decoration:underline}</style><path class="atlas-edge" aria-hidden="true" d="M 168 94 L 192 94" data-edge-from="delivery" data-edge-to="m09" /><path class="atlas-edge" aria-hidden="true" d="M 168 93.5 L 174 93.5 Q 180 93.5 180 99.5 L 180 187 Q 180 193 186 193 L 192 193" data-edge-from="delivery" data-edge-to="infra-cache" /><path class="atlas-edge" aria-hidden="true" d="M 168 93.5 L 174 93.5 Q 180 93.5 180 99.5 L 180 286.5 Q 180 292.5 186 292.5 L 192 292.5" data-edge-from="delivery" data-edge-to="m10" /><path class="atlas-edge" aria-hidden="true" d="M 168 93.5 L 174 93.5 Q 180 93.5 180 99.5 L 180 377.5 Q 180 383.5 186 383.5 L 192 383.5" data-edge-from="delivery" data-edge-to="infra-mq" /><g class="atlas-root" data-node-id="delivery"><title>缓存与消息</title><rect class="atlas-box" x="32" y="73" width="136" height="41" /><text x="100" font-size="14.5" font-weight="700" text-anchor="middle"><tspan x="100" y="97.5">缓存与消息</tspan></text></g><a class="atlas-leaf atlas-link" data-node-id="m09" href="/#concepts/m09" target="_top" tabindex="0" data-atlas-id="m09" aria-label="打开Redis 与缓存"><title>Redis 与缓存</title><rect class="atlas-box" x="192" y="64" width="196" height="59" /><text x="290" font-size="13" font-weight="560" text-anchor="middle"><tspan x="290" y="88.5">Redis 与缓存</tspan></text><text x="290" font-size="11" text-anchor="middle" class="atlas-detail"><tspan x="290" y="107.5">5 节课</tspan></text></a><a class="atlas-leaf atlas-link" data-node-id="infra-cache" href="/#concepts/infra-cache" target="_top" tabindex="0" data-atlas-id="infra-cache" aria-label="打开Redis、NoSQL 与检索存储"><title>Redis、NoSQL 与检索存储</title><rect class="atlas-box" x="192" y="155" width="196" height="76" /><text x="290" font-size="13" font-weight="560" text-anchor="middle"><tspan x="290" y="179.5">Redis、NoSQL</tspan><tspan x="290" y="196.5">与检索存储</tspan></text><text x="290" font-size="11" text-anchor="middle" class="atlas-detail"><tspan x="290" y="215.5">14 节课</tspan></text></a><a class="atlas-leaf atlas-link" data-node-id="m10" href="/#concepts/m10" target="_top" tabindex="0" data-atlas-id="m10" aria-label="打开消息队列与后台任务"><title>消息队列与后台任务</title><rect class="atlas-box" x="192" y="263" width="196" height="59" /><text x="290" font-size="13" font-weight="560" text-anchor="middle"><tspan x="290" y="287.5">消息队列与后台任务</tspan></text><text x="290" font-size="11" text-anchor="middle" class="atlas-detail"><tspan x="290" y="306.5">5 节课</tspan></text></a><a class="atlas-leaf atlas-link" data-node-id="infra-mq" href="/#concepts/infra-mq" target="_top" tabindex="0" data-atlas-id="infra-mq" aria-label="打开消息中间件与异步交付"><title>消息中间件与异步交付</title><rect class="atlas-box" x="192" y="354" width="196" height="59" /><text x="290" font-size="13" font-weight="560" text-anchor="middle"><tspan x="290" y="378.5">消息中间件与异步交付</tspan></text><text x="290" font-size="11" text-anchor="middle" class="atlas-detail"><tspan x="290" y="397.5">8 节课</tspan></text></a></svg>

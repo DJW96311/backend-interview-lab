@@ -216,6 +216,15 @@ def render_document(d, text=None, figure_counts=None, outline=None):
     tokens = md.parse(body(d["id"]) if text is None else text)
     count = 0
     for i, token in enumerate(tokens):
+        if (
+            token.type == "inline"
+            and tokens[i - 1].type == "paragraph_open"
+            and d["repo"] == "Snailclimb/JavaGuide"
+            and re.fullmatch(r"<!--\s*@include: @[\w-]+\.snippet\.md\s*-->", token.content)
+        ):
+            # The upstream publisher expands these placeholders outside the article.
+            tokens[i - 1].hidden = tokens[i + 1].hidden = True
+            token.children = []
         if token.type == "table_open":
             token.attrSet("tabindex", "0")
         if token.type == "heading_open":
@@ -305,7 +314,7 @@ def chapter_map(outline):
         return "<ul>" + "".join(rows) + "</ul>"
 
     return (
-        f'<details class="toc chapter-map" open><summary>章节结构图 · {len(outline)} 个标题</summary>'
+        f'<details class="toc chapter-map"><summary>章节目录 · {len(outline)} 个标题</summary>'
         '<nav class="chapter-tree" aria-label="原文章节">'
         + branches(roots, open_single=True)
         + "</nav></details>"
@@ -313,91 +322,99 @@ def chapter_map(outline):
 
 
 CSS = """
-.library-paper header strong { margin-inline-end: auto; }
-.library-paper header a[aria-current] { background: var(--panel); padding-inline: 12px; border-inline-start: 3px solid var(--ink); }
-.library-paper main { padding-block: 40px 88px; overflow-wrap: anywhere; }
-.library-paper main > :is(h1,.meta,p) { max-width: 76ch; }
-.library-paper main > h1 { margin: 0 0 12px; }
-.library-paper .crumb,.library-paper .meta,.library-paper small,.reading-note { color: var(--muted); font-size: 13px; line-height: 1.5; }
-.library-paper .crumb { margin: 0 0 12px; }
-.library-paper .meta,.library-paper .rows small { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.library-paper .crumb a,.library-paper .meta a,.library-paper .pager a,.library-paper .related-links a,.library-paper .toc a { display: inline-flex; align-items: center; min-height: 44px; }
-.library-paper form { display: grid; align-items: end; grid-template-columns: repeat(3,minmax(0,1fr)) auto; gap: 12px 16px; padding: 20px; border: 1px solid var(--line); margin-block: 24px 16px; }
-.library-paper label { display: grid; min-width: 0; gap: 4px; font-size: 13px; font-weight: 600; }
-.library-paper form label:first-child { grid-column: 1/-1; }
+.library-paper nav.paper-nav > a:first-child { margin-inline-end: auto; }
+.library-paper main { padding-block: 36px 88px; overflow-wrap: anywhere; }
+.library-paper h1,.library-paper h2,.library-paper h3 { margin: 0 0 8px; }
+.library-paper main > h1 { max-width: 46rem; }
+.library-paper .meta,.library-paper small,.reading-note { color: var(--muted); font-size: 14px; line-height: 1.6; }
+.library-paper .meta { margin: 0; }
+.library-paper .meta a,.library-paper .pager a,.library-paper .related-links a,.library-paper .toc a { display: inline-flex; align-items: center; min-height: 44px; }
+.library-paper form,.library-paper .results,.library-paper .topic-list,.library-paper .reader-rail > details,.library-paper .reading-page { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.library-paper form { margin: 18px 0; padding: 20px; }
+.library-paper .search-row { display: flex; align-items: stretch; gap: 8px; }
+.library-paper .search-row input { flex: 1; }
+.library-paper label { display: grid; min-width: 0; gap: 4px; font-size: 14px; font-weight: 600; }
 .library-paper :is(input,select) { min-width: 0; max-width: 100%; width: 100%; }
-.library-paper form button,.library-paper .floating-bookmark { color: var(--paper); background: var(--ink); border-color: var(--ink); }
-.library-paper form button:enabled:hover,.library-paper .floating-bookmark:enabled:hover { color: var(--ink); background: var(--panel); }
-.library-paper .toc { margin: 12px 0; border-block: 1px solid var(--line); }
+.library-paper form button,.library-paper .floating-bookmark { color: white; background: var(--accent); border-color: var(--accent); }
+.library-paper form button:hover,.library-paper .floating-bookmark:hover { text-decoration: underline; }
+.library-paper form details { margin-top: 4px; }
+.library-paper .filters { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; padding: 4px 0; }
 .library-paper summary { min-height: 44px; padding-block: 10px; }
-.library-paper .chapter-tree { max-block-size: 20rem; overflow-y: auto; margin-block: 0 12px; padding: 4px 8px 4px 2px; }
-.chapter-tree ul { list-style: none; margin: 0; padding-inline-start: 12px; }
-.chapter-tree li { position: relative; border-inline-start: 1px solid var(--line); padding-inline-start: clamp(10px,2vw,20px); }
-.chapter-tree li::before { content: ""; position: absolute; top: 22px; inset-inline-start: 0; width: 8px; border-top: 1px solid var(--line); }
-.chapter-tree li:last-child { border-color: transparent; }
-.chapter-tree li:last-child::before { top: 0; height: 23px; border: 0; border-inline-start: 1px solid var(--line); border-bottom: 1px solid var(--line); inset-inline-start: -1px; }
-.chapter-tree summary { font-weight: 600; }
-.chapter-tree a { scroll-margin-block: 8px; }
-.chapter-tree a[aria-current] { font-weight: 700; text-decoration-thickness: 3px; }
-.library-paper .empty-map { color: var(--muted); }
-.library-paper .reading-card { max-width: 55rem; margin-block: 20px; padding: 20px; border: 1px solid var(--line); }
-.library-paper .card,.library-paper article { margin-top: var(--section-gap); }
+.library-paper .topic-list,.library-paper .results,.library-paper .reading-page { padding: 20px 24px; }
+.library-paper .topics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px 18px; }
+.library-paper .topics a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; text-decoration: none; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.library-paper .topics a:hover span { text-decoration: underline; }
+.library-paper .topics small { color: var(--teal); font-variant-numeric: tabular-nums; }
+.library-paper .results { margin-top: 16px; }
+.library-paper .results > summary { padding: 4px 0; align-content: center; font-size: 20px; font-weight: 600; }
 .library-paper .rows { list-style: none; padding: 0; margin: 8px 0; }
-.library-paper .rows li { padding: 12px 0; border-top: 1px solid var(--line); }
-.library-paper .rows a { display: inline-block; min-height: 44px; padding-block: 8px; font: 500 20px/1.35 var(--font-ui); text-decoration: none; }
+.library-paper .rows li { padding: 8px 0 12px; border-top: 1px solid var(--line); }
+.library-paper .rows a { display: inline-flex; align-items: center; min-height: 44px; font-size: 19px; font-weight: 600; text-decoration: none; }
 .library-paper .rows a:hover { text-decoration: underline; }
-.library-paper .rows small { display: block; margin-block: 4px; }
-.library-paper .rows p { margin-block: 8px 0; }
-.library-paper .pager,.reading-buttons,.related-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-.library-paper .pager { margin-top: 20px; }
-.library-paper article { width: min(100%,46rem); min-width: 0; font: 400 16px/1.55 var(--font-ui); }
-.library-paper article :is(h1,h2,h3,h4) { margin: 32px 0 12px; scroll-margin-top: 16px; }
+.library-paper .rows small { display: block; }
+.library-paper .rows p { margin: 6px 0 0; max-width: 78ch; }
+.library-paper .pager,.reading-buttons,.related-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.library-paper .versions { padding-block: 8px; }
+.library-paper .reader-layout { display: grid; grid-template-columns: minmax(0,2.45fr) minmax(16rem,1fr); gap: 20px; align-items: start; }
+.library-paper .reading-page { grid-area: 1/1; padding: clamp(20px,2.5vw,36px); }
+.library-paper .reader-rail { grid-area: 1/2; min-width: 0; }
+.library-paper .reader-rail > details { margin: 0 0 10px; padding: 3px 14px; }
+.library-paper .reader-rail > details > summary { font-weight: 600; }
+.library-paper .reader-rail .meta a { display: inline; }
+.library-paper .reader-rail .meta { margin: 4px 0 12px; }
+.library-paper .chapter-tree { max-block-size: 58vh; overflow-y: auto; margin-block: 0 10px; padding-inline-end: 4px; }
+.chapter-tree ul { list-style: none; margin: 0; padding-inline-start: 8px; }
+.chapter-tree li { border-inline-start: 1px solid var(--line); padding-inline-start: 10px; }
+.chapter-tree a[aria-current] { color: var(--accent); font-weight: 700; }
+.library-paper .reading-card { min-width: 0; }
+.library-paper .reading-card > strong { display: none; }
+.reading-buttons { margin-block: 8px; }
+.reading-buttons label { flex: 1 1 100%; }
+.reading-card p { margin: 8px 0; }
+.reading-card .explanation:not(:empty) { border-inline-start: 2px solid var(--teal); padding: 8px 12px; }
+.reading-card .explanation small { display: block; }
+.library-paper article { min-width: 0; font: 400 17px/1.82 var(--font-ui); }
+.library-paper article :is(p,blockquote) { max-width: none; }
+.library-paper article :is(h1,h2,h3,h4) { margin: 28px 0 10px; scroll-margin-top: 16px; line-height: 1.4; }
 .library-paper article .repeated-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
-.library-paper article img { max-width: 100%; height: auto; display: block; margin-block: 20px; }
-.library-paper article pre { white-space: pre; overflow: auto; padding: 16px; background: var(--panel); border-inline-start: 2px solid var(--ink); }
-.library-paper article code { font: 400 14px/1.45 var(--mono); }
-.library-paper article blockquote { margin: 20px 0; padding-inline-start: 16px; border-inline-start: 3px solid var(--ink); color: var(--muted); font: 400 16px/1.55 var(--font-ui); }
+.library-paper article img { max-width: 100%; height: auto; display: block; margin-block: 16px; }
+.library-paper article pre { white-space: pre; overflow: auto; padding: 14px 18px; background: var(--panel); border-radius: 8px; }
+.library-paper article code { font: 400 15px/1.55 var(--mono); }
+.library-paper article blockquote { margin: 16px 0; padding-inline-start: 16px; border-inline-start: 3px solid var(--teal); color: var(--muted); }
 .library-paper article blockquote p { margin: 0; }
-.library-paper article table { display: block; width: max-content; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.library-paper article table { display: block; width: max-content; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
 .library-paper article :is(th,td) { padding: 8px 12px; border: 1px solid var(--line); text-align: start; }
 .library-paper article th { background: var(--panel); }
-.library-paper hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
-.library-paper .outside { font-size: 14px; }
-.reading-buttons { margin-block: 12px; align-items: end; }
-.reading-buttons label { flex: 1 1 192px; }
-.reading-card p { margin-block: 8px; }
-.reading-card .explanation:not(:empty) { border-inline-start: 2px solid var(--ink); padding: 8px 12px; margin-block: 16px; }
-.reading-card .explanation :is(h3,p) { margin: 4px 0 12px; }
-.reading-card .explanation small { display: block; margin-bottom: 12px; }
+.library-paper hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
 .library-paper .floating-bookmark { position: fixed; right: var(--gutter); bottom: max(12px,env(safe-area-inset-bottom)); z-index: 2; }
-@media(max-width: 720px) {
-  .library-paper main { padding-block-start: 24px; }
-  .library-paper header strong { flex-basis: 100%; }
-  .library-paper form { grid-template-columns: repeat(2,minmax(0,1fr)); }
+@media(max-width: 800px) {
+  .library-paper main { padding-block-start: 20px; }
+  .library-paper .reader-layout { display: flex; flex-direction: column; gap: 8px; }
+  .library-paper .reader-rail,.library-paper .reading-page { width: 100%; }
+  .library-paper .topics { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
-@media(max-width: 480px) {
-  .library-paper form { grid-template-columns: minmax(0,1fr); padding: 16px; }
-  .library-paper .reading-card { padding: 16px; }
-  .reading-buttons label { flex-basis: 100%; }
+@media(max-width: 520px) {
+  .library-paper .filters,.library-paper .topics { grid-template-columns: minmax(0,1fr); }
+  .library-paper form,.library-paper .results,.library-paper .topic-list,.library-paper .reading-page { padding: 16px; }
 }
 """
 
 
 def page(title, body_html, script=False, *, at_index=False):
-    scripts = '<script defer src="/reading-tools.js"></script>' if script else ""
+    scripts = '<script defer src="/reading-tools.js?v=studio2"></script>' if script else ""
     search_link = (
-        '<a href="/library" aria-current="page">当前 · 资料检索</a>'
+        '<a href="/library" aria-current="page">全文检索</a>'
         if at_index
-        else '<a href="/library">资料检索</a>'
+        else '<a href="/library">全文检索</a>'
     )
     return HTMLResponse(
-        '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f3ea"><title>'
+        '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f4f6fb"><title>'
         + escape(title)
-        + ' · 栈间</title><link rel="stylesheet" href="/paper.css"><style>'
+        + ' · 栈间</title><link rel="stylesheet" href="/paper.css?v=studio2"><style>'
         + CSS
         + "</style>"
         + scripts
-        + '</head><body class="library-paper"><header class="paper-top"><nav class="paper-column paper-nav" aria-label="学习导航"><strong>栈间 / 本地资料库</strong><a href="/">学习台</a><a href="/coverage">原文通读</a>'
+        + '</head><body class="library-paper"><header class="paper-top"><nav class="paper-column paper-nav" aria-label="学习导航"><a href="/"><strong>栈间</strong> / 学习台</a><a href="/coverage">原文通读</a>'
         + search_link
         + '</nav></header><main class="paper-column">'
         + body_html
@@ -424,7 +441,7 @@ def library(
     repo: str = "",
     category: str = "",
     collection: str = "",
-    p: int = Query(1, ge=1),
+    p: int | None = Query(None, ge=1),
 ):
     store, docs, _ = catalog()
     terms = q.casefold().split()
@@ -443,7 +460,8 @@ def library(
     hits.sort(key=lambda pair: (-pair[0], pair[1]["repo"], pair[1]["path"]))
     limit = 32
     pages = max(1, math.ceil(len(hits) / limit))
-    p = min(p, pages)
+    browsing = bool(q or repo or category or collection or p)
+    p = min(p or 1, pages)
     listing = []
     for _, d in hits[(p - 1) * limit : p * limit]:
         snippet = ""
@@ -473,15 +491,27 @@ def library(
         for i, label in ((p - 1, "← 上一页"), (p + 1, "下一页 →"))
         if 1 <= i <= pages
     )
+    active_filters = " / ".join(escape(v) for v in (repo, collection, category) if v)
     form = (
-        '<form action="/library"><label>在标题、路径和正文中搜索<input type="search" name="q" maxlength="160" value="'
+        '<form action="/library"><div class="search-row"><input type="search" name="q" maxlength="160" aria-label="搜索标题、路径和正文" value="'
         + escape(q, quote=True)
-        + '" placeholder="例如 MVCC、epoll、decorator"></label>'
+        + '" placeholder="搜索标题、路径和正文，例如 MVCC"><button name="p" value="1">检索</button></div>'
+        + "<details><summary>筛选条件"
+        + (" · " + active_filters if active_filters else "")
+        + '</summary><div class="filters">'
         + select("repo", "仓库", [r["repo"] for r in store["repos"]], repo)
         + select("collection", "归档批次", {"中文社区增补", "原始归档"}, collection)
         + select("category", "主题", {d["category"] for d in docs.values()}, category)
-        + "<button>查询</button></form>"
+        + "</div></details></form>"
     )
+    topics = ""
+    if not browsing:
+        counts = Counter(d["category"] for d in docs.values())
+        links = "".join(
+            f'<a href="/library?{urlencode({"category": title})}"><span>{escape(title)}</span><small>{count} 篇</small></a>'
+            for title, count in counts.most_common(9)
+        )
+        topics = '<section class="topic-list"><h2>按主题浏览</h2><div class="topics">' + links + "</div></section>"
     repos = "".join(
         "<li>"
         + escape(r["repo"] + " · 仓库提交 " + r["date"] + " · " + r["sha"][:12])
@@ -489,19 +519,21 @@ def library(
         for r in store["repos"]
     )
     return page(
-        "资料检索",
-        f"<h1>资料检索</h1><p>已归档 {len(docs)} 份 Markdown 与 Notebook 教材，可按仓库、主题或关键词阅读。仓库快照日期与单篇修改日期请见覆盖页。</p>"
+        "全文检索",
+        '<h1>全文检索</h1>'
         + form
-        + '<details class="toc"><summary>来源版本</summary><ul>'
-        + repos
-        + '</ul></details><section class="card"><p class="meta">'
-        + f'找到 {len(hits)} 篇 · 第 {p} / {pages} 页</p><ul class="rows">'
+        + topics
+        + ('<details class="results" open>' if browsing else '<details class="results">')
+        + f'<summary>{"检索结果" if browsing else "浏览全部原文"} · {len(hits):,} 篇</summary>'
+        + f'<p class="meta">第 {p} / {pages} 页</p><ul class="rows">'
         + "".join(listing)
         + "</ul>"
         + ("" if hits else "<p>没有匹配的原文。可以更换关键词或调整筛选条件。</p>")
         + '<nav class="pager" aria-label="检索结果翻页">'
         + prev_next
-        + "</nav></section>",
+        + '</nav></details><details class="versions"><summary>归档来源与版本</summary><ul>'
+        + repos
+        + "</ul></details>",
         at_index=True,
     )
 
@@ -531,20 +563,22 @@ def document(doc_id: str):
         image_note += "。</p>"
     return page(
         d["title"],
-        '<p class="crumb"><a href="/library">← 返回资料索引</a></p><h1>'
-        + escape(d["title"])
-        + '</h1><p class="meta">'
+        '<div class="reader-layout"><aside class="reader-rail" aria-label="原文工具">'
+        + chapter_map(outline)
+        + '<details><summary>书签与小节讲解</summary><div id="reading-controls"></div></details>'
+        + '<details><summary>来源与版本</summary><p class="meta">'
         + escape(message + " · " + d["repo"] + " / " + d["path"])
-        + ' · <a href="'
+        + '</p><p><a href="'
         + escape(d["url"])
         + '">GitHub 固定版本</a> · <a href="/library/text/'
         + d["id"]
         + '">本地文件全文</a></p>'
         + image_note
-        + chapter_map(outline)
-        + '<div id="reading-controls"></div><article id="original-text">'
+        + '</details></aside><div class="reading-page"><h1>'
+        + escape(d["title"])
+        + '</h1><article id="original-text">'
         + article
-        + "</article>",
+        + "</article></div></div>",
         True,
     )
 
@@ -614,21 +648,21 @@ def course_source(source_id: str):
     article = render_document(original, text, outline=outline)
     return page(
         version["title"],
-        '<p class="crumb"><a href="/library">← 返回资料检索</a></p><h1>'
-        + escape(version["title"])
-        + '</h1><p class="meta">课程引用版本 · 文件提交日期 '
+        '<div class="reader-layout"><aside class="reader-rail" aria-label="原文工具">'
+        + chapter_map(outline)
+        + '<details><summary>课程引用版本</summary><p class="meta">文件提交日期 '
         + escape(version["date"])
         + " · "
         + escape(version["repo"] + " / " + version["path"])
         + '</p><p><a href="'
         + doc_url(doc)
-        + '">同一文件的资料库快照</a>　<a href="'
+        + '">资料库快照</a> · <a href="'
         + escape(version["url"])
-        + '">GitHub 固定版本</a></p>'
-        + chapter_map(outline)
-        + '<article id="original-text">'
+        + '">GitHub 固定版本</a></p></details></aside><div class="reading-page"><h1>'
+        + escape(version["title"])
+        + '</h1><article id="original-text">'
         + article
-        + "</article>",
+        + "</article></div></div>",
     )
 
 

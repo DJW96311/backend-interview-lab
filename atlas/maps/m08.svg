@@ -365,16 +365,16 @@ The Atlas 3D view includes the unmodified minified build of
 License. It is embedded in the analysis page and runs only when Atlas 3D is
 opened. The complete license is preserved in
 `modules/code-analysis/overlay/vendor/THREE-LICENSE.txt` in the packaged Skill.
-Derived SVG: course navigation, e-paper palette, original tree geometry.
-</metadata><style>.atlas-map {background:#f5f3ea}
-.atlas-edge {fill:none;stroke:#555750;stroke-width:1.45;stroke-linejoin:round}
-.atlas-map text {font-family:"Public Sans","Microsoft YaHei","PingFang SC",system-ui,sans-serif;fill:#20211e}
-.atlas-box {fill:#f5f3ea;stroke:#555750;stroke-width:1.25}
-.atlas-branch .atlas-box {fill:#e6e4da}
-.atlas-root .atlas-box {fill:#20211e;stroke:#20211e}
-.atlas-root text {fill:#f5f3ea}
-.atlas-map .atlas-detail {fill:#555750}
+Derived SVG: course navigation, study palette, original tree geometry.
+</metadata><style>.atlas-map {background:#f6f8fc}
+.atlas-edge {fill:none;stroke:#879ab3;stroke-width:1.45;stroke-linejoin:round}
+.atlas-map text {font-family:Inter,"Microsoft YaHei","PingFang SC",system-ui,sans-serif;fill:#1d2a44}
+.atlas-box {fill:#fff;stroke:#a5b4ce;stroke-width:1.25;rx:6px}
+.atlas-branch .atlas-box {fill:#e6f3f2;stroke:#81aeac}
+.atlas-root .atlas-box {fill:#404fa9;stroke:#3647aa}
+.atlas-root text {fill:#fff}
+.atlas-map .atlas-detail {fill:#52647a}
 .atlas-link {cursor:pointer}
-.atlas-link:hover .atlas-box,.atlas-link:focus-visible .atlas-box {fill:#e6e4da;stroke:#20211e;stroke-width:3}
+.atlas-link:hover .atlas-box,.atlas-link:focus-visible .atlas-box {fill:#edf0ff;stroke:#414db0;stroke-width:3}
 .atlas-link:focus-visible {outline:none}
 .atlas-link:focus-visible text {text-decoration:underline}</style><path class="atlas-edge" aria-hidden="true" d="M 247 230.5 L 253 230.5 Q 259 230.5 259 224.5 L 259 90.5 Q 259 84.5 265 84.5 L 271 84.5" data-edge-from="m08" data-edge-to="m08-01" /><path class="atlas-edge" aria-hidden="true" d="M 247 230.5 L 253 230.5 Q 259 230.5 259 224.5 L 259 163.5 Q 259 157.5 265 157.5 L 271 157.5" data-edge-from="m08" data-edge-to="m08-02" /><path class="atlas-edge" aria-hidden="true" d="M 247 231 L 271 231" data-edge-from="m08" data-edge-to="m08-03" /><path class="atlas-edge" aria-hidden="true" d="M 247 230.5 L 253 230.5 Q 259 230.5 259 236.5 L 259 297.5 Q 259 303.5 265 303.5 L 271 303.5" data-edge-from="m08" data-edge-to="m08-04" /><path class="atlas-edge" aria-hidden="true" d="M 247 230.5 L 253 230.5 Q 259 230.5 259 236.5 L 259 370.5 Q 259 376.5 265 376.5 L 271 376.5" data-edge-from="m08" data-edge-to="m08-05" /><g class="atlas-root" data-node-id="m08"><title>MySQL 索引与并发事务</title><rect class="atlas-box" x="32" y="210" width="215" height="41" /><text x="139.5" font-size="14.5" font-weight="700" text-anchor="middle"><tspan x="139.5" y="234.5">MySQL 索引与并发事务</tspan></text></g><a class="atlas-leaf atlas-link" data-node-id="m08-01" href="/#concepts/m08-01" target="_top" tabindex="0" data-atlas-id="m08-01" aria-label="打开B+ 树与回表"><title>B+ 树与回表</title><rect x="271" y="62.5" width="179" height="44" fill="transparent" /><rect class="atlas-box" x="271" y="64" width="179" height="41" /><text x="360.5" font-size="13" font-weight="560" text-anchor="middle"><tspan x="360.5" y="88.5">B+ 树与回表</tspan></text></a><a class="atlas-leaf atlas-link" data-node-id="m08-02" href="/#concepts/m08-02" target="_top" tabindex="0" data-atlas-id="m08-02" aria-label="打开联合索引与 EXPLAIN"><title>联合索引与 EXPLAIN</title><rect x="271" y="135.5" width="179" height="44" fill="transparent" /><rect class="atlas-box" x="271" y="137" width="179" height="41" /><text x="360.5" font-size="13" font-weight="560" text-anchor="middle"><tspan x="360.5" y="161.5">联合索引与 EXPLAIN</tspan></text></a><a class="atlas-leaf atlas-link" data-node-id="m08-03" href="/#concepts/m08-03" target="_top" tabindex="0" data-atlas-id="m08-03" aria-label="打开隔离级别与 MVCC"><title>隔离级别与 MVCC</title><rect x="271" y="208.5" width="179" height="44" fill="transparent" /><rect class="atlas-box" x="271" y="210" width="179" height="41" /><text x="360.5" font-size="13" font-weight="560" text-anchor="middle"><tspan x="360.5" y="234.5">隔离级别与 MVCC</tspan></text></a><a class="atlas-leaf atlas-link" data-node-id="m08-04" href="/#concepts/m08-04" target="_top" tabindex="0" data-atlas-id="m08-04" aria-label="打开条件更新与行锁"><title>条件更新与行锁</title><rect x="271" y="281.5" width="179" height="44" fill="transparent" /><rect class="atlas-box" x="271" y="283" width="179" height="41" /><text x="360.5" font-size="13" font-weight="560" text-anchor="middle"><tspan x="360.5" y="307.5">条件更新与行锁</tspan></text></a><a class="atlas-leaf atlas-link" data-node-id="m08-05" href="/#concepts/m08-05" target="_top" tabindex="0" data-atlas-id="m08-05" aria-label="打开死锁与安全重试"><title>死锁与安全重试</title><rect x="271" y="354.5" width="179" height="44" fill="transparent" /><rect class="atlas-box" x="271" y="356" width="179" height="41" /><text x="360.5" font-size="13" font-weight="560" text-anchor="middle"><tspan x="360.5" y="380.5">死锁与安全重试</tspan></text></a></svg>

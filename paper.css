@@ -1,26 +1,26 @@
 :root {
   color-scheme: light;
-  --e-ink-text: #20211e;
-  --e-ink-paper: #f5f3ea;
-  --e-ink-muted: #555750;
-  --e-ink-rule: #bab9b0;
-  --e-ink-panel: #e6e4da;
-  --paper: var(--e-ink-paper);
-  --ink: var(--e-ink-text);
-  --muted: var(--e-ink-muted);
-  --line: var(--e-ink-rule);
-  --panel: var(--e-ink-panel);
-  --strong-line: var(--muted);
-  --hover: var(--panel);
-  --font-ui: "Public Sans", Inter, system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
-  --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --ink: #17233e;
+  --muted: #52627a;
+  --line: #d5deeb;
+  --canvas: #f4f6fb;
+  --surface: #ffffff;
+  --paper: var(--surface);
+  --panel: #edf1f8;
+  --accent: #4743bd;
+  --tint: #eeedff;
+  --teal: #007d74;
+  --strong-line: #929fb4;
+  --hover: #e8ecfa;
+  --font-ui: Inter, "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, "Microsoft YaHei UI", monospace;
   --text-display: 36px;
-  --text-heading: 28px;
+  --text-heading: 26px;
   --text-subheading: 20px;
   --text-body: 16px;
   --text-body-compact: 13px;
   --text-label: 12px;
-  --page-width: 1120px;
+  --page-width: 1320px;
   --reading-width: 38rem;
   --section-gap: 40px;
   --card-padding: 20px;
@@ -30,7 +30,7 @@
   color: var(--ink);
 }
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); }
+body { margin: 0; background: var(--canvas); color: var(--ink); }
 :where(h1,h2,h3,h4,h5,h6,p,dd) { overflow-wrap: anywhere; }
 :where(h1,h2,h3,h4,h5,h6) { font-family: var(--font-ui); font-weight: 600; }
 :where(h1) { font-size: var(--text-display); line-height: 1.2; letter-spacing: -.02em; }
@@ -39,7 +39,7 @@ body { margin: 0; background: var(--paper); color: var(--ink); }
 :where(p,blockquote) { max-width: var(--reading-width); text-wrap: pretty; }
 :where(small) { font-size: var(--text-body-compact); }
 :where(a) { color: var(--ink); text-underline-offset: .18em; text-decoration-thickness: 1px; }
-:where(button,input,select,textarea) { font: inherit; color: inherit; border-radius: 0; }
+:where(button,input,select,textarea) { font: inherit; color: inherit; border-radius: 8px; }
 :where(button,select,textarea,input:not([type="checkbox"],[type="radio"],[type="hidden"]),summary) { min-height: 44px; }
 :where(button,a,select,summary) { touch-action: manipulation; }
 :where(button,summary) { cursor: pointer; }
@@ -50,7 +50,7 @@ body { margin: 0; background: var(--paper); color: var(--ink); }
 :where(button:enabled):hover { background: var(--panel); }
 :where(button:enabled):active { background: var(--line); }
 :where(button,input,select,textarea):disabled { opacity: .6; cursor: default; }
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 :where(input,textarea,select) {
   min-width: 0; background: var(--paper); border: 1px solid var(--strong-line); padding: 8px 12px;
 }
@@ -59,7 +59,11 @@ body { margin: 0; background: var(--paper); color: var(--ink); }
 :where(img) { max-width: 100%; }
 :where(pre,code,kbd,samp,time,.mono) { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .paper-column { width: min(calc(100% - 2 * var(--gutter)), var(--page-width)); margin-inline: auto; }
-.paper-top { border-bottom: 1px solid var(--line); }
+.paper-top { background: var(--surface); border-bottom: 1px solid var(--line); }
+main.paper-column { --page-width: 1140px; }
+.paper-column :is(.preferences,.resources,.filter-panel,.category-map,.cover-stats) { background: var(--surface); border-radius: 14px; }
+.paper-column .category-bars button[aria-pressed="true"] { color: var(--accent); background: var(--tint); }
+.paper-column .category-bars meter::-webkit-meter-optimum-value { background: var(--accent); }
 .paper-nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 20px; min-height: 64px; padding: 8px 0; font-size: 14px; }
 .paper-nav :is(.brand,strong) { font: 600 20px/1.35 var(--font-ui); }
 .paper-nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }

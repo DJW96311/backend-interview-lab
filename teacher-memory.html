@@ -1,27 +1,27 @@
 <!doctype html>
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f5f3ea"><title>老师的学习记忆 · 栈间</title><link rel="stylesheet" href="/paper.css">
+<meta name="theme-color" content="#f4f6fb"><title>学习记忆 · 栈间</title><link rel="stylesheet" href="/paper.css?v=studio2">
 <style>
-main { padding-block: 40px 64px; }
-main > header { display: grid; align-items: start; grid-template-columns: minmax(16rem,.9fr) minmax(0,1.5fr); gap: 24px; margin-bottom: 32px; }
+main { padding-block: 36px 64px; }
+main > header { margin-bottom: 22px; }
 header :is(h1,p),section h2 { margin: 0; }
-.memory-grid { display: grid; grid-template-columns: minmax(16rem,.9fr) minmax(0,1.5fr); grid-template-areas: "prefs episodes" "resources episodes"; align-items: start; gap: 24px; }
-.preferences,.resources { min-width: 0; padding: 20px; border: 1px solid var(--line); }
-.preferences { grid-area: prefs; }
-.resources { grid-area: resources; background: var(--panel); }
-.episodes { grid-area: episodes; min-width: 0; border-top: 2px solid var(--ink); padding-top: 16px; }
+.memory-grid { display: grid; grid-template-columns: minmax(0,1.55fr) minmax(18rem,1fr); align-items: start; gap: 20px; }
+.memory-side { display: grid; min-width: 0; gap: 16px; }
+.preferences,.resources,.episodes { min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.episodes .paper-callout { margin-top: 16px; padding: 0; border-bottom: 0; }
+.episodes .paper-callout summary { min-height: 44px; padding-block: 10px; font-weight: 500; color: var(--muted); }
 section h2 { margin-bottom: 12px; }
 .preferences h2,.resources h2 { font: 600 20px/1.35 var(--font-ui); }
 .preferences p,.episodes > p,.resources p { margin: 0 0 16px; }
 form { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin: 16px 0 8px; }
 form label { flex: 0 0 100%; font-size: 13px; font-weight: 600; }
 select { flex: 1 1 180px; min-width: 0; max-width: 100%; }
-form button { color: var(--paper); background: var(--ink); border-color: var(--ink); }
-form button:enabled:hover { color: var(--ink); background: var(--panel); }
+form button { color: white; background: var(--accent); border-color: var(--accent); }
+form button:enabled:hover { text-decoration: underline; }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
 .episodes article { border-top: 1px solid var(--line); padding: 16px 0; }
-.episodes article.current { padding-inline: 16px; border-inline-start: 3px solid var(--ink); background: var(--panel); }
+.episodes article.current { padding-inline: 16px; border-inline-start: 3px solid var(--accent); background: var(--tint); }
 .episodes h3 { margin: 8px 0; }
 .event-trail { list-style: none; margin: 12px 0; padding: 0; }
 .event-trail li { position: relative; padding-inline-start: 24px; overflow-wrap: anywhere; }
@@ -29,39 +29,41 @@ form button:enabled:hover { color: var(--ink); background: var(--panel); }
 .event-trail li:first-child::before { top: 22px; }
 .event-trail li:last-child::before { bottom: auto; height: 22px; }
 .event-trail li:only-child::before { display: none; }
-.event-trail li::after { content: ""; position: absolute; top: 18px; inset-inline-start: 0; width: 9px; height: 9px; background: var(--paper); border: 1px solid var(--ink); }
-.event-trail li:last-child::after { background: var(--ink); }
+.event-trail li::after { content: ""; position: absolute; top: 18px; inset-inline-start: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--surface); border: 2px solid var(--teal); }
+.event-trail li:last-child::after { background: var(--teal); }
 .event-trail summary { padding-block: 10px; min-height: 44px; font-weight: 600; }
 .event-trail p { margin: 0; padding-block: 0 12px; }
 .episode-date { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-small,.episode-date { font-size: 13px; color: var(--muted); }
+small,.episode-date { font-size: 14px; color: var(--muted); }
 #feedback:empty { margin: 0; }
 #feedback:not(:empty) { margin: 12px 0 0; padding-inline-start: 12px; border-inline-start: 2px solid var(--ink); }
 #reason a,.actions a,.resources a { display: inline-flex; min-height: 44px; align-items: center; }
 #reason a { margin-inline-end: 12px; }
-#totals { margin: 12px 0; }
-#totals > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-block: 8px; border-bottom: 1px solid var(--line); }
-#totals dt { font-size: 13px; color: var(--muted); }
-#totals dd { margin: 0; font: 600 16px/1.35 var(--mono); font-variant-numeric: tabular-nums; }
-#index-status { font-size: 13px; }
+#totals { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 12px 0 16px; }
+#totals > div { padding: 8px; background: var(--canvas); border-radius: 8px; }
+#totals dt { font-size: 14px; color: var(--muted); }
+#totals dd { margin: 4px 0 0; font: 650 17px/1.4 var(--font-ui); font-variant-numeric: tabular-nums; }
+#index-status { font-size: 14px; }
+#timeline .empty-memory { padding: 18px; background: var(--canvas); border-radius: 8px; }
+#timeline .empty-memory p { margin: 0; }
+#timeline .empty-memory a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); }
 #index-status::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-inline-end: 8px; border: 1px solid var(--ink); }
 #index-status[data-state="ready"]::before { background: var(--ink); }
 #index-status[data-state="warning"]::before { transform: rotate(45deg); border: 2px solid var(--ink); }
 @media(max-width: 720px) {
   main { padding-top: 24px; }
-  main > header,.memory-grid { grid-template-columns: minmax(0,1fr); }
-  main > header { gap: 12px; margin-bottom: 24px; }
-  .memory-grid { grid-template-areas: "prefs" "episodes" "resources"; }
+  .memory-grid { grid-template-columns: minmax(0,1fr); }
   .preferences,.resources { padding: 16px; }
 }
-</style><script defer src="/teacher-memory.js"></script></head>
+</style><script defer src="/teacher-memory.js?v=studio2"></script></head>
 <body><div class="paper-top"><nav class="paper-column paper-nav" aria-label="返回学习"><a href="/"><strong>栈间</strong> / 学习台</a><a href="/#settings">学习设置</a></nav></div><main class="paper-column">
-<header><h1>老师的学习记忆</h1><p>查看老师从哪次学习得到线索，也可以告诉它，下一课怎样讲更适合你。</p></header>
-<div class="memory-grid"><section class="preferences" aria-labelledby="habit"><h2 id="habit">下一课怎么讲</h2><p id="reason" aria-live="polite">正在读取本机教学偏好…</p>
+<header><h1>学习记忆</h1></header>
+<div class="memory-grid">
+<section class="episodes" aria-labelledby="episodes"><h2 id="episodes">学习经历</h2><div id="timeline" aria-busy="true">正在读取学习经历…</div><div id="pagination" class="actions"></div><details class="paper-callout"><summary>忘记经历后的变化</summary><p>老师会停止检索这段经历，助教会从下一轮重新积累对话上下文。原始作答仍可查看，复习日期仍按正式评分计算。</p></details></section>
+<div class="memory-side"><section class="preferences" aria-labelledby="habit"><h2 id="habit">下一课怎么讲</h2><p id="reason" aria-live="polite">正在读取教学偏好…</p>
 <form id="preference"><label for="choice">我希望老师</label><select id="choice">
 <option value="auto">根据近期学习情况安排</option><option value="predict">先让我猜，再讲原因</option>
 <option value="diagram">先看图解，再分步推演</option><option value="hint">预测时先给我一条线索</option></select>
-<button type="submit" disabled>保存偏好</button></form><small>重新选择「根据近期学习情况安排」会清除当前推断，从之后的学习重新观察。</small><p id="feedback" role="status" aria-live="polite"></p></section>
-<section class="episodes" aria-labelledby="episodes"><h2 id="episodes">学习经历</h2><p>每段按日期和课程归集。沿线从上往下读，可展开最近十条记录查看当时的内容。</p><details class="paper-callout"><summary>忘记一段经历会怎样？</summary><p>老师会停止检索这段经历，助教也会从下一轮重新积累对话上下文。你仍可查看原始作答，复习日期继续按正式评分计算。</p></details><div id="timeline" aria-busy="true">正在读取学习经历…</div><div id="pagination" class="actions"></div></section>
-<section class="resources" aria-labelledby="library"><h2 id="library">老师能查哪些资料</h2><dl id="totals"></dl><p id="index-status" role="status">正在读取索引状态…</p><a href="/library">浏览本地原文 →</a></section></div>
+<button type="submit" disabled>保存偏好</button></form><small>恢复自动安排会清除当前推断，老师会重新观察。</small><p id="feedback" role="status" aria-live="polite"></p></section>
+<section class="resources" aria-labelledby="library"><h2 id="library">可检索资料</h2><dl id="totals"></dl><p id="index-status" role="status">正在读取索引状态…</p><a href="/library">浏览原文 →</a></section></div></div>
 </main></body></html>

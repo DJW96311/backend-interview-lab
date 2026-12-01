@@ -3,41 +3,45 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f5f3ea"><title>实战工坊 · 栈间</title>
-    <link rel="stylesheet" href="/paper.css">
+    <meta name="theme-color" content="#f4f6fb"><title>实战工坊 · 栈间</title>
+    <link rel="stylesheet" href="/paper.css?v=studio2">
     <style>
-      main { padding-block: 40px 64px; }
-      .hero { display: grid; grid-template-columns: minmax(16rem,.9fr) minmax(0,1.5fr); align-items: start; gap: 24px; }
-      .hero h1,.hero p { margin: 0; }
+      main { padding-block: 36px 64px; }
+      .hero h1 { margin: 0; }
       .tabs,.actions { display: flex; align-items: stretch; flex-wrap: wrap; gap: 8px; }
-      .tabs { margin: 32px 0 20px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-      .tabs button { padding-inline: 12px; }
-      .tabs [aria-pressed="true"] { background: var(--panel); color: var(--ink); border: 2px solid var(--ink); }
-      .tabs [aria-pressed="true"]::before { content: "当前"; font: 600 12px/1.4 var(--font-ui); margin-inline-end: 8px; }
+      .tabs { margin: 18px 0 20px; border-bottom: 1px solid var(--line); }
+      .tabs button { padding-inline: 16px; background: transparent; border: 0; border-bottom: 3px solid transparent; border-radius: 0; font-size: 16px; }
+      .tabs [aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
       .actions { margin: 16px 0 0; }
-      button.primary { color: var(--paper); background: var(--ink); border: 1px solid var(--ink); padding: 8px 20px; }
-      button.primary:enabled:hover { background: var(--panel); color: var(--ink); }
-      .panel { padding: 20px; border: 1px solid var(--line); }
+      button.primary { color: white; background: var(--accent); border-color: var(--accent); padding: 8px 20px; }
+      button.primary:enabled:hover { text-decoration: underline; }
+      .panel { padding: clamp(18px,2vw,28px); border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
       .panel + .panel { margin-top: var(--section-gap); }
-      h2 { margin: 0 0 16px; }
+      h2 { margin: 0 0 8px; }
+      .task-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+      .task-head details { margin: 0; }
+      .task-head summary { color: var(--accent); font-weight: 600; }
+      .task-head select { display: block; max-width: 100%; width: 100%; }
+      .sql-grid { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); gap: 28px; align-items: start; }
+      .sql-grid > * { min-width: 0; }
       h3 { margin: 20px 0 8px; }
       details { margin: 12px 0; }
       summary { min-height: 44px; padding-block: 10px; }
       label { display: block; font-size: 14px; font-weight: 600; }
       select { max-width: 100%; }
       textarea { display: block; width: 100%; min-height: 140px; padding: 12px 16px; margin-top: 8px; resize: vertical; }
-      .code { font: 14px/1.55 var(--mono); }
+      .code { min-height: 205px; background: var(--canvas); font: 16px/1.65 var(--mono); }
       pre { padding: 16px; background: var(--panel); white-space: pre-wrap; overflow-wrap: anywhere; }
       .scroll { max-width: 100%; overflow-x: auto; }
-      .seed-map { margin: 16px 0; padding: 16px; border: 1px solid var(--line); }
+      .seed-map { margin: 0; padding: 16px; background: var(--canvas); border: 1px solid var(--line); border-radius: 10px; }
       .seed-map figcaption { font-size: 20px; font-weight: 600; }
       .seed-map > p { margin: 4px 0 12px; }
       .seed-branch { margin: 0; border-top: 1px solid var(--line); }
       .seed-branch small { display: inline-block; margin-inline-start: 8px; color: var(--muted); font-family: var(--mono); }
       .seed-branch ul { list-style: none; padding: 0; margin: 0 0 12px 8px; }
-      .seed-branch li { position: relative; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding: 5px 0 5px 20px; border-inline-start: 1px solid var(--line); }
-      .seed-branch li::before { content: ""; width: 12px; position: absolute; inset-inline-start: 0; top: 16px; border-top: 1px solid var(--line); }
-      .seed-branch li span,.seed-branch > p { color: var(--muted); font-size: 13px; }
+      .seed-branch li { position: relative; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding: 5px 0 5px 20px; border-inline-start: 2px solid var(--teal); }
+      .seed-branch li::before { content: ""; width: 12px; position: absolute; inset-inline-start: 0; top: 16px; border-top: 2px solid var(--teal); }
+      .seed-branch li span,.seed-branch > p { color: var(--muted); font-size: 14px; }
       .seed-branch > p { margin: 0 0 12px 20px; }
       table { width: 100%; border-collapse: collapse; font: 400 14px/1.45 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
       th,td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); }
@@ -47,11 +51,11 @@
       .item:last-child { padding-bottom: 0; }
       .notice,#error:not(:empty),#result:not(:empty) { border-inline-start: 3px solid var(--ink); padding: 8px 12px; margin: 12px 0; }
       #result .notice { padding: 0; margin: 0; border: none; }
-      .label,.muted { color: var(--muted); font-size: 13px; }
+      .label,.muted { color: var(--muted); font-size: 14px; }
       .label,.history-date { font-family: var(--mono); font-variant-numeric: tabular-nums; }
       @media(max-width: 720px) {
         main { padding-top: 24px; }
-        .hero { grid-template-columns: 1fr; gap: 12px; }
+        .sql-grid { grid-template-columns: minmax(0,1fr); gap: 12px; }
         .panel { padding: 16px; min-width: 0; }
       }
       @media(max-width: 480px) {
@@ -62,16 +66,13 @@
   </head>
   <body>
     <header class="paper-top">
-      <div class="paper-column paper-nav">
-        <span class="brand">栈间 / 实战工坊</span><a href="/">← 返回学习台</a>
-      </div>
+      <nav class="paper-column paper-nav" aria-label="学习导航">
+        <a href="/"><strong>栈间</strong> / 学习台</a><a href="/#path">课程路线</a>
+      </nav>
     </header>
     <main class="paper-column">
       <section class="hero">
         <h1>实战工坊</h1>
-        <p>
-          把口头回答落到一条能跑的 SQL、一份能复查的项目证据，再做三道闭卷题。
-        </p>
       </section>
       <nav class="tabs" aria-label="练习类别">
         <button data-tab="sql">SQL 练习</button
@@ -82,6 +83,6 @@
       <div id="error" role="alert"></div>
       <div id="content" aria-live="polite">正在读取本机练习记录…</div>
     </main>
-    <script src="/workshop.js" defer></script>
+    <script src="/workshop.js?v=studio2" defer></script>
   </body>
 </html>

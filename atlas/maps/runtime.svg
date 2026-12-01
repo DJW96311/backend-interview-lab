@@ -365,16 +365,16 @@ The Atlas 3D view includes the unmodified minified build of
 License. It is embedded in the analysis page and runs only when Atlas 3D is
 opened. The complete license is preserved in
 `modules/code-analysis/overlay/vendor/THREE-LICENSE.txt` in the packaged Skill.
-Derived SVG: course navigation, e-paper palette, original tree geometry.
-</metadata><style>.atlas-map {background:#f5f3ea}
-.atlas-edge {fill:none;stroke:#555750;stroke-width:1.45;stroke-linejoin:round}
-.atlas-map text {font-family:"Public Sans","Microsoft YaHei","PingFang SC",system-ui,sans-serif;fill:#20211e}
-.atlas-box {fill:#f5f3ea;stroke:#555750;stroke-width:1.25}
-.atlas-branch .atlas-box {fill:#e6e4da}
-.atlas-root .atlas-box {fill:#20211e;stroke:#20211e}
-.atlas-root text {fill:#f5f3ea}
-.atlas-map .atlas-detail {fill:#555750}
+Derived SVG: course navigation, study palette, original tree geometry.
+</metadata><style>.atlas-map {background:#f6f8fc}
+.atlas-edge {fill:none;stroke:#879ab3;stroke-width:1.45;stroke-linejoin:round}
+.atlas-map text {font-family:Inter,"Microsoft YaHei","PingFang SC",system-ui,sans-serif;fill:#1d2a44}
+.atlas-box {fill:#fff;stroke:#a5b4ce;stroke-width:1.25;rx:6px}
+.atlas-branch .atlas-box {fill:#e6f3f2;stroke:#81aeac}
+.atlas-root .atlas-box {fill:#404fa9;stroke:#3647aa}
+.atlas-root text {fill:#fff}
+.atlas-map .atlas-detail {fill:#52647a}
 .atlas-link {cursor:pointer}
-.atlas-link:hover .atlas-box,.atlas-link:focus-visible .atlas-box {fill:#e6e4da;stroke:#20211e;stroke-width:3}
+.atlas-link:hover .atlas-box,.atlas-link:focus-visible .atlas-box {fill:#edf0ff;stroke:#414db0;stroke-width:3}
 .atlas-link:focus-visible {outline:none}
 .atlas-link:focus-visible text {text-decoration:underline}</style><path class="atlas-edge" aria-hidden="true" d="M 192 230.5 L 198 230.5 Q 204 230.5 204 224.5 L 204 99.5 Q 204 93.5 210 93.5 L 216 93.5" data-edge-from="runtime" data-edge-to="m03" /><path class="atlas-edge" aria-hidden="true" d="M 192 230.5 L 198 230.5 Q 204 230.5 204 224.5 L 204 190.5 Q 204 184.5 210 184.5 L 216 184.5" data-edge-from="runtime" data-edge-to="infra-os" /><path class="atlas-edge" aria-hidden="true" d="M 192 230.5 L 198 230.5 Q 204 230.5 204 236.5 L 204 269.5 Q 204 275.5 210 275.5 L 216 275.5" data-edge-from="runtime" data-edge-to="m04" /><path class="atlas-edge" aria-hidden="true" d="M 192 230.5 L 198 230.5 Q 204 230.5 204 236.5 L 204 360.5 Q 204 366.5 210 366.5 L 216 366.5" data-edge-from="runtime" data-edge-to="app-parallel" /><g class="atlas-root" data-node-id="runtime"><title>操作系统与并发</title><rect class="atlas-box" x="32" y="210" width="160" height="41" /><text x="112" font-size="14.5" font-weight="700" text-anchor="middle"><tspan x="112" y="234.5">操作系统与并发</tspan></text></g><a class="atlas-leaf atlas-link" data-node-id="m03" href="/#concepts/m03" target="_top" tabindex="0" data-atlas-id="m03" aria-label="打开操作系统与 Linux"><title>操作系统与 Linux</title><rect class="atlas-box" x="216" y="64" width="211" height="59" /><text x="321.5" font-size="13" font-weight="560" text-anchor="middle"><tspan x="321.5" y="88.5">操作系统与 Linux</tspan></text><text x="321.5" font-size="11" text-anchor="middle" class="atlas-detail"><tspan x="321.5" y="107.5">5 节课</tspan></text></a><a class="atlas-leaf atlas-link" data-node-id="infra-os" href="/#concepts/infra-os" target="_top" tabindex="0" data-atlas-id="infra-os" aria-label="打开操作系统、Linux 与 I/O"><title>操作系统、Linux 与 I/O</title><rect class="atlas-box" x="216" y="155" width="211" height="59" /><text x="321.5" font-size="13" font-weight="560" text-anchor="middle"><tspan x="321.5" y="179.5">操作系统、Linux 与 I/O</tspan></text><text x="321.5" font-size="11" text-anchor="middle" class="atlas-detail"><tspan x="321.5" y="198.5">14 节课</tspan></text></a><a class="atlas-leaf atlas-link" data-node-id="m04" href="/#concepts/m04" target="_top" tabindex="0" data-atlas-id="m04" aria-label="打开并发与 asyncio"><title>并发与 asyncio</title><rect class="atlas-box" x="216" y="246" width="211" height="59" /><text x="321.5" font-size="13" font-weight="560" text-anchor="middle"><tspan x="321.5" y="270.5">并发与 asyncio</tspan></text><text x="321.5" font-size="11" text-anchor="middle" class="atlas-detail"><tspan x="321.5" y="289.5">5 节课</tspan></text></a><a class="atlas-leaf atlas-link" data-node-id="app-parallel" href="/#concepts/app-parallel" target="_top" tabindex="0" data-atlas-id="app-parallel" aria-label="打开并发、超时与执行资源"><title>并发、超时与执行资源</title><rect class="atlas-box" x="216" y="337" width="211" height="59" /><text x="321.5" font-size="13" font-weight="560" text-anchor="middle"><tspan x="321.5" y="361.5">并发、超时与执行资源</tspan></text><text x="321.5" font-size="11" text-anchor="middle" class="atlas-detail"><tspan x="321.5" y="380.5">6 节课</tspan></text></a></svg>

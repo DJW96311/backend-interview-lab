@@ -365,16 +365,16 @@ The Atlas 3D view includes the unmodified minified build of
 License. It is embedded in the analysis page and runs only when Atlas 3D is
 opened. The complete license is preserved in
 `modules/code-analysis/overlay/vendor/THREE-LICENSE.txt` in the packaged Skill.
-Derived SVG: course navigation, e-paper palette, original tree geometry.
-</metadata><style>.atlas-map {background:#f5f3ea}
-.atlas-edge {fill:none;stroke:#555750;stroke-width:1.45;stroke-linejoin:round}
-.atlas-map text {font-family:"Public Sans","Microsoft YaHei","PingFang SC",system-ui,sans-serif;fill:#20211e}
-.atlas-box {fill:#f5f3ea;stroke:#555750;stroke-width:1.25}
-.atlas-branch .atlas-box {fill:#e6e4da}
-.atlas-root .atlas-box {fill:#20211e;stroke:#20211e}
-.atlas-root text {fill:#f5f3ea}
-.atlas-map .atlas-detail {fill:#555750}
+Derived SVG: course navigation, study palette, original tree geometry.
+</metadata><style>.atlas-map {background:#f6f8fc}
+.atlas-edge {fill:none;stroke:#879ab3;stroke-width:1.45;stroke-linejoin:round}
+.atlas-map text {font-family:Inter,"Microsoft YaHei","PingFang SC",system-ui,sans-serif;fill:#1d2a44}
+.atlas-box {fill:#fff;stroke:#a5b4ce;stroke-width:1.25;rx:6px}
+.atlas-branch .atlas-box {fill:#e6f3f2;stroke:#81aeac}
+.atlas-root .atlas-box {fill:#404fa9;stroke:#3647aa}
+.atlas-root text {fill:#fff}
+.atlas-map .atlas-detail {fill:#52647a}
 .atlas-link {cursor:pointer}
-.atlas-link:hover .atlas-box,.atlas-link:focus-visible .atlas-box {fill:#e6e4da;stroke:#20211e;stroke-width:3}
+.atlas-link:hover .atlas-box,.atlas-link:focus-visible .atlas-box {fill:#edf0ff;stroke:#414db0;stroke-width:3}
 .atlas-link:focus-visible {outline:none}
 .atlas-link:focus-visible text {text-decoration:underline}</style><path class="atlas-edge" aria-hidden="true" d="M 173 184.5 L 179 184.5 Q 185 184.5 185 178.5 L 185 99.5 Q 185 93.5 191 93.5 L 197 93.5" data-edge-from="database" data-edge-to="m07" /><path class="atlas-edge" aria-hidden="true" d="M 173 185 L 197 185" data-edge-from="database" data-edge-to="m08" /><path class="atlas-edge" aria-hidden="true" d="M 173 184.5 L 179 184.5 Q 185 184.5 185 190.5 L 185 278 Q 185 284 191 284 L 197 284" data-edge-from="database" data-edge-to="infra-sql" /><g class="atlas-root" data-node-id="database"><title>数据库与事务</title><rect class="atlas-box" x="32" y="164" width="141" height="41" /><text x="102.5" font-size="14.5" font-weight="700" text-anchor="middle"><tspan x="102.5" y="188.5">数据库与事务</tspan></text></g><a class="atlas-leaf atlas-link" data-node-id="m07" href="/#concepts/m07" target="_top" tabindex="0" data-atlas-id="m07" aria-label="打开SQL 与关系建模"><title>SQL 与关系建模</title><rect class="atlas-box" x="197" y="64" width="194" height="59" /><text x="294" font-size="13" font-weight="560" text-anchor="middle"><tspan x="294" y="88.5">SQL 与关系建模</tspan></text><text x="294" font-size="11" text-anchor="middle" class="atlas-detail"><tspan x="294" y="107.5">5 节课</tspan></text></a><a class="atlas-leaf atlas-link" data-node-id="m08" href="/#concepts/m08" target="_top" tabindex="0" data-atlas-id="m08" aria-label="打开MySQL 索引与并发事务"><title>MySQL 索引与并发事务</title><rect class="atlas-box" x="197" y="155" width="194" height="59" /><text x="294" font-size="13" font-weight="560" text-anchor="middle"><tspan x="294" y="179.5">MySQL 索引与并发事务</tspan></text><text x="294" font-size="11" text-anchor="middle" class="atlas-detail"><tspan x="294" y="198.5">5 节课</tspan></text></a><a class="atlas-leaf atlas-link" data-node-id="infra-sql" href="/#concepts/infra-sql" target="_top" tabindex="0" data-atlas-id="infra-sql" aria-label="打开关系数据库、InnoDB 与数据恢复"><title>关系数据库、InnoDB 与数据恢复</title><rect class="atlas-box" x="197" y="246" width="194" height="76" /><text x="294" font-size="13" font-weight="560" text-anchor="middle"><tspan x="294" y="270.5">关系数据库、InnoDB</tspan><tspan x="294" y="287.5">与数据恢复</tspan></text><text x="294" font-size="11" text-anchor="middle" class="atlas-detail"><tspan x="294" y="306.5">16 节课</tspan></text></a></svg>

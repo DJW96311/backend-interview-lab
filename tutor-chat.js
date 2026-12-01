@@ -30,6 +30,14 @@
     transcript = $(".tutor-history"),
     editor = $("#tutor-question"),
     status = $(".tutor-status");
+  const navigationRail = matchMedia("(min-width: 721px)");
+  function placeLauncher() {
+    const slot = document.querySelector(navigationRail.matches ? ".side-bottom" : ".topbar");
+    if (navigationRail.matches) slot.prepend(launcher);
+    else slot.append(launcher);
+  }
+  navigationRail.addEventListener("change", placeLauncher);
+  placeLauncher();
   const compact = matchMedia("(max-width: 1239px)");
   let lesson = "",
     title = "",

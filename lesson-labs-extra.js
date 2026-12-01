@@ -21,20 +21,14 @@ window.extraLessonLab = (() => {
     ];
     const rows = keys.map(([name, expiry]) => {
       const remaining = expiry === null ? null : Math.max(0, expiry - second);
-      return [
-        name,
-        remaining === null ? "长期" : remaining + " 秒",
-        remaining === 0 ? "× 未命中" : "■ 可读",
-      ];
+      const meter = remaining === null
+        ? '<span class="ttl-persistent">无到期时间</span>'
+        : '<div class="measure-track" aria-hidden="true"><i style="width:' + (100 * remaining / 9) + '%"></i></div>';
+      return '<li><b>' + safe(name) + '</b>' + meter + '<span>' +
+        (remaining === null ? '长期' : remaining + ' 秒') + ' · ' + (remaining === 0 ? '未命中' : '可读') + '</span></li>';
     });
-    return (
-      table(
-        "从写入起第 " + second + " 秒 · 无淘汰、无续期",
-        ["键", "剩余时间", "此刻 GET"],
-        rows,
-        safe,
-      ) + "<p>到期后读取不到旧值，后台清理已占内存的时间可能更晚。</p>"
-    );
+    return '<p class="vis-annotation">写入后第 ' + second + ' 秒 · 剩余存活时间（无淘汰、无续期）</p>' +
+      '<ul class="ttl-rows">' + rows.join('') + '</ul><p>到期后读取不到旧值，后台清理已占内存的时间可能更晚。</p>';
   }
   function redelivery(index, safe) {
     const deliveries = index === 0 ? ["M7"] : ["M7", "M7"];
@@ -88,18 +82,11 @@ window.extraLessonLab = (() => {
       .sort(
         (a, b) => b.match.length - a.match.length || a.id.localeCompare(b.id),
       );
-    const rows = hits.map((h) => [
-      h.id + " · " + h.txt,
-      h.match.join("、") || "—",
-      h.match.length,
-    ]);
+    const rows = hits.map((h) => '<li><b>段落 ' + safe(h.id) + '</b><span>' + h.txt.split(" ").map((word) =>
+      h.match.includes(word) ? '<mark>' + safe(word) + '</mark>' : '<span>' + safe(word) + '</span>'
+    ).join(' ') + '</span><strong>' + h.match.length + ' 分</strong></li>');
     return (
-      table(
-        "微型词库 · 查询「" + terms.join(" ") + "」",
-        ["候选段与词项", "重合词", "得分"],
-        rows,
-        safe,
-      ) +
+      '<p class="vis-annotation">按查询「' + safe(terms.join(" ")) + '」的重合词数排列</p><ol class="rank-rows">' + rows.join('') + '</ol>' +
       "<p>" +
       (hits[0].match.length
         ? "本例只取第一名，带入回答的引用为段落 " + hits[0].id + "。"
@@ -107,7 +94,7 @@ window.extraLessonLab = (() => {
       " 每个重合词计 1 分，同分按段号排序。</p>"
     );
   }
-  function prefixSum(index, safe) {
+  function prefixSum(index) {
     const values = [3, 2, 5, 1],
       sums = [0];
     for (const v of values) sums.push(sums.at(-1) + v);
@@ -116,24 +103,13 @@ window.extraLessonLab = (() => {
       [1, 4],
       [2, 3],
     ][index];
-    const rows = [
-      [
-        "数组下标",
-        ...values.map(
-          (v, i) =>
-            String(i) + " · " + (i >= left && i < right ? "选中" : "略过"),
-        ),
-      ],
-      ["值", ...values],
-      ["到该项为止的总和", ...sums.slice(1)],
-    ];
+    const cells = values.map((v, i) => {
+      const selected = i >= left && i < right;
+      return '<li class="' + (selected ? 'in-window' : '') + '"><small>下标 ' + i + '</small><b>' + v +
+        '</b><span>' + (selected ? '选中' : '略过') + '</span><small>P[' + (i + 1) + '] = ' + sums[i + 1] + '</small></li>';
+    });
     return (
-      table(
-        "半开区间 [" + left + ", " + right + ") · 前缀起点 P[0] = 0",
-        ["位置", "第 1 项", "第 2 项", "第 3 项", "第 4 项"],
-        rows,
-        safe,
-      ) +
+      '<p class="vis-annotation">半开区间 [' + left + ', ' + right + ') · 前缀起点 P[0] = 0</p><ol class="window-chars prefix-cells">' + cells.join('') + '</ol>' +
       `<p class="vis-summary">区间和 = P[${right}] − P[${left}] = ${sums[right]} − ${sums[left]} = ${sums[right] - sums[left]}</p>`
     );
   }

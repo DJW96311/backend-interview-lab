@@ -365,16 +365,16 @@ The Atlas 3D view includes the unmodified minified build of
 License. It is embedded in the analysis page and runs only when Atlas 3D is
 opened. The complete license is preserved in
 `modules/code-analysis/overlay/vendor/THREE-LICENSE.txt` in the packaged Skill.
-Derived SVG: course navigation, e-paper palette, original tree geometry.
-</metadata><style>.atlas-map {background:#f5f3ea}
-.atlas-edge {fill:none;stroke:#555750;stroke-width:1.45;stroke-linejoin:round}
-.atlas-map text {font-family:"Public Sans","Microsoft YaHei","PingFang SC",system-ui,sans-serif;fill:#20211e}
-.atlas-box {fill:#f5f3ea;stroke:#555750;stroke-width:1.25}
-.atlas-branch .atlas-box {fill:#e6e4da}
-.atlas-root .atlas-box {fill:#20211e;stroke:#20211e}
-.atlas-root text {fill:#f5f3ea}
-.atlas-map .atlas-detail {fill:#555750}
+Derived SVG: course navigation, study palette, original tree geometry.
+</metadata><style>.atlas-map {background:#f6f8fc}
+.atlas-edge {fill:none;stroke:#879ab3;stroke-width:1.45;stroke-linejoin:round}
+.atlas-map text {font-family:Inter,"Microsoft YaHei","PingFang SC",system-ui,sans-serif;fill:#1d2a44}
+.atlas-box {fill:#fff;stroke:#a5b4ce;stroke-width:1.25;rx:6px}
+.atlas-branch .atlas-box {fill:#e6f3f2;stroke:#81aeac}
+.atlas-root .atlas-box {fill:#404fa9;stroke:#3647aa}
+.atlas-root text {fill:#fff}
+.atlas-map .atlas-detail {fill:#52647a}
 .atlas-link {cursor:pointer}
-.atlas-link:hover .atlas-box,.atlas-link:focus-visible .atlas-box {fill:#e6e4da;stroke:#20211e;stroke-width:3}
+.atlas-link:hover .atlas-box,.atlas-link:focus-visible .atlas-box {fill:#edf0ff;stroke:#414db0;stroke-width:3}
 .atlas-link:focus-visible {outline:none}
 .atlas-link:focus-visible text {text-decoration:underline}</style><path class="atlas-edge" aria-hidden="true" d="M 228 230.5 L 234 230.5 Q 240 230.5 240 224.5 L 240 90.5 Q 240 84.5 246 84.5 L 252 84.5" data-edge-from="m10" data-edge-to="m10-01" /><path class="atlas-edge" aria-hidden="true" d="M 228 230.5 L 234 230.5 Q 240 230.5 240 224.5 L 240 163.5 Q 240 157.5 246 157.5 L 252 157.5" data-edge-from="m10" data-edge-to="m10-02" /><path class="atlas-edge" aria-hidden="true" d="M 228 231 L 252 231" data-edge-from="m10" data-edge-to="m10-03" /><path class="atlas-edge" aria-hidden="true" d="M 228 230.5 L 234 230.5 Q 240 230.5 240 236.5 L 240 297.5 Q 240 303.5 246 303.5 L 252 303.5" data-edge-from="m10" data-edge-to="m10-04" /><path class="atlas-edge" aria-hidden="true" d="M 228 230.5 L 234 230.5 Q 240 230.5 240 236.5 L 240 370.5 Q 240 376.5 246 376.5 L 252 376.5" data-edge-from="m10" data-edge-to="m10-05" /><g class="atlas-root" data-node-id="m10"><title>消息队列与后台任务</title><rect class="atlas-box" x="32" y="210" width="196" height="41" /><text x="130" font-size="14.5" font-weight="700" text-anchor="middle"><tspan x="130" y="234.5">消息队列与后台任务</tspan></text></g><a class="atlas-leaf atlas-link" data-node-id="m10-01" href="/#concepts/m10-01" target="_top" tabindex="0" data-atlas-id="m10-01" aria-label="打开后台任务的边界"><title>后台任务的边界</title><rect x="252" y="62.5" width="146" height="44" fill="transparent" /><rect class="atlas-box" x="252" y="64" width="146" height="41" /><text x="325" font-size="13" font-weight="560" text-anchor="middle"><tspan x="325" y="88.5">后台任务的边界</tspan></text></a><a class="atlas-leaf atlas-link" data-node-id="m10-02" href="/#concepts/m10-02" target="_top" tabindex="0" data-atlas-id="m10-02" aria-label="打开确认与重复消费"><title>确认与重复消费</title><rect x="252" y="135.5" width="146" height="44" fill="transparent" /><rect class="atlas-box" x="252" y="137" width="146" height="41" /><text x="325" font-size="13" font-weight="560" text-anchor="middle"><tspan x="325" y="161.5">确认与重复消费</tspan></text></a><a class="atlas-leaf atlas-link" data-node-id="m10-03" href="/#concepts/m10-03" target="_top" tabindex="0" data-atlas-id="m10-03" aria-label="打开重试与死信"><title>重试与死信</title><rect x="252" y="208.5" width="146" height="44" fill="transparent" /><rect class="atlas-box" x="252" y="210" width="146" height="41" /><text x="325" font-size="13" font-weight="560" text-anchor="middle"><tspan x="325" y="234.5">重试与死信</tspan></text></a><a class="atlas-leaf atlas-link" data-node-id="m10-04" href="/#concepts/m10-04" target="_top" tabindex="0" data-atlas-id="m10-04" aria-label="打开事务发件箱"><title>事务发件箱</title><rect x="252" y="281.5" width="146" height="44" fill="transparent" /><rect class="atlas-box" x="252" y="283" width="146" height="41" /><text x="325" font-size="13" font-weight="560" text-anchor="middle"><tspan x="325" y="307.5">事务发件箱</tspan></text></a><a class="atlas-leaf atlas-link" data-node-id="m10-05" href="/#concepts/m10-05" target="_top" tabindex="0" data-atlas-id="m10-05" aria-label="打开分区与有序性"><title>分区与有序性</title><rect x="252" y="354.5" width="146" height="44" fill="transparent" /><rect class="atlas-box" x="252" y="356" width="146" height="41" /><text x="325" font-size="13" font-weight="560" text-anchor="middle"><tspan x="325" y="380.5">分区与有序性</tspan></text></a></svg>

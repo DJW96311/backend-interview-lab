@@ -79,9 +79,13 @@ class LibraryStudyTests(unittest.TestCase):
                 self.assertGreaterEqual(source["stars"], 6000)
         css = self.client.get("/paper.css")
         self.assertEqual(css.status_code, 200)
-        self.assertIn("--e-ink-paper: #f5f3ea", css.text)
+        for shared_color in ("--canvas:", "--surface:", "--ink:", "--accent:"):
+            self.assertIn(shared_color, css.text)
+        self.assertEqual(css.headers["cache-control"], "no-cache")
         for path in ("/", "/coverage", "/workshop", "/library"):
-            self.assertIn('href="/paper.css"', self.client.get(path).text)
+            page = self.client.get(path)
+            self.assertRegex(page.text, r'href="/paper\.css(?:\?[^"]*)?"')
+            self.assertEqual(page.headers["cache-control"], "no-cache")
 
     def test_section_guides_use_selected_source_and_reuse_cache(self):
         doc = next(

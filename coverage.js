@@ -70,10 +70,10 @@ function overview(scope) {
     ["added", "changed"].includes(x.window),
   ).length;
   $("stats").innerHTML = [
-    [scope.length, "份", "所选资料集文档"],
+    [scope.length, "份", "资料集原文"],
     [recent, "份", "近一年新增或有变"],
-    [lessonCount, "节", "全站可练习课时"],
-    [complete, "份", "资料集内已读完"],
+    [lessonCount, "节", "全站可练课时"],
+    [complete, "份", "资料集已读完"],
   ]
     .map(([n, unit, label]) => `<div><b>${n.toLocaleString("zh-CN")}<span class="unit">${unit}</span></b><span>${label}</span></div>`)
     .join("");
@@ -112,7 +112,7 @@ function categoryChart(documents, selected) {
       <span>${esc(name)}</span><meter min="0" max="${maximum}" value="${count}" aria-hidden="true"></meter><small>${count} 份</small></button>`
   );
   $("category-scale").textContent = entries.length
-    ? `按其余筛选条件共 ${entries.length} 个主题、${documents.length} 份原文。点主题查看原文，再点一次恢复全部主题。`
+    ? `${entries.length} 个主题 · ${documents.length.toLocaleString("zh-CN")} 份原文`
     : "当前筛选条件下没有原文。";
   $("top-categories").innerHTML = bars.slice(0, 6).join("");
   $("other-categories").innerHTML = bars.slice(6).join("");
@@ -144,6 +144,8 @@ function render() {
     (d) => !$("collection").value || $("collection").value === d.collection,
   );
   const currentReading = overview(scope);
+  const active = filters.filter((id) => id !== "query" && $(id).value);
+  $("active-filters").textContent = active.length ? " · " + active.map(id => $(id).selectedOptions[0].text).join(" / ") : "";
   const candidates = scope.filter(
     (d) =>
       (!$("language").value || d.language === $("language").value) &&
@@ -190,17 +192,20 @@ function render() {
           .join("");
         const progress = phase(d.id);
         const isCurrent = d.id === currentReading;
-        const status = isCurrent ? "当前阅读" : {new: "未保存进度", reading: "阅读中", done: "已读完"}[progress];
+        const status = isCurrent ? "当前阅读" : {new: "", reading: "阅读中", done: "已读完"}[progress];
         return (
-          '<article class="doc-row' + (isCurrent ? ' current' : '') + '"><span class="doc-status ' + progress + '">' + status + '</span><h3><a href="' +
+          '<article class="doc-row' + (isCurrent ? ' current' : '') + '"><h3><a href="' +
           locationFor(d, records[d.id]?.section) +
           '">' +
           esc(d.title) +
-          '</a></h3><div class="doc-meta">' +
+          '</a></h3><div class="doc-meta">' + (status ? '<span class="doc-status">' + status + '</span> · ' : '') +
           [
             d.repo,
             languageNames[d.language],
             d.category,
+          ].map(esc).join(" · ") +
+          '</div><details><summary>文件信息' + (d.lessons.length ? '与关联课堂' : '') + '</summary><div class="doc-meta">' +
+          [
             d.local_navigation ? "含本地章节导航" : "",
             d.duplicate_of ? "上游同文路径" : "",
             statusName[d.window],
@@ -212,6 +217,8 @@ function render() {
           '</div><div class="doc-meta doc-path">' +
           esc(d.path) +
           "</div>" +
+          (lessonLinks ? '<div class="doc-links">' + lessonLinks + "</div>" : "") +
+          "</details>" +
           (matching.length
             ? '<div class="doc-links">匹配小节　' +
               matching
@@ -225,13 +232,6 @@ function render() {
                 )
                 .join("") +
               "</div>"
-            : "") +
-          (lessonLinks
-            ? "<details><summary>关联课堂（" +
-              d.lessons.length +
-              '）</summary><div class="doc-links">' +
-              lessonLinks +
-              "</div></details>"
             : "") +
           "</article>"
         );
@@ -260,12 +260,12 @@ async function load() {
 $("prev").onclick = () => {
   page--;
   render();
-  $("query").scrollIntoView();
+  $("count").focus();
 };
 $("next").onclick = () => {
   page++;
   render();
-  $("query").scrollIntoView();
+  $("count").focus();
 };
 for (const id of filters)
   $(id).addEventListener(id === "query" ? "input" : "change", () => {

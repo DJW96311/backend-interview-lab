@@ -35,6 +35,6 @@ uv run --offline python atlas/build.py --check
 
 工具放在其他目录时可追加 `--archify <解包后含有 SKILL.md 的目录>`。只更新一张图可追加 `--only infra-sql`。Chrome 位于非标准路径时设置环境变量 `ARCHIFY_CHROME` 指向可执行文件。
 
-生成器先运行官方 `finalize tree <源文件> <输出.html> --quality showcase --json`。只有 validate、deliver、check、browser-check 四道门禁都通过后，才调用 `bin/export-svg.mjs` 导出浅色 SVG。HTML、验收回执和原始导出保存在构建临时目录。发布 SVG 保留官方节点位置、文字换行、边线路径以及完整软件许可通知，添加课程地址、键盘焦点和电子纸配色。每张 SVG 的 `data-html-gates` 记录已通过的原始 HTML 门禁。
+生成器先运行官方 `finalize tree <源文件> <输出.html> --quality showcase --json`。只有 validate、deliver、check、browser-check 四道门禁都通过后，才调用 `bin/export-svg.mjs` 导出浅色 SVG。HTML、验收回执和原始导出保存在构建临时目录。发布 SVG 保留官方节点位置、文字换行、边线路径以及完整软件许可通知，添加课程地址、键盘焦点和与课程地图一致的配色。每张 SVG 的 `data-html-gates` 记录已通过的原始 HTML 门禁。
 
 Archify 的版权和许可见 [上游许可证](https://github.com/tt-a1i/archify/blob/v3.3.0/LICENSE)。每张图的 `metadata` 含有上游软件、历史 MIT 和第三方许可通知。

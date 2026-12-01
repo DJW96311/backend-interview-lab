@@ -110,36 +110,12 @@ window.createLessonReader = function ({
 
   const demos = {
     "m01-01": {
-      title: "两张标签，一个列表",
+      title: "跟踪 a 和 b 指向的列表",
       states: [
-        [
-          "a = [1]",
-          "a → 列表 A",
-          "尚未绑定 b",
-          "列表 A　[1]",
-          "创建列表对象 A，把名字 a 贴在它上面。",
-        ],
-        [
-          "b = a",
-          "a → 列表 A",
-          "b → 列表 A",
-          "列表 A　[1]",
-          "赋值只建立另一个名字与 A 的联系。这时 a is b 为 True。",
-        ],
-        [
-          "b.append(2)",
-          "a → 列表 A",
-          "b → 列表 A",
-          "列表 A　[1, 2]",
-          "就地修改 A。从 a 或 b 读取都得到 [1, 2]。",
-        ],
-        [
-          "b = [9]",
-          "a → 列表 A",
-          "b → 新列表 B",
-          "A　[1, 2]　/　B　[9]",
-          "给 b 重新绑定新列表。原来的 A 仍由 a 指向。",
-        ],
+        ["a = ['茶']", "a", "", "['茶']", "先创建一份列表，并把名字 a 绑定到它。"],
+        ["b = a", "a", "b", "['茶']", "新名字 b 绑定到已有对象，此时 a is b 为 True。"],
+        ["b.append('糖')", "a", "b", "['茶', '糖']", "append 在同一列表末尾追加糖。沿 a 或 b 都能读到它。"],
+        ["b = ['盐']", "a", "b", "['茶', '糖']", "给 b 重新赋值后，它指向一份新列表，a 仍指向原来的清单。"],
       ],
     },
     "m02-02": {
@@ -418,35 +394,30 @@ window.createLessonReader = function ({
     const demo = demos[id];
     if (!demo) return "";
     const [op, left, right, result, why] = demo.states[index];
-    return (
-      '<section class="reader-demo" data-demo="' +
-      id +
-      '"><h3>' +
-      safe(demo.title) +
-      '</h3><div class="frame-counter">第 ' +
-      (index + 1) +
-      " / " +
-      demo.states.length +
-      ' 帧</div><div aria-live="polite"><code>' +
-      safe(op) +
-      '</code><div class="frame-refs"><span>' +
-      safe(left) +
-      "</span><span>" +
-      safe(right) +
-      '</span></div><div class="frame-result">' +
-      safe(result) +
-      "</div><p>" +
-      safe(why) +
-      '</p></div><div class="btn-row"><button class="btn outline" data-frame="' +
-      (index - 1) +
-      '" ' +
-      (!index ? "disabled" : "") +
-      '>上一步</button><button class="btn primary" data-frame="' +
-      (index + 1) +
-      '" ' +
-      (index === demo.states.length - 1 ? "disabled" : "") +
-      ">下一步</button></div></section>"
-    );
+    let diagram;
+    if (id === "m01-01") {
+      const split = index === 3;
+      diagram = '<div class="ref-map' + (split ? " is-split" : index ? " is-shared" : "") + '">' +
+        '<b class="ref-name name-a">a</b><i class="ref-line line-a" aria-hidden="true"></i>' +
+        '<div class="ref-target target-a"><small>列表 A</small><code>' + safe(result) + '</code></div>' +
+        (index ? '<b class="ref-name name-b">b</b><i class="ref-line line-b" aria-hidden="true"></i>' : '') +
+        (split ? '<div class="ref-target target-b"><small>列表 B</small><code>[\'盐\']</code></div>' : '') + '</div>';
+    } else if (id === "m02-02") {
+      const bounds = [[0, 0], [0, 1], [2, 2], [2, 3]][index];
+      diagram = '<ol class="window-chars" aria-label="abba 中的当前窗口">' +
+        [..."abba"].map((char, i) => '<li class="' + (i >= bounds[0] && i <= bounds[1] ? "in-window" : "") +
+          '"><small>下标 ' + i + '</small><b>' + char + '</b><span>' +
+          (i === bounds[0] && i === bounds[1] ? "左 / 右" : i === bounds[0] ? "左端" : i === bounds[1] ? "右端" : "") + '</span></li>').join('') + '</ol>';
+    } else {
+      diagram = '<div class="frame-refs"><span>' + safe(left) + '</span><span>' + safe(right) +
+        '</span></div><div class="frame-result">' + safe(result) + '</div>';
+    }
+    return '<section class="reader-demo" data-demo="' + safe(id) + '"><h3>' + safe(demo.title) +
+      '</h3><div aria-live="polite"><code class="demo-op">' + safe(op) + '</code>' + diagram + '<p class="demo-caption">' + safe(why) +
+      '</p></div><div class="canvas-transport"><span class="frame-counter">帧 ' + (index + 1) + ' / ' + demo.states.length +
+      '</span><button class="btn outline" type="button" data-frame="' + (index - 1) + '"' +
+      (!index ? ' disabled' : '') + '>上一帧</button><button class="btn primary" type="button" data-frame="' + (index + 1) +
+      '"' + (index === demo.states.length - 1 ? ' disabled' : '') + '>下一帧 →</button></div></section>';
   }
   function jumpBar(origin) {
     return origin
@@ -535,177 +506,123 @@ window.createLessonReader = function ({
       ["遇到异常怎么查", t.handling],
     ];
   }
+  function diagramContext(id, t, text) {
+    if (id === "m01-01") {
+      const definition = t.example.split("\n\n")[0];
+      return '<div class="diagram-context has-code"><div><strong>原题条件</strong><p>从购物清单换到下面的函数。连续调用 ' +
+        '<code>add(1)</code> 和 <code>add(2)</code>，观察两次返回值。图中的 L 指默认参数 <code>buf</code> 绑定的列表。</p></div>' +
+        '<pre><code>' + safe(definition) + '</code></pre></div>';
+    }
+    return '<div class="diagram-context"><strong>本课原题</strong><p>' + text(info(id).l.question) + '</p></div>';
+  }
   function walkthrough(id, t, text, s) {
     const model = window.lessonVisuals.model(id, t);
     const index = Math.max(0, Math.min(s.frame || 0, model.rows.length - 1));
     const experiment = window.lessonVisuals.experiment(id, s.visualCase, safe);
-    return (
-      experiment +
-      (experiment ? '<p class="vis-return">回到本课原题 · 下面沿原题的条件推演，实验中的数值仅用于观察规律。</p>' : "") +
-      '<h3 class="study-step-label" tabindex="-1" data-study-focus>读图 ' +
-      (index + 1) + ' / ' + model.rows.length + ' · ' + safe(model.rows[index][0]) + '</h3>' +
-      window.lessonVisuals.draw(id, t, index, safe, text) +
-      '<div class="btn-row">' +
-      (index ? '<button type="button" class="btn outline" data-walk="' + (index - 1) + '">上一项</button>' : "") +
-      (index + 1 < model.rows.length
-        ? '<button type="button" class="btn primary" data-walk="' + (index + 1) + '">看下一项</button>'
-        : stepButton(2, "试着预测", true)) +
-      "</div>" + labFigure(id) + demoFrame(id, s.demoFrame || 0) +
-      '<details class="guide"><summary>展开老师的逐步讲解</summary><p>' + text(t.pedagogy.hint) + '</p>' +
+    const staticFigure = labFigure(id);
+    const views = [];
+    if (experiment) views.push(["experiment", "条件实验"]);
+    if (demos[id]) views.push(["demo", "逐帧演示"]);
+    views.push(["diagram", "原题节点"]);
+    if (staticFigure) views.push(["figure", "补充图解"]);
+    const current = views.some(([key]) => key === s.canvasView) ? s.canvasView : views[0][0];
+    let figure;
+    if (current === "experiment") figure = experiment;
+    if (current === "demo") figure = demoFrame(id, s.demoFrame || 0);
+    if (current === "figure") figure = staticFigure;
+    if (current === "diagram") {
+      figure = diagramContext(id, t, text) + window.lessonVisuals.draw(id, t, index, safe, text) +
+        '<div class="canvas-transport"><span class="frame-counter">节点 ' +
+        (index + 1) + ' / ' + model.rows.length + '</span>' +
+        '<button type="button" class="btn outline" data-walk="' + (index - 1) + '"' +
+        (index === 0 ? ' disabled' : '') + '>上一项</button>' +
+        (index + 1 < model.rows.length
+          ? '<button type="button" class="btn primary" data-walk="' + (index + 1) + '">下一项 →</button>'
+          : stepButton(2, "返回预测 →", true)) + '</div>';
+    }
+    const switcher = views.length > 1
+      ? '<div class="canvas-switch" role="group" aria-label="选择推演画布">' +
+        views.map(([key, label]) => '<button type="button" data-canvas="' + key + '" aria-pressed="' + (key === current) + '">' + label + '</button>').join('') + '</div>'
+      : '';
+    return '<div class="walk-header"><h2 tabindex="-1" data-study-heading>跟着推演</h2>' + switcher +
+      '</div><div class="walk-canvas" data-canvas-view="' + current + '">' + figure + '</div>' +
+      '<div class="walk-footer"><details class="guide"><summary>老师的逐步讲解</summary><p>' + text(t.pedagogy.hint) + '</p>' +
       workedSteps(t).map(([name, detail]) => '<h4>' + safe(name) + '</h4><p>' + text(detail) + '</p>').join("") +
-      '</details>' +
-      (t.example
-        ? '<details class="guide" id="read-example"><summary>再看一个完整例子</summary><pre tabindex="0"><code>' +
-          safe(t.example) + "</code></pre><p>" + text(t.explain) + "</p></details>"
-        : "")
-    );
+      '</details>' + (t.example
+        ? '<details class="guide" id="read-example"><summary>完整代码示例</summary><pre tabindex="0"><code>' +
+          safe(t.example) + '</code></pre><p>' + text(t.explain) + '</p></details>'
+        : '') + '</div><div class="stage-actions">' + stepButton(2, "回到预测 →", current !== "diagram") + tutorButton() + '</div>';
   }
-  function checkpoint(t, s, text) {
+  function tutorButton() {
+    return '<button class="lesson-tutor" type="button" data-open-tutor>问助教 ↗</button>';
+  }
+  function introduction(id, q, text) {
+    return '<div class="scene-workspace"><div class="scene-pane">' + window.lessonVisuals.scene(id, q, safe) +
+      '</div><div class="predict-pane"><div class="question-head"><span>问题情境</span>' + tutorButton() +
+      '</div><h2 tabindex="-1" data-study-heading>' + safe(q.prompt) + '</h2><p class="scenario-copy">' + text(q.scene) +
+      '</p><div class="stage-actions">' + stepButton(2, "先猜一次 →", true) + stepButton(1, "跟着推演") + '</div></div></div>';
+  }
+  function checkpoint(id, t, s, text) {
     const q = t.pedagogy;
     const last = s.record.checkpoint?.superseded ? null : s.record.checkpoint;
     const done = last?.correct && !s.retry;
     const wrong = last && !last.correct && !s.retry;
     const answered = done || wrong;
-    return (
-      '<p class="study-scene">' +
-      text(q.scene) +
-      "</p><h3>" +
-      safe(q.prompt) +
-      "</h3>" +
-      '<div class="study-choices" role="group" aria-label="预测选项">' +
-      q.options
-        .map(
-          (label, i) =>
-            '<button type="button" class="study-choice" data-predict="' +
-            i +
-            '"' +
-            (done || s.busy ? " disabled" : "") +
-            (answered && last.choice === i
-              ? ' aria-pressed="true"'
-              : ' aria-pressed="false"') +
-            ">" +
-            safe(label) +
-            (answered && last.choice === i
-              ? '<span class="study-current-label" aria-hidden="true">已选</span>'
-              : "") +
-            "</button>",
-        )
-        .join("") +
-      "</div>" +
-      (done
-        ? '<div class="study-feedback" role="status" tabindex="-1" data-study-focus><strong>预测正确</strong><p>' +
-          text(q.why || t.answer) +
-          '</p></div><div class="btn-row">' +
-          stepButton(3, "换个场景，试着讲给别人", true) +
-          '<button class="btn outline" type="button" data-predict-again>重新预测</button></div>'
-        : (wrong || s.record.mode === "remedial" || s.hint || s.record.teacher_preference?.value === "hint"
-            ? '<div class="study-feedback" role="status" tabindex="-1" data-study-focus><strong>' +
-              (wrong ? "再推一次" : "思考提示") +
-              "</strong><p>" +
-              text(q.hint) +
-              "</p></div>"
-            : '<button class="btn outline" type="button" data-predict-hint>给我一个提示</button>') +
-          (wrong
-            ? '<div class="btn-row">' + stepButton(1, "重看推演") + "</div>"
-            : ""))
-    );
+    const showHint = wrong || s.hint || (s.step === 2 && (s.record.mode === "remedial" || s.record.teacher_preference?.value === "hint"));
+    const question = '<div class="question-head"><span>' + (done ? "预测结果" : "做个预测") +
+      '</span>' + tutorButton() + '</div><h2 tabindex="-1" data-study-heading>' + safe(q.prompt) + '</h2>';
+    const choices = '<div class="study-choices" role="group" aria-label="预测选项">' +
+      q.options.map((label, i) => '<button type="button" class="study-choice" data-predict="' + i + '"' +
+        (done || s.busy ? ' disabled' : '') + ' aria-pressed="' + Boolean(answered && last.choice === i) +
+        '"><span class="choice-key" aria-hidden="true">' + String.fromCharCode(65 + i) +
+        '</span><span>' + safe(label) + '</span>' +
+        (answered && last.choice === i ? '<small>已选</small>' : '') + '</button>').join('') + '</div>';
+    let feedback = '';
+    if (done || showHint) {
+      feedback = '<div class="study-feedback' + (done ? ' is-correct' : '') +
+        '" role="status" tabindex="-1" data-study-focus><strong>' + (done ? '✓ 预测正确' : wrong ? '再推一次' : '思考提示') +
+        '</strong><p>' + text(done ? q.why || t.answer : q.hint) + '</p></div>';
+    }
+    const controls = done
+      ? stepButton(3, '换个场景 →', true) + '<button class="lesson-text-action" type="button" data-predict-again>重新预测</button>'
+      : stepButton(1, wrong ? '重看推演 →' : '带我推演 →') +
+        (!showHint ? '<button class="lesson-text-action" type="button" data-predict-hint>给个提示</button>' : '');
+    return '<div class="scene-workspace"><div class="scene-pane">' + window.lessonVisuals.scene(id, q, safe) +
+      '<details class="scene-prompt"><summary>展开原题情境</summary><p>' + text(q.scene) + '</p></details></div>' +
+      '<div class="predict-pane">' + question + choices + feedback + '<div class="stage-actions">' + controls + '</div></div></div>';
   }
   function studyActivity(id, t, l, s, text) {
-    const step = s.step,
-      q = t.pedagogy;
+    const step = s.step, q = t.pedagogy;
     const rows = window.lessonVisuals.model(id, t).rows;
     const node = rows[Math.max(0, Math.min(s.frame || 0, rows.length - 1))][0];
-    const context = [
-      l.title + " · 问题情境",
-      l.title + " · " + node,
-      l.title + " · " + q.prompt,
-      l.title + " · 迁移复述",
-    ][step];
+    const context = [l.title + " · 问题情境", l.title + " · " + node, l.title + " · " + q.prompt, l.title + " · 迁移复述"][step];
     let work;
-    switch (step) {
-      case 0:
-        work =
-          '<p class="study-scene">' +
-          text(q.scene) +
-          "</p><h3>" +
-          safe(q.prompt) +
-          "</h3>" +
-          '<figure class="scene-choices"><figcaption>先比较两种可能的结果</figcaption><ul class="forecast-options">' +
-          q.options.map((option, i) => '<li><small>假设 ' + (i + 1) + '</small>' + text(option) + '</li>').join("") +
-          "</ul></figure>" +
-          showTerms(l, t, text) +
-          '<div class="btn-row">' +
-          stepButton(1, "带我从头推演", true) +
-          stepButton(2, "我想先猜一次") +
-          "</div>";
-        break;
-      case 1:
-        work = walkthrough(id, t, text, s) + showTerms(l, t, text);
-        break;
-      case 2:
-        work = checkpoint(t, s, text);
-        break;
-      case 3:
-        work =
-          '<p class="study-scene">' +
-          text(l.transfer) +
-          "</p>" +
-          "<p>先说说你会怎么做，再说出一个能检查结果的办法。</p>" +
-          '<details class="guide"><summary>说完了，对照要点</summary><ul>' +
-          (l.transfer_points || [])
-            .map((p) => "<li>" + text(p) + "</li>")
-            .join("") +
-          "</ul></details>" +
-          '<div class="btn-row">' +
-          button(
-            "写下我的回答并安排复习",
-            lessonHref(id, "transfer"),
-            "checklist",
-            "primary",
-          ) +
-          stepButton(1, "回看推演") +
-          "</div>";
-        break;
+    if (step === 0) {
+      work = introduction(id, q, text);
+    } else if (step === 1) {
+      work = walkthrough(id, t, text, s);
+    } else if (step === 3) {
+      work = '<div class="transfer-work"><div class="question-head"><span>换个场景</span>' + tutorButton() +
+        '</div><h2 tabindex="-1" data-study-heading>' + text(l.transfer) + '</h2>' +
+        '<p>说说你会怎么做，以及怎样验证结果。</p><div class="stage-actions">' +
+        button("写下回答并安排复习", lessonHref(id, "transfer"), "checklist", "primary") +
+        stepButton(1, "回看推演") + '</div><details class="guide"><summary>对照复述要点</summary><ul>' +
+        (l.transfer_points || []).map((p) => '<li>' + text(p) + '</li>').join("") + '</ul></details></div>';
+    } else {
+      work = checkpoint(id, t, s, text);
     }
-    return (
-      '<p class="study-mode"><strong>' +
-      safe(modeNames[s.record.mode] || "分步学习") +
-      "</strong> · " +
-      safe(s.record.reason) +
-      (s.record.teacher_preference?.value && s.record.teacher_preference.value !== "auto" ? " " + safe(s.record.teacher_preference.reason) : "") +
-      ' <a class="link" href="/memory">查看或纠正老师的记忆</a>' +
-      "</p>" +
-      '<nav class="study-stage-nav btn-row" aria-label="课堂步骤">' +
-      stages
-        .map(
-          (name, i) =>
-            '<button class="btn outline" type="button" data-stage="' +
-            i +
-            '"' +
-            (i === step ? ' aria-current="step"' : "") +
-            '><span class="stage-count">' +
-            (i + 1) +
-            "</span>" +
-            name +
-            (i === step ? '<span class="study-current-label" aria-hidden="true">当前</span>' : "") +
-            "</button>",
-        )
-        .join("") +
-      "</nav>" +
-      '<section id="study-current" class="study-step" data-tutor-context="' +
-      safe(context) +
-      '" data-tutor-mode="' +
-      safe(s.record.mode) +
-      '">' +
-      '<h2 tabindex="-1" data-study-heading>' +
-      safe(stages[step]) +
-      "</h2>" +
-      work +
-      '<button class="btn outline" type="button" data-open-tutor>就这一步问助教</button></section>' +
-      (s.problem
-        ? '<p class="error" role="alert">' + safe(s.problem) + "</p>"
-        : "")
-    );
+    const stageNav = '<nav class="study-stage-nav" aria-label="课堂步骤">' +
+      stages.map((name, i) => '<button class="btn outline" type="button" data-stage="' + i + '"' +
+        (i === step ? ' aria-current="step"' : '') + '><span class="stage-count">' +
+        (i + 1) + '</span>' + name + '</button>').join('') + '</nav>';
+    const memory = '<details class="lesson-memory"><summary>老师的记忆 · ' +
+      safe(modeNames[s.record.mode] || "分步学习") + '</summary><p>' + safe(s.record.reason) +
+      (s.record.teacher_preference?.value && s.record.teacher_preference.value !== "auto" ? ' ' + safe(s.record.teacher_preference.reason) : '') +
+      ' <a href="/memory">查看或纠正记忆 ↗</a></p></details>';
+    return stageNav + '<section id="study-current" class="study-step" data-tutor-context="' + safe(context) +
+      '" data-tutor-mode="' + safe(s.record.mode) + '">' + work + '</section>' +
+      (s.problem ? '<p class="error" role="alert">' + safe(s.problem) + '</p>' : '') +
+      '<div class="lesson-meta">' + memory + showTerms(l, t, text) + '</div>';
   }
   function supplementary(l, t, text, related) {
     const add = t.extensions || [];
@@ -805,7 +722,7 @@ window.createLessonReader = function ({
       '">' +
       unit +
       "</div>" +
-      supplementary(l, t, text, related) +
+      '<details class="lesson-resources"><summary>查阅本课资料</summary>' + supplementary(l, t, text, related) + '</details>' +
       '<nav class="reading-pager" aria-label="相邻课时">' +
       (previous
         ? button(
@@ -833,11 +750,20 @@ window.createLessonReader = function ({
     unit.innerHTML = studyActivity(s.id, t, l, s, (v) =>
       linkText(v, neighbors(t)),
     );
+    updateCanvasContext(s);
     restoreReading(s);
     if (focus)
       (
         unit.querySelector(focus) || unit.querySelector("[data-study-heading]")
       )?.focus({ preventScroll: true });
+  }
+  function updateCanvasContext(s) {
+    const section = main.querySelector("#study-current");
+    const canvas = section?.querySelector(".walk-canvas");
+    if (!canvas) return;
+    const heading = canvas.querySelector("figcaption strong, .reader-demo h3, .lab-figure figcaption");
+    const point = canvas.querySelector('[data-visual-case][aria-pressed="true"], [data-visual-point][aria-pressed="true"] span, .demo-op');
+    section.dataset.tutorContext = [info(s.id).l.title, heading?.textContent, point?.textContent].filter(Boolean).join(" · ");
   }
   function restoreReading(s) {
     if (
@@ -877,6 +803,7 @@ window.createLessonReader = function ({
     if (saved?.id === id && Array.isArray(saved.open)) {
       s.restore = saved;
       s.frame = saved.frame;
+      s.canvasView = saved.canvasView;
       s.visualCase = saved.visualCase || 0;
       s.demoFrame = saved.demoFrame || 0;
     }
@@ -990,7 +917,7 @@ window.createLessonReader = function ({
       history.replaceState(
         {
           ...history.state,
-          lessonReading: { id: s.id, frame: s.frame, step: s.step, visualCase: s.visualCase, demoFrame: s.demoFrame, open },
+          lessonReading: { id: s.id, frame: s.frame, step: s.step, canvasView: s.canvasView, visualCase: s.visualCase, demoFrame: s.demoFrame, open },
         },
         "",
       );
@@ -1002,6 +929,11 @@ window.createLessonReader = function ({
       return;
     }
     if (s && activeId() === s.id && s.record && b.closest("#study-unit")) {
+      if (b.hasAttribute("data-canvas")) {
+        s.canvasView = b.dataset.canvas;
+        refreshUnit(s, '[data-canvas="' + s.canvasView + '"]');
+        return;
+      }
       if (b.hasAttribute("data-visual-point")) {
         s.frame = Number(b.dataset.visualPoint);
         refreshUnit(s, '[data-visual-point="' + s.frame + '"]');
@@ -1011,13 +943,14 @@ window.createLessonReader = function ({
         s.visualCase = Number(b.dataset.visualCase);
         const figure = b.closest(".vis-lab");
         figure.outerHTML = window.lessonVisuals.experiment(s.id, s.visualCase, safe);
+        updateCanvasContext(s);
         main.querySelector('#study-current [data-visual-case="' + s.visualCase + '"]')?.focus({ preventScroll: true });
         return;
       }
       if (b.hasAttribute("data-stage")) chooseStage(s, Number(b.dataset.stage));
       if (b.hasAttribute("data-walk")) {
         s.frame = Number(b.dataset.walk);
-        refreshUnit(s, "[data-study-focus]");
+        refreshUnit(s, `[data-visual-point="${s.frame}"]`);
       }
       if (b.hasAttribute("data-predict-hint")) {
         if (s.busy) return;
@@ -1045,6 +978,7 @@ window.createLessonReader = function ({
         i = Number(b.dataset.frame);
       if (s && s.id === box.dataset.demo) s.demoFrame = i;
       box.outerHTML = demoFrame(box.dataset.demo, i);
+      if (s) updateCanvasContext(s);
       const active =
         main.querySelector(".reader-demo button:not(:disabled):last-child") ||
         main.querySelector(".reader-demo button:not(:disabled)");

@@ -15,9 +15,29 @@
         })[char],
     );
   const attr = safe;
+  const pictograms = {
+    home: "M3 4h7v7H3z M14 4h7v4h-7z M14 12h7v8h-7z M3 15h7v5H3z",
+    path: "M5 4h14v16H5z M8 8h8 M8 12h8 M8 16h5",
+    concepts: "M9 3h6v5H9z M2 16h6v5H2z M16 16h6v5h-6z M12 8v4 M5 16v-4h14v4",
+    plan: "M4 6h16v15H4z M7 3v5 M17 3v5 M4 11h16 M8 15h3",
+    review: "M3 11a9 9 0 1 1 2.8 7 M3 5v6h6 M12 7v5l3 2",
+    workshop: "M8 3h8 M10 3v6L4 19q-.5 2 2 2h12q2.5 0 2-2l-6-10V3 M7 15h10",
+    coverage: "M3 4h6q2 0 3 2 1-2 3-2h6v15h-6q-2 0-3 2-1-2-3-2H3z M12 6v15",
+    chinese: "M3 5h14v10H9l-4 3v-3H3z M18 9h3v11h-7l-3 2v-4",
+    settings: "M3 7h8 M15 7h6 M3 17h3 M10 17h11 M11 4h4v6h-4z M6 14h4v6H6z",
+    clock: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v5l3 2",
+    layers: "m12 3 9 5-9 5-9-5z M3 12l9 5 9-5 M3 16l9 5 9-5",
+    bars: "M5 20V12 M12 20V4 M19 20V8",
+    donut: "M12 3v9h9a9 9 0 1 1-9-9 M16 3.8a9 9 0 0 1 4.3 4.3",
+    grid: "M3 4h7v7H3z M14 4h7v7h-7z M3 15h7v5H3z M14 15h7v5h-7z",
+  };
   const icon = (name, cls = "") => {
     const symbol = { arrow: "→", right: "›", back: "←", external: "↗" }[name];
-    return symbol ? `<span class="direction ${cls}" aria-hidden="true">${symbol}</span>` : "";
+    if (symbol) return `<span class="direction ${cls}" aria-hidden="true">${symbol}</span>`;
+    const path = pictograms[name];
+    return path
+      ? `<svg class="ui-icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`
+      : "";
   };
   const navigation = [
     ["home", "学习工作台"],
@@ -49,10 +69,10 @@
   $("#nav").innerHTML = navigation
     .map(
       ([key, label]) =>
-        `<a href="${navHref(key)}" data-nav="${key}" class="nav-item">${label}</a>`,
+        `<a href="${navHref(key)}" data-nav="${key}" class="nav-item">${icon(key)}<span>${label}</span></a>`,
     )
     .join("");
-  $("#settings-link").textContent = "学习设置";
+  $("#settings-link").innerHTML = icon("settings") + "<span>学习设置</span>";
   $("#settings-link").dataset.nav = "settings";
   $("#mobile-menu").textContent = "目录";
   const desktop = window.matchMedia("(min-width:721px)");
@@ -253,56 +273,101 @@
     const { l, m } = entry;
     return `<a class="task" href="${attr(interactionHref(l.id, p))}"><span><span class="task-title">${safe(l.title)}</span><span class="task-sub">${tag(p.kind === "review" ? "复习" : "新学", p.kind === "review" ? "review" : "")} ${safe(m.title)} · ${safe(p.minutes)} 分钟</span>${showReason ? `<span class="task-sub">${safe(p.reason)}</span>` : ""}</span>${icon("right", "ico-end")}</a>`;
   }
-  function moduleRow(m, index, current) {
-    const num = (m.lessons || []).filter(
-      (l) => progress(l.id)?.stage === "mastered",
-    ).length;
-    return `<a class="path-row${current ? " is-current" : ""}" href="#path/${encodeURIComponent(m.id)}"><span class="path-num">${String(index + 1).padStart(2, "0")}</span><span><span class="path-title">${safe(m.title)}${current ? '<small class="current-item">当前</small>' : ""}</span><span class="path-sub">${m.lessons.length} 节练习 · 已掌握 ${num} 节</span></span>${icon("right", "ico-end")}</a>`;
+  function moduleTrail(entry) {
+    const { m, li } = entry;
+    const start = Math.max(0, Math.min(li - 1, m.lessons.length - 3));
+    const nearby = m.lessons.slice(start, start + 3);
+    const nodes = nearby
+      .map((lesson, i) => {
+        const active = start + i === li;
+        return `<li class="trail-step${active ? " here" : ""}"><a href="${attr(learningHref(lesson.id))}" ${active ? 'aria-current="step"' : ""}><span class="trail-dot">${String(start + i + 1).padStart(2, "0")}</span><span class="trail-name">${safe(lesson.title)}</span></a></li>`;
+      })
+      .join("");
+    return `<figure class="module-trail"><figcaption><span>${icon("path")} 模块内路线</span><a href="#path/${encodeURIComponent(m.id)}">全部 ${m.lessons.length} 节 ↗</a></figcaption>
+        <div class="trail-plot"><svg class="trail-wire" viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true"><path d="M100 110 C195 110 205 77 300 77 S405 44 500 44"/></svg><ol>${nodes}</ol></div></figure>`;
+  }
+  function weekDays(days) {
+    const start = new Date(today() + "T00:00:00Z");
+    return Array.from({ length: 7 }, (_, i) => {
+      const day = new Date(start);
+      day.setUTCDate(start.getUTCDate() + i);
+      const date = day.toISOString().slice(0, 10);
+      const items = days.get(date) || [];
+      const weekday = day.getUTCDay();
+      const budget =
+        weekday === 0 || weekday === 6
+          ? state.settings.weekend_minutes
+          : state.settings.weekday_minutes;
+      const review = items.reduce((n, p) => n + (p.kind === "review" ? p.minutes : 0), 0);
+      const total = items.reduce((n, p) => n + p.minutes, 0);
+      return { date, weekday, items, count: items.length, budget, review, total };
+    });
+  }
+  function planByDay(schedule) {
+    const days = new Map();
+    for (const item of schedule) {
+      if (!days.has(item.date)) days.set(item.date, []);
+      days.get(item.date).push(item);
+    }
+    return days;
+  }
+  function weekChart(days) {
+    const week = weekDays(days);
+    const total = week.reduce((n, day) => n + day.total, 0);
+    const max = Math.max(1, ...week.map((d) => d.total));
+    const cols = week
+      .map((d, i) => {
+        const name = i ? "周" + "日一二三四五六"[d.weekday] : "今天";
+        return `<a class="week-col" href="#plan/${d.date}" aria-label="${d.date}，排课 ${d.total} 分钟">
+          <b>${d.total}</b><span class="col-space" aria-hidden="true"><i style="--height:${(100 * d.total) / max}%;--review:${d.total ? (100 * d.review) / d.total : 0}%"></i></span><small>${name}</small></a>`;
+      })
+      .join("");
+    return `<section class="studio-card week-card"><header><h2>${icon("bars")} 未来七天</h2><a class="card-link" href="#plan">学习计划 ↗</a></header>
+        <div class="chart-caption"><strong>${total} <small>分钟</small></strong><span>计划学习量</span></div>
+        <div class="week-columns">${cols}</div><div class="chart-key"><span><i class="new-key"></i>新课</span><span><i class="review-key"></i>复习</span></div></section>`;
+  }
+  function progressChart(all) {
+    const numbers = { mastered: 0, learning: 0, unstarted: 0 };
+    all.forEach(({ l }) => {
+      const stage = progress(l.id)?.stage;
+      numbers[stage === "mastered" ? "mastered" : stage ? "learning" : "unstarted"]++;
+    });
+    const total = all.length;
+    const first = total ? (100 * numbers.mastered) / total : 0;
+    const studied = total - numbers.unstarted;
+    const after = total ? (100 * studied) / total : 0;
+    const rows = [
+      ["mastered", "已掌握"],
+      ["learning", "练习中"],
+      ["unstarted", "待学习"],
+    ]
+      .map(
+        ([key, label]) =>
+          `<div><dt><i class="key-${key}"></i>${label}</dt><dd>${numbers[key]}<small>节</small></dd></div>`,
+      )
+      .join("");
+    return `<section class="studio-card progress-card"><header><h2>${icon("donut")} 课程进度</h2><a class="card-link" href="#concepts">知识全景 ↗</a></header>
+        <div class="progress-body"><div class="progress-ring" style="--mastered:${first}%;--studied:${after}%" aria-hidden="true"><div><strong>${total}</strong><span>总课时</span></div></div><dl class="progress-key" aria-label="共 ${total} 课时">${rows}</dl></div></section>`;
   }
   function dashboard() {
     const all = [...lessonById.values()];
     const schedule = plan();
-    const todayPlan = schedule.filter((p) => p.date <= today());
-    const planned = todayPlan[0] || schedule[0];
+    const daily = schedule.filter((p) => p.date <= today());
+    const planned = daily[0] || schedule[0];
     const first = planned ? info(planned.lesson_id) : all.find(({ l }) => !progress(l.id)) || all[0];
-    const minutes = todayPlan.reduce((sum, p) => sum + p.minutes, 0);
-    const moduleIndex = first?.mi ?? 0;
-    const modules = state.modules.slice(moduleIndex, moduleIndex + 3);
     const future = planned && planned.date > today();
-
-    const stages = all.map(({ l }) => {
-      const record = progress(l.id);
-      if (!record) return "unstarted";
-      return record.stage === "mastered" ? "mastered" : "in-progress";
-    });
-    const mastered = stages.filter((stage) => stage === "mastered").length;
-    const practicing = stages.filter((stage) => stage === "in-progress").length;
-    const pct = all.length ? Math.round(100 * mastered / all.length) : 0;
-
-    const recommendation = `<section class="lead-copy" aria-labelledby="recommended-title">
-      <div class="current-label"><span>${future ? "下次计划" : planned?.kind === "review" ? "今日复习" : "当前课程"}</span>${first ? `<span class="course-module">${safe(first.m.title)}</span>` : ""}</div>
-      <h2 id="recommended-title">${first ? safe(first.l.title) : "暂无课程"}</h2>
-      ${first ? `<p class="current-question">${safe(first.l.question.split(/(?<=[。！？])/u)[0])}</p>
-      <p class="lesson-folio">第 ${first.li + 1} 节 · ${safe(planned?.minutes ?? 15)} 分钟${future ? " · " + prettyDate(planned.date) : ""}</p>` : ""}
-      <div class="lead-actions">${first ? `<a class="btn primary" href="${attr(interactionHref(first.l.id, planned))}">${planned?.kind === "review" ? "开始复习" : "进入图解课堂"} <span aria-hidden="true">→</span></a>` : ""}
-      <a class="link" href="#plan">查看计划</a></div>
-    </section>`;
-    const overview = `<section class="progress-panel" aria-labelledby="progress-title">
-      <div class="progress-head"><h2 id="progress-title">路线进度</h2><span class="progress-total">${state.modules.length} 个模块 · ${all.length} 节</span></div>
-      <p class="progress-rate"><strong>${pct}<span>%</span></strong><span>已掌握</span></p>
-      <figure class="course-chart"><div class="course-cells" aria-hidden="true">${stages.map(stage => `<i class="${stage}"></i>`).join("")}</div>
-      <figcaption>每格 1 节，按课程顺序排列</figcaption></figure>
-      <dl class="course-legend">${[
-        ["mastered", "已掌握", mastered], ["in-progress", "练习中", practicing], ["unstarted", "未开始", all.length - mastered - practicing],
-      ].map(([stage, label, count]) => `<div><dt><i class="${stage}" aria-hidden="true"></i>${label}</dt><dd>${count} <small>节</small></dd></div>`).join("")}</dl>
-    </section>`;
-    return `<h1 class="home-title">学习工作台</h1><div class="home-lead">${recommendation}${overview}</div>
-      <div class="dash-grid"><section class="panel"><div class="panel-head"><div class="row"><h2>今日任务</h2><span class="count">${todayPlan.length} 节 · ${minutes} 分钟</span></div><a class="link" href="#plan">全部计划 ${icon("arrow")}</a></div>${
-        todayPlan.length
-          ? todayPlan.slice(0, 4).map(p => taskRow(p)).join("")
-          : "<p class='empty'>今天没有剩余任务。可以开始下次练习，或回看自己的答题记录。</p>"
-      }${todayPlan.length > 4 ? `<a class="link" href="#plan">再看 ${todayPlan.length - 4} 节 ${icon("right")}</a>` : ""}${state.revision_note ? hint(state.revision_note) : ""}</section>
-      <section class="panel"><div class="panel-head"><h2>路线导航</h2><a class="link" href="#concepts">全景地图 ${icon("arrow")}</a></div>${modules.map((m, i) => moduleRow(m, moduleIndex + i, m.id === first?.m.id)).join("")}</section></div>`;
+    const extra = daily.slice(1);
+    return `<div class="studio-heading"><h1>学习工作台</h1><span class="studio-date">${icon("plan")}${prettyDate(today(), true)}</span></div>
+        ${
+          first
+            ? `<section class="course-hero"><div class="hero-copy"><p class="hero-kicker"><i></i>${future ? "下次学习" : planned?.kind === "review" ? "今日复习" : "今日课程"}</p>
+        <h2>${safe(first.l.title)}</h2><div class="hero-meta"><span>${icon("layers")}${safe(first.m.title)}</span><span>${icon("clock")}${safe(planned?.minutes ?? 15)} 分钟</span>${future ? `<span>${prettyDate(planned.date)}</span>` : ""}</div>
+        <a class="hero-start" href="${attr(interactionHref(first.l.id, planned))}">${planned?.kind === "review" ? "开始复习" : "进入图解课堂"} <span aria-hidden="true">→</span></a></div>${moduleTrail(first)}</section>`
+            : '<p class="empty">暂无课程。</p>'
+        }
+        <div class="studio-charts">${weekChart(planByDay(schedule))}${progressChart(all)}</div>
+        ${extra.length ? `<section class="studio-card today-extra"><header><h2>今天的其他安排</h2><a class="card-link" href="#plan">全部计划 ↗</a></header>${extra.map((p) => taskRow(p)).join("")}</section>` : ""}
+        ${state.revision_note ? `<details class="plan-note"><summary>最近的计划调整</summary>${hint(state.revision_note)}</details>` : ""}`;
   }
   function workedGuide(m) {
     const g = m.guide;
@@ -313,21 +378,50 @@
         : safe(value);
     return `<details class="guide worked"><summary>跟着做一遍 · ${safe(g.title)}</summary><div class="lesson-text">${content(g.scenario)}</div><pre><code>${content(g.example)}</code></pre><div class="lesson-text"><b>一起推演</b><br>${content(g.walkthrough)}</div><div class="lesson-text"><b>自己试试</b><br>${content(g.check)}</div></details>`;
   }
+  function routeMatches(query, showAll = false) {
+    const keyword = query.trim().toLocaleLowerCase();
+    const found = [...lessonById.values()].filter(({ l, m }) =>
+      [m.title, l.title, l.question, ...reader.aliases(l.id)]
+        .join(" ")
+        .toLocaleLowerCase()
+        .includes(keyword),
+    );
+    const rows = (showAll ? found : found.slice(0, 12))
+      .map(
+        ({ l, m }) =>
+          `<a class="path-result" href="${attr(learningHref(l.id))}"><strong>${safe(l.title)}</strong><span>${safe(m.title)}</span>${icon("right")}</a>`,
+      )
+      .join("");
+    return `<div class="result-caption" role="status">${found.length ? "找到 " + found.length + " 节课" : "没有匹配的课时"}</div>${rows}${!showAll && found.length > 12 ? '<button type="button" data-more-lessons>显示全部</button>' : ""}`;
+  }
   function pathView(moduleId) {
+    const module =
+      state.modules.find((m) => m.id === moduleId) ||
+      info(plan()[0]?.lesson_id)?.m ||
+      state.modules[0];
+    if (!module) return pageHead("课程路线", "") + '<p class="empty">暂无课程。</p>';
+    const query = history.state?.courseQuery || "";
+    const modules = state.modules
+      .map(
+        (m, i) =>
+          `<a href="#path/${encodeURIComponent(m.id)}" ${m === module ? 'aria-current="page"' : ""}><span>${String(i + 1).padStart(2, "0")}</span>${safe(m.title)}</a>`,
+      )
+      .join("");
+    const rows = module.lessons
+      .map((l, i) => {
+        const stage = progress(l.id)?.stage;
+        return `<li><a href="${attr(learningHref(l.id))}"><span class="unit-index">${String(i + 1).padStart(2, "0")}</span><strong>${safe(l.title)}</strong>${tag(stageNames[stage] || "未开始", stage || "")}${icon("right")}</a></li>`;
+      })
+      .join("");
+    const mastered = module.lessons.filter((l) => progress(l.id)?.stage === "mastered").length;
     return (
-      pageHead(
-        "课程路线",
-        `${state.modules.length} 个模块，由基础原理走向后端服务设计。可逐节学习概念、实现策略和异常处理。`,
-        button("刚入门？先看后端全景", "#concepts", "book"),
-      ) +
-      `<div class="toolbar"><label class="search">搜索课程<input data-search="modules" aria-label="搜索课程" placeholder="搜索课程或练习"></label></div><div id="module-list">` +
-      state.modules
-        .map(
-          (m, mi) =>
-            `<details class="panel module-group" data-group ${String(m.id) === moduleId || (!moduleId && !mi) ? "open" : ""}><summary><div><span class="small-head mono">模块 ${String(mi + 1).padStart(2, "0")}</span><h2>${safe(m.title)}</h2></div><span class="module-progress">${(m.lessons || []).filter((l) => progress(l.id)?.stage === "mastered").length}/${m.lessons.length}</span>${icon("right", "caret")}</summary><p class="module-intro">${safe(m.summary)}</p>${workedGuide(m)}${m.lessons.map((l, li) => `<a class="path-row" data-search-row data-query="${attr(m.title + " " + l.title + " " + l.question)}" href="${attr(learningHref(l.id))}"><span class="path-num">${String(li + 1).padStart(2, "0")}</span><span class="path-title">${safe(l.title)}</span>${tag(stageNames[progress(l.id)?.stage] || "未开始", progress(l.id)?.stage || "")}${icon("right", "ico-end")}</a>`).join("")}</details>`,
-        )
-        .join("") +
-      `</div><p id="search-empty" class="empty" hidden>没有匹配的课程。</p>`
+      pageHead("课程路线", "", button("知识全景", "#concepts", "concepts")) +
+      `<label class="path-search"><span>搜索课时</span><input id="course-query" type="search" value="${attr(query)}" placeholder="输入课程名、问题或术语"></label>
+        <section id="catalog-hits" class="studio-card" ${query ? "" : "hidden"}>${query ? routeMatches(query) : ""}</section>
+        <div id="catalog-browser" ${query ? "hidden" : ""}><section class="catalog-modules"><h2>模块目录 <small>${state.modules.length}</small></h2>
+        <nav aria-label="选择课程模块">${modules}</nav></section><section class="catalog-lessons"><header><div><h2 tabindex="-1">${safe(module.title)}</h2><p>${module.lessons.length} 节课 · 已掌握 ${mastered} 节</p></div>
+        <a class="card-link" href="#concepts/${encodeURIComponent(module.id)}">看模块图 ↗</a></header>
+        <ol>${rows}</ol><details class="guide"><summary>模块简介</summary><p>${safe(module.summary)}</p></details>${workedGuide(module)}</section></div>`
     );
   }
   function sourceRow(s, showPath = false) {
@@ -430,6 +524,22 @@
         )}</div>${history.some(a => a.prompt === prompt) ? '<p class="help">同题复述 · 可以对照上次的解释。</p>' : '<p class="help">这是你首次正式作答这道题。</p>'}<h2 class="lesson-prompt lesson-text">${safe(prompt)}</h2>${button("从零学 · 图文讲解", learningHref(id), "book")}<details class="guide"><summary>${practice === "question" ? "先教我" : "回顾原题原理"}</summary><div class="lesson-text">${safe(l.teach)}</div></details>${li === 0 ? workedGuide(m) : ""}<form id="answer-form" data-lesson="${attr(id)}" data-prompt="${attr(prompt)}"><label class="small-head" for="answer">我的回答</label><textarea class="writing-area" id="answer" aria-describedby="answer-help answer-error" required minlength="1" maxlength="12000" placeholder="可用自己的话说明概念、实现策略和异常处理。涉及算法时，可写思路或伪代码。">${safe(loadDraft(dk))}</textarea><p class="help" id="answer-help">草稿自动保存在此浏览器。提交后可在答题记录中回看。</p><div class="btn-row"><button class="btn primary" type="button" id="self-review">${icon("checklist")}对照要点自评</button>${state.ai.configured ? `<button class="btn outline" type="submit" data-mode="ai" ${inflight.has(id) ? "disabled" : ""}>${icon("bolt")}请 AI 评阅</button>` : `<a class="link" href="#settings">配置 AI 评阅 ${icon("right")}</a>`}</div><div id="self-panel" class="feedback" hidden><h3>对照本轮要点</h3><ul>${(points || []).map((t) => `<li>${safe(t)}</li>`).join("")}</ul><p class="help">根据本次独立表达程度选择评分，提交后更新复习安排。</p><div class="btn-row">${ratings.map((r, i) => `<button type="submit" data-mode="self" data-score="${i}" class="pill-button">${i} · ${r}</button>`).join("")}</div></div><div id="answer-error" role="alert"></div></form>${show ? `<div class="feedback" id="last-feedback"><h3>${result.mode === "ai" ? "AI 反馈" : "已记录本次作答"}　${tag(ratings[result.score])}</h3><p class="lesson-text">${safe(result.feedback)}</p>${result.followup ? `<p class="lesson-text"><b>追问</b>　${safe(result.followup)}</p>` : ""}<p class="help">下次复习 ${prettyDate(progress(id)?.due_date)} · ${safe(scheduled?.reason || state.revision_note || "已更新学习计划")}</p><div class="btn-row">${practice !== "followup" ? button("回答追问", lessonHref(id, "followup"), "chat") : result.followup && result.followup !== prompt ? `<button type="button" class="btn outline" id="next-followup">${icon("chat")}回答新追问</button>` : ""}${practice !== "transfer" ? button("换个场景再答", lessonHref(id, "transfer"), "bolt") : ""}${next ? button("下一节", lessonHref(next), "arrow") : ""}</div></div>` : ""}</section><section class="panel"><h2>本节答题记录</h2>${history.length ? history.map((a) => historyRow(a)).join("") : "<div class='empty'>提交第一份回答后，可在这里查看自己的原话与反馈。</div>"}</section></div><aside class="lesson-side"><section class="panel"><h2>学习安排</h2>${tag(stageNames[progress(id)?.stage] || "未开始")}<p class="help">${recent ? `上次表现 · ${safe(ratings[recent.score])}` : "完成练习后会生成复习安排。"}</p>${scheduled ? hint(`${prettyDate(scheduled.date)} · ${scheduled.reason}`) : ""}<form id="schedule-form" data-lesson="${attr(id)}"><label class="field" style="margin-top:12px">手动安排日期<input type="date" name="date" required min="${attr(today())}" value="${attr(scheduled?.date || today())}"></label><div class="btn-row"><button class="btn outline" type="submit">保存日期</button><button class="link" id="auto-schedule" type="button">恢复自动</button></div></form></section><section class="panel"><h2>本节资料</h2>${sourceHTML || "<small>本节为原创综合练习。</small>"}</section></aside></div>`
     );
   }
+  function scoredHistory(records) {
+    if (!records.length) return '<p class="empty">完成一次练习后，这里会显示作答与反馈。</p>';
+    const counts = ratings.map((_, i) => records.filter((r) => r.score === i).length);
+    const selected = history.state?.scoreFilter;
+    const filtered = Number.isInteger(selected)
+      ? records.filter((r) => r.score === selected)
+      : records;
+    const buttons = counts
+      .map(
+        (count, i) =>
+          `<button type="button" data-score-filter="${i}" aria-pressed="${selected === i}"><span>${safe(ratings[i])}</span><i aria-hidden="true"><b style="width:${(100 * count) / records.length}%"></b></i><strong>${count} 次</strong></button>`,
+      )
+      .join("");
+    return `<figure class="score-chart"><figcaption>作答评分分布</figcaption>${buttons}</figure>
+        <div class="review-records"><header><h2>${Number.isInteger(selected) ? safe(ratings[selected]) : "作答记录"}</h2>${Number.isInteger(selected) ? '<button type="button" data-score-filter="all">显示全部</button>' : ""}</header>${filtered.map((a) => historyRow(a, true)).join("") || '<p class="empty">暂无此评分的作答。</p>'}</div>`;
+  }
   function reviewView(tab) {
     const hist = attempts(),
       due = dueReviews().sort((a, b) =>
@@ -441,7 +551,7 @@
     const active = ["due", "weak", "history"].includes(tab) ? tab : "due";
     const rows = active === "weak" ? tricky : due;
     return (
-      pageHead("复习与记录", "到期后先尝试回忆，再对照上次回答。做过的场景会保留，方便比较两次解释。") +
+      pageHead("复习与记录", "") +
       `<div class="tabs">${[
         ["due", "到期复习", due.length],
         ["weak", "薄弱练习", tricky.length],
@@ -453,54 +563,57 @@
         )
         .join(
           "",
-        )}</div><section class="panel">${active === "history" ? (hist.length ? hist.map((a) => historyRow(a, true)).join("") : "<p class='empty'>还没有作答记录，先从今日任务选择一节。</p>") : rows.length ? rows.map(([id, p]) => `<a class="task" href="${attr(interactionHref(id))}"><span><span class="task-title">${safe(info(id)?.l.title || id)}</span><span class="task-sub">${safe(ratings[p.score])} · 复习日 ${prettyDate(p.due_date)}</span></span>${icon("right", "ico-end")}</a>`).join("") : `<p class="empty">${active === "weak" ? "目前没有需要提示的练习。" : "今天没有到期的复习。已练习的题目会在安排的日期出现。"}</p>`}</section>`
+        )}</div><section class="panel">${active === "history" ? scoredHistory(hist) : rows.length ? rows.map(([id, p]) => `<a class="task" href="${attr(interactionHref(id))}"><span><span class="task-title">${safe(info(id)?.l.title || id)}</span><span class="task-sub">${safe(ratings[p.score])} · 复习日 ${prettyDate(p.due_date)}</span></span>${icon("right", "ico-end")}</a>`).join("") : `<p class="empty">${active === "weak" ? "目前没有需要提示的练习。" : "今天没有到期的复习。已练习的题目会在安排的日期出现。"}</p>`}</section>`
     );
   }
   function coachPanel() {
     const options = (coach?.items || []).filter((item) => info(item.lesson_id));
-    return `<section class="panel"><div class="panel-head"><h2>AI 学习建议</h2>${state.ai.configured ? `<button class="btn outline" id="ask-coach" ${coachBusy ? "disabled" : ""}>${icon("bolt")}${coachBusy ? "正在分析…" : coach ? "重新分析" : "分析当前计划"}</button>` : `<a class="link" href="#settings">配置 DeepSeek ${icon("right")}</a>`}</div><p class="module-intro">${state.ai.configured ? "教练将结合评分、复习日期和可用时间推荐优先项。你可以进入练习手动改期。" : "在项目的 .env 中配置 DeepSeek 后即可获取建议。当前学习计划按本机记录自动更新。"}</p>${coachError ? `<p class="error" role="alert">${safe(coachError)}</p>` : ""}${coach ? `<p class="lesson-text">${safe(coach.summary)}</p>` : ""}${options.map((item) => `<a class="task" href="${attr(lessonHref(item.lesson_id))}"><span><b class="task-title">${safe(info(item.lesson_id).l.title)}</b><span class="task-sub">${prettyDate(item.date)} · ${safe(item.reason)}</span></span>${icon("right", "ico-end")}</a>`).join("")}</section>`;
+    return `<section class="panel"><div class="panel-head"><h2>AI 学习建议</h2>${state.ai.configured ? `<button class="btn outline" id="ask-coach" ${coachBusy ? "disabled" : ""}>${icon("bolt")}${coachBusy ? "正在分析…" : coach ? "重新分析" : "分析当前计划"}</button>` : `<a class="link" href="#settings">配置 DeepSeek ${icon("right")}</a>`}</div><p class="module-intro">${state.ai.configured ? "根据你的作答和时间预算推荐接下来的课。" : "配置 DeepSeek 后可获取个性化建议。"}</p>${coachError ? `<p class="error" role="alert">${safe(coachError)}</p>` : ""}${coach ? `<p class="lesson-text">${safe(coach.summary)}</p>` : ""}${options.map((item) => `<a class="task" href="${attr(lessonHref(item.lesson_id))}"><span><b class="task-title">${safe(info(item.lesson_id).l.title)}</b><span class="task-sub">${prettyDate(item.date)} · ${safe(item.reason)}</span></span>${icon("right", "ico-end")}</a>`).join("")}</section>`;
   }
-  function planWeek(days) {
-    const start = new Date(today() + "T00:00:00Z");
-    const week = Array.from({ length: 7 }, (_, i) => {
-      const day = new Date(start);
-      day.setUTCDate(start.getUTCDate() + i);
-      const date = day.toISOString().slice(0, 10);
-      const items = days.get(date) || [];
-      const weekday = day.getUTCDay();
-      const budget = weekday === 0 || weekday === 6 ? state.settings.weekend_minutes : state.settings.weekday_minutes;
-      const review = items.reduce((n, p) => n + (p.kind === "review" ? p.minutes : 0), 0);
-      const total = items.reduce((n, p) => n + p.minutes, 0);
-      return { date, weekday, count: items.length, budget, review, total };
-    });
-    const scale = Math.max(...week.map(day => Math.max(day.budget, day.total)));
-    const width = minutes => (100 * minutes / scale).toFixed(2) + "%";
-    const rows = week.map(({ date, weekday, count, budget, review, total }, i) => {
-      const label = (i === 0 ? "今天" : "周" + "日一二三四五六"[weekday]) + " " + date.slice(5).replace("-", "/");
-      return `<details class="plan-week-row" name="plan-week-selection" ${i === 0 ? "open" : ""}>
-        <summary><span>${label}</span><span class="plan-week-track" aria-hidden="true"><i class="plan-week-new" style="width:${width(total - review)}"></i><i class="plan-week-review" style="width:${width(review)}"></i><i class="plan-week-budget" style="left:${width(budget)}"></i></span><span class="plan-week-total">${total} / ${budget} <small>分</small></span></summary>
-        <div class="plan-week-selection">${count ? `<span>新课 ${total - review} 分钟 · 复习 ${review} 分钟${total > budget ? ` · 超出预算 ${total - budget} 分钟` : ""}</span><button type="button" class="link" data-plan-jump="${date}" aria-controls="plan-day-${date}">查看当天 ${count} 节排课 ↓</button>` : "<span>当天暂无待学课程。</span>"}</div>
-      </details>`;
-    }).join("");
-    return `<section class="panel plan-week" aria-labelledby="plan-week-title"><h2 id="plan-week-title">未来七天的学习量</h2>
-      <div class="plan-week-key"><span><i class="plan-week-new"></i>新课</span><span><i class="plan-week-review"></i>复习</span><span><i class="plan-week-budget"></i>每日预算</span></div>
-      <p class="help">右侧是待学分钟 / 当日预算。展开日期可查看排课。</p>${rows}</section>`;
+  function planWeek(days, selected) {
+    const week = weekDays(days);
+    const active = week.find((day) => day.date === selected) || week[0];
+    const scale = Math.max(1, ...week.map((day) => Math.max(day.budget, day.total)));
+    const width = (minutes) => ((100 * minutes) / scale).toFixed(2) + "%";
+    const rows = week
+      .map(({ date, weekday, budget, review, total }, i) => {
+        const label =
+          (i === 0 ? "今天" : "周" + "日一二三四五六"[weekday]) +
+          " " +
+          date.slice(5).replace("-", "/");
+        return `<a class="week-axis" href="#plan/${date}" ${date === active.date ? 'aria-current="date"' : ""}>
+          <span>${label}</span><span class="plan-week-track" aria-hidden="true"><i class="plan-week-new" style="width:${width(total - review)}"></i><i class="plan-week-review" style="width:${width(review)}"></i><i class="plan-week-budget" style="left:${width(budget)}"></i></span><span class="plan-week-total">${total} / ${budget} 分</span></a>`;
+      })
+      .join("");
+    return `<div class="week-layout"><section class="studio-card plan-week"><header><h2>${icon("bars")} 七天学习量</h2></header>
+        <div class="plan-week-key"><span><i class="plan-week-new"></i>新课</span><span><i class="plan-week-review"></i>复习</span><span><i class="plan-week-budget"></i>每日预算</span></div>${rows}</section>
+        <div class="agenda-stack"><section class="studio-card day-agenda"><header><h2 tabindex="-1">${active.date === today() ? "今日安排" : prettyDate(active.date) + "的安排"}</h2></header><p class="agenda-total">${active.count} 节 · ${active.total} 分钟</p>
+        ${active.total > active.budget ? `<p class="notice">超过当日预算 ${active.total - active.budget} 分钟</p>` : ""}
+        ${active.items.map((p) => taskRow(p, true)).join("") || '<p class="empty">当天没有排课。</p>'}</section>${coachPanel()}</div></div>`;
   }
-  function planView() {
-    const days = new Map();
-    plan().forEach((p) => {
-      if (!days.has(p.date)) days.set(p.date, []);
-      days.get(p.date).push(p);
-    });
+  function planView(selected) {
+    const days = planByDay(plan());
+    const months = new Map();
+    for (const [date, items] of days) {
+      const key = date.slice(0, 7);
+      if (!months.has(key)) months.set(key, []);
+      months.get(key).push([date, items]);
+    }
+    const calendar = [...months]
+      .map(([month, dates]) => {
+        const rows = dates
+          .map(
+            ([date, items]) =>
+              `<details id="plan-day-${attr(date)}" class="plan-group"><summary>${prettyDate(date)}<span class="count">${items.length} 节 · ${items.reduce((sum, p) => sum + p.minutes, 0)} 分钟</span>${icon("right", "caret")}</summary>${items.map((p) => taskRow(p, true)).join("")}</details>`,
+          )
+          .join("");
+        return `<details class="plan-month"><summary>${month.slice(0, 4)} 年 ${Number(month.slice(5))} 月<span>${dates.length} 个学习日</span></summary>${rows}</details>`;
+      })
+      .join("");
     return (
-      pageHead(
-        "学习计划",
-        "计划使用作答表现、复习到期日和每日可用时间排序。进入任一练习即可手动调整日期。",
-        button("学习设置", "#settings", "settings"),
-      ) +
-      planWeek(days) +
-      coachPanel() +
-      `<section class="panel"><h2>每日安排</h2>${state.revision_note ? hint(state.revision_note) : ""}${[...days].map(([date, items], i) => `<details id="plan-day-${attr(date)}" class="plan-group" ${i < 2 ? "open" : ""}><summary>${icon("date")} ${date === today() ? "今天 · " : ""}${prettyDate(date)} <span class="count">${items.length} 节 / ${items.reduce((s, p) => s + p.minutes, 0)} 分钟</span>${icon("right", "caret")}</summary>${items.map((p) => taskRow(p, true)).join("")}</details>`).join("") || "<p class='empty'>目前没有待安排的课程。</p>"}</section>`
+      pageHead("学习计划", "", button("学习设置", "#settings", "settings")) +
+      planWeek(days, selected) +
+      `<section class="panel"><h2>按月查排期</h2>${state.revision_note ? hint(state.revision_note) : ""}${calendar || '<p class="empty">目前没有待安排的课。</p>'}</section>`
     );
   }
   function settingsView() {
@@ -534,15 +647,13 @@
       review: () => reviewView(id),
       sources: sourcesView,
       settings: settingsView,
-      plan: planView,
+      plan: () => planView(id),
     };
     main.innerHTML = (pages[view] || dashboard)();
-    if (view === "path" && id) {
-      const index = state.modules.findIndex((m) => String(m.id) === id);
-      if (index >= 0)
-        main
-          .querySelectorAll(".module-group")
-          [index]?.scrollIntoView({ block: "nearest" });
+    if (view === "path") {
+      const nav = main.querySelector(".catalog-modules nav");
+      const selected = nav?.querySelector('[aria-current]');
+      if (selected && nav.clientHeight) nav.scrollTop=Math.max(0, selected.offsetTop - nav.clientHeight/2);
     }
   }
   function showError(form, error) {
@@ -562,6 +673,14 @@
       const f = t.form;
       setDraft(draftKey(f.dataset.lesson, f.dataset.prompt), t.value);
     }
+    if (t.id === "course-query") {
+      const q=t.value.trim();
+      history.replaceState({...history.state,courseQuery:q},"");
+      const hits=main.querySelector("#catalog-hits");
+      hits.hidden=!q; hits.innerHTML=q?routeMatches(q):"";
+      main.querySelector("#catalog-browser").hidden=Boolean(q);
+      return;
+    }
     if (t.dataset.search) {
       const q = t.value.trim().toLocaleLowerCase();
       const rows = [...main.querySelectorAll("[data-search-row]")];
@@ -569,32 +688,28 @@
         (row) =>
           (row.hidden = !row.dataset.query.toLocaleLowerCase().includes(q)),
       );
-      main.querySelectorAll("[data-group]").forEach((group) => {
-        if (group.dataset.wasOpen === undefined && q)
-          group.dataset.wasOpen = String(group.open);
-        group.hidden = ![...group.querySelectorAll("[data-search-row]")].some(
-          (row) => !row.hidden,
-        );
-        if (q) group.open = !group.hidden;
-        else if (group.dataset.wasOpen !== undefined) {
-          group.open = group.dataset.wasOpen === "true";
-          delete group.dataset.wasOpen;
-        }
-      });
       $("#search-empty").hidden = rows.some((row) => !row.hidden);
     }
   });
   main.addEventListener("click", async (event) => {
     const btn = event.target.closest("button");
     if (!btn) return;
-    if (btn.dataset.planJump) {
-      const group = document.getElementById("plan-day-" + btn.dataset.planJump);
-      if (group) {
-        group.open = true;
-        group.querySelector("summary").focus({ preventScroll: true });
-        group.scrollIntoView({ block: "start" });
-      }
-    } else if (btn.id === "next-followup") {
+    if (btn.hasAttribute("data-score-filter")) {
+      const selected=Number(btn.dataset.scoreFilter);
+      const scoreFilter=Number.isInteger(selected) && history.state?.scoreFilter!==selected ? selected : null;
+      history.replaceState({...history.state, scoreFilter}, "");
+      render();
+      main.querySelector('[data-score-filter="'+(Number.isInteger(selected)?selected:0)+'"]')?.focus({preventScroll:true});
+      return;
+    }
+    if (btn.hasAttribute("data-more-lessons")) {
+      const list=main.querySelector("#catalog-hits");
+      const shown=list.querySelectorAll("a").length;
+      list.innerHTML=routeMatches(main.querySelector("#course-query").value,true);
+      list.querySelectorAll("a")[shown]?.focus();
+      return;
+    }
+    if (btn.id === "next-followup") {
       openFollowup = resultByLesson.get(route().id)?.followup || "";
       render();
       $("#answer")?.focus();
@@ -742,7 +857,13 @@
     openFollowup = "";
     render();
     window.scrollTo(0, history.state?.readingY || 0);
-    main.focus({ preventScroll: true });
+    const destination=route();
+    const sectionHeading=destination.id && (
+      destination.view === "path" && !history.state?.courseQuery
+        ? main.querySelector(".catalog-lessons h2")
+        : destination.view === "plan" ? main.querySelector(".day-agenda h2") : null
+    );
+    (sectionHeading || main).focus({ preventScroll: true });
     if (learningChanged && !["learn", "lesson"].includes(route().view)) {
       learningChanged = false;
       refresh({ preserveClassroom: true }).catch((error) => {

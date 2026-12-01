@@ -72,3 +72,13 @@
   #tutor-drawer h2 { font-size: var(--text-subheading,20px); }
   .tutor-history { padding-block: 8px; }
 }
+#lesson-tutor .tutor-launch,#lesson-tutor .tutor-send { border-radius:12px; background:var(--accent); border-color:var(--accent); color:white; }
+#lesson-tutor .tutor-launch { box-shadow:0 5px 16px #3e388b32; }
+#lesson-tutor :is(.tutor-launch,.tutor-send):enabled:hover { background:#39319e; color:white; }
+#tutor-drawer { background:var(--surface); border-color:var(--line); box-shadow:-12px 0 35px #26355314; }
+#tutor-drawer:focus-visible { outline-offset:-3px; }
+:is(.side-bottom,.topbar) .tutor-launch { display:inline-flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; padding:9px 13px; border-radius:10px; border:1px solid #d5d2fc; background:var(--tint); color:var(--accent); font-weight:600; }
+.side-bottom .tutor-launch { width:100%; margin-bottom:8px; }
+:is(.side-bottom,.topbar) .tutor-launch:hover { background:#dfddff; }
+:is(.side-bottom,.topbar) .tutor-launch[hidden] { display:none; }
+@media(max-width:720px){ .topbar:has(.tutor-launch:not([hidden])) .date-label { display:none; } }

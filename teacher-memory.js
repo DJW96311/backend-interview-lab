@@ -62,7 +62,12 @@
       catch(err) {list.append(node("p",err.message));}
       $("pagination").replaceChildren(link("查看所有经历","/memory"));
     } else {
-      if(!state.episodes.length) list.append(node("p","这里还没有学习经历。进入课程猜一次、主动打开提示或写下回答，就会看到记录。"));
+      if(!state.episodes.length) {
+        const empty=document.createElement("div");
+        empty.className="empty-memory";
+        empty.append(node("p","暂无学习经历。课内预测、查看线索和作答会记录在这里。"),link("去选一节课 →","/#path"));
+        list.append(empty);
+      }
       for(const episode of state.episodes) list.append(card(episode));
       const pages=$("pagination");pages.replaceChildren();
       if(offset>0) pages.append(link("上一页","/memory?offset="+Math.max(0,offset-15)));

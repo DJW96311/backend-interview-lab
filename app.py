@@ -162,6 +162,11 @@ async def local_writes(request: Request, call_next):
     response = await call_next(request)
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
+    elif response.headers.get("content-type", "").startswith("text/html") or (
+        request.url.path.endswith((".css", ".js"))
+        or request.url.path.startswith("/atlas/maps/")
+    ):
+        response.headers.setdefault("Cache-Control", "no-cache")
     return response
 
 

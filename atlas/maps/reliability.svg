@@ -365,16 +365,16 @@ The Atlas 3D view includes the unmodified minified build of
 License. It is embedded in the analysis page and runs only when Atlas 3D is
 opened. The complete license is preserved in
 `modules/code-analysis/overlay/vendor/THREE-LICENSE.txt` in the packaged Skill.
-Derived SVG: course navigation, e-paper palette, original tree geometry.
-</metadata><style>.atlas-map {background:#f5f3ea}
-.atlas-edge {fill:none;stroke:#555750;stroke-width:1.45;stroke-linejoin:round}
-.atlas-map text {font-family:"Public Sans","Microsoft YaHei","PingFang SC",system-ui,sans-serif;fill:#20211e}
-.atlas-box {fill:#f5f3ea;stroke:#555750;stroke-width:1.25}
-.atlas-branch .atlas-box {fill:#e6e4da}
-.atlas-root .atlas-box {fill:#20211e;stroke:#20211e}
-.atlas-root text {fill:#f5f3ea}
-.atlas-map .atlas-detail {fill:#555750}
+Derived SVG: course navigation, study palette, original tree geometry.
+</metadata><style>.atlas-map {background:#f6f8fc}
+.atlas-edge {fill:none;stroke:#879ab3;stroke-width:1.45;stroke-linejoin:round}
+.atlas-map text {font-family:Inter,"Microsoft YaHei","PingFang SC",system-ui,sans-serif;fill:#1d2a44}
+.atlas-box {fill:#fff;stroke:#a5b4ce;stroke-width:1.25;rx:6px}
+.atlas-branch .atlas-box {fill:#e6f3f2;stroke:#81aeac}
+.atlas-root .atlas-box {fill:#404fa9;stroke:#3647aa}
+.atlas-root text {fill:#fff}
+.atlas-map .atlas-detail {fill:#52647a}
 .atlas-link {cursor:pointer}
-.atlas-link:hover .atlas-box,.atlas-link:focus-visible .atlas-box {fill:#e6e4da;stroke:#20211e;stroke-width:3}
+.atlas-link:hover .atlas-box,.atlas-link:focus-visible .atlas-box {fill:#edf0ff;stroke:#414db0;stroke-width:3}
 .atlas-link:focus-visible {outline:none}
 .atlas-link:focus-visible text {text-decoration:underline}</style><path class="atlas-edge" aria-hidden="true" d="M 173 184.5 L 179 184.5 Q 185 184.5 185 178.5 L 185 99.5 Q 185 93.5 191 93.5 L 197 93.5" data-edge-from="reliability" data-edge-to="m11" /><path class="atlas-edge" aria-hidden="true" d="M 173 185 L 197 185" data-edge-from="reliability" data-edge-to="app-quality" /><path class="atlas-edge" aria-hidden="true" d="M 173 184.5 L 179 184.5 Q 185 184.5 185 190.5 L 185 269.5 Q 185 275.5 191 275.5 L 197 275.5" data-edge-from="reliability" data-edge-to="infra-dist" /><g class="atlas-root" data-node-id="reliability"><title>交付与可靠性</title><rect class="atlas-box" x="32" y="164" width="141" height="41" /><text x="102.5" font-size="14.5" font-weight="700" text-anchor="middle"><tspan x="102.5" y="188.5">交付与可靠性</tspan></text></g><a class="atlas-leaf atlas-link" data-node-id="m11" href="/#concepts/m11" target="_top" tabindex="0" data-atlas-id="m11" aria-label="打开服务交付与可观测性"><title>服务交付与可观测性</title><rect class="atlas-box" x="197" y="64" width="262" height="59" /><text x="328" font-size="13" font-weight="560" text-anchor="middle"><tspan x="328" y="88.5">服务交付与可观测性</tspan></text><text x="328" font-size="11" text-anchor="middle" class="atlas-detail"><tspan x="328" y="107.5">5 节课</tspan></text></a><a class="atlas-leaf atlas-link" data-node-id="app-quality" href="/#concepts/app-quality" target="_top" tabindex="0" data-atlas-id="app-quality" aria-label="打开测试策略、诊断与协作交付"><title>测试策略、诊断与协作交付</title><rect class="atlas-box" x="197" y="155" width="262" height="59" /><text x="328" font-size="13" font-weight="560" text-anchor="middle"><tspan x="328" y="179.5">测试策略、诊断与协作交付</tspan></text><text x="328" font-size="11" text-anchor="middle" class="atlas-detail"><tspan x="328" y="198.5">9 节课</tspan></text></a><a class="atlas-leaf atlas-link" data-node-id="infra-dist" href="/#concepts/infra-dist" target="_top" tabindex="0" data-atlas-id="infra-dist" aria-label="打开分布式协议、服务治理与可靠性"><title>分布式协议、服务治理与可靠性</title><rect class="atlas-box" x="197" y="246" width="262" height="59" /><text x="328" font-size="13" font-weight="560" text-anchor="middle"><tspan x="328" y="270.5">分布式协议、服务治理与可靠性</tspan></text><text x="328" font-size="11" text-anchor="middle" class="atlas-detail"><tspan x="328" y="289.5">13 节课</tspan></text></a></svg>
