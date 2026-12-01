@@ -46,10 +46,19 @@ DEEPSEEK_MODEL=deepseek-flash
 
 课程路线涵盖 27 个模块、213 个可评分课时。原有课时 ID 沿用；扩展专题接在相应基础模块之后。可以用自己的话解释概念、方案、异常与验证方式。每日任务、自评、AI 评阅和跨日复习均支持扩展课。
 
-[原文通读](http://127.0.0.1:8841/coverage)列出四个参考仓库固定版本中的 516 份 Markdown 和 Notebook 文档，支持按标题、小节、仓库、主题、阅读状态和课堂引用筛选。[全文检索](http://127.0.0.1:8841/library)也可查正文。原文页可按标题保存阅读位置，标为读完，并回到直接引用该文的课程。书签与课时掌握分别记录在 SQLite。
+[原文通读](http://127.0.0.1:8841/coverage)列出九个参考仓库固定版本中的 1,295 份文档，含教学正文、资料索引及上游目录页。可按资料集、正文语言、仓库、主题、近期变动和阅读状态筛选。[中文社区增补](http://127.0.0.1:8841/coverage?collection=cn)单列本次新增的 779 份文件，展开“来源与近期更新依据”可核对每个仓库的 Stars、近期修改实例及本地对应章节。[全文检索](http://127.0.0.1:8841/library)也可查正文。原文页可按标题保存阅读位置，标为读完，并回到直接引用该文的课程。书签与课时掌握分别记录在 SQLite。
 
 原文中的「用中文讲解所选小节」会在点击时，把该小节开头最多 7000 个字符的公开原文和标题发给已配置的 DeepSeek。生成的概念解释、实现策略、问题处理和自测按文档版本与小节缓存，之后可离线重读。目录、正文、已有课程及书签都可离线使用。
 
-教学文档在 `references/content/`，原先 17 份引用的相应固定版本在 `references/course_versions/`。归档文件、章节、许可证和快照在 `references/manifest.json`，外链图的本地缓存放在 `references/media/`。大体积外链配图缓存跟随本机保存，未能缓存的图在阅读器中保留来源说明。三篇安全文档有明确标记的防护性整理，包括一篇整体改写和两篇局部改写。Notebook 展示内容而不执行其中的代码。
+教学文档在 `references/content/`，原先 17 份引用的相应固定版本在 `references/course_versions/`。归档文件、章节、许可证和快照在 `references/manifest.json`，外链图的本地缓存放在 `references/media/`。大体积外链配图缓存跟随本机保存，未能缓存的图在阅读器中保留来源说明。原库有 3 份资料标记了防护性整理，增补库有 10 份标记了局部整理；另有 24 份增补资料附上本地章节导航。Notebook 展示内容而不执行其中的代码。
 
-近一年指北京时间 2025-12-02 至 2026-12-01。通过 Git 对比窗口前最后一次提交与本次固定版本，按路径和内容标记差异；快照日期、原引用文件提交日期和来源标签均独立保留。需要重建归档时，先运行 `uv run python archive_references.py`，再按需运行 `uv run python archive_figures.py` 重建外链图缓存。窗口证据可用 `uv run python references/build_window.py` 重新校验。
+近一年指北京时间 2025-12-02 至 2026-12-01。通过 Git 对比窗口前最后一次提交与本次固定版本，按路径和内容标记差异；快照日期、原引用文件提交日期和来源标签均独立保留。需要重建归档时，先运行 `uv run python archive_references.py`，再按需运行 `uv run python archive_figures.py` 重建外链图缓存。原有资料的窗口证据可用 `uv run python references/build_window.py` 重新校验。中文增补的快照、收录范围、原始文件哈希与近期修改实例见 [中文归档清单](references/chinese/manifest.json) 和 [来源依据](references/chinese/provenance.json)。运行以下命令可重建中文资料和索引。
+
+```powershell
+uv run python archive_chinese.py
+uv run python compare_chinese_window.py
+uv run python archive_languages.py
+uv run python archive_figures.py --chinese
+```
+
+本地正文按 708px 单栏排版，学习台、课程、原文和练习使用项目 [style.md](style.md) 中的米色纸面、细分隔线与轻量交互。

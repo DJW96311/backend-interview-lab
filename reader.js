@@ -453,6 +453,11 @@ window.createLessonReader = function ({
           "」刚才的位置</button>"
       : "";
   }
+  function lessonOutline(items) {
+    return '<details class="reader-outline"><summary>本课目录</summary><nav class="reader-toc" aria-label="本课小节">' +
+      items.map(([id, label]) => '<button type="button" data-read-jump="' + id + '">' + label + '</button>').join("") +
+      '<a href="#concepts">查找术语</a><a href="/coverage">原文目录</a></nav></details>';
+  }
   function conceptLesson({ l, m }, t) {
     const related = t.related.map((id) => [id, info(id).l.title]);
     const text = (value) => linkText(value, related);
@@ -486,6 +491,7 @@ window.createLessonReader = function ({
         m.title,
         button("练习与复习安排", lessonHref(l.id), "checklist"),
       ) +
+      lessonOutline([["concept", "基本概念"], ["strategy", "实现策略"], ["handling", "异常处理"], ["check", "自测"], ["related", "关联知识"]]) +
       '<div class="reading-grid"><article class="reader-paper"><section id="read-concept"><h2>基本概念</h2><p>' +
       text(t.concept) +
       "</p></section>" +
@@ -523,21 +529,7 @@ window.createLessonReader = function ({
         : "") +
       "</nav>" +
       jumpBar(origin) +
-      "</article>" +
-      '<aside class="reader-aside"><section class="panel"><h2>这节课</h2><nav class="reader-toc">' +
-      [
-        ["concept", "基本概念"],
-        ["strategy", "实现策略"],
-        ["handling", "异常处理"],
-        ["check", "自测"],
-        ["related", "关联知识"],
-      ]
-        .map(
-          ([key, label]) =>
-            '<button data-read-jump="' + key + '">' + label + "</button>",
-        )
-        .join("") +
-      '</nav><a class="link" href="/coverage">查看完整原文目录 ↗</a></section></aside></div>'
+      "</article></div>"
     );
   }
   function reading(id) {
@@ -584,12 +576,7 @@ window.createLessonReader = function ({
         : "") +
       "</nav>";
     const origin = history.state?.readingOrigin;
-    const jump = (name, label) =>
-      '<button type="button" data-read-jump="' +
-      name +
-      '">' +
-      label +
-      "</button>";
+
     const diagram = t.diagram;
     const nodes = diagram.nodes
       .map(
@@ -637,11 +624,8 @@ window.createLessonReader = function ({
         m.title + "　/　第 " + (li + 1) + " 课",
         button("去本课练习", lessonHref(id), "checklist"),
       ) +
-      '<nav class="mobile-read-tools" aria-label="阅读快捷导航">' +
-      jump("related", "关联知识 ↓") +
-      '<a href="#concepts">查找术语</a>' +
-      (origin ? "<button data-read-back>返回刚才的位置</button>" : "") +
-      '</nav><div class="reading-grid"><article class="reader-paper"><p class="reader-intro">' +
+      lessonOutline([["diagram", "知识图解"], ["terms", "术语解释"], ["steps", "一步步推演"], ["example", "具体例子"], ["check", "检验理解"], ["related", "关联知识"]]) +
+      '<div class="reading-grid"><article class="reader-paper"><p class="reader-intro">' +
       paragraph(t.intro) +
       "</p>" +
       '<figure class="concept-figure" id="read-diagram"><figcaption>' +
@@ -690,17 +674,7 @@ window.createLessonReader = function ({
       "</details>" +
       nav +
       jumpBar(origin) +
-      "</article>" +
-      '<aside class="reader-aside"><section class="panel"><h2>这节课</h2><nav class="reader-toc" aria-label="本课小节">' +
-      jump("diagram", "知识图解") +
-      jump("terms", "术语解释") +
-      jump("steps", "一步步推演") +
-      jump("example", "具体例子") +
-      jump("check", "检验理解") +
-      jump("related", "关联知识") +
-      "</nav><h3>关联知识</h3>" +
-      crossLinks +
-      "</section></aside></div>"
+      "</article></div>"
     );
   }
   const journey = [

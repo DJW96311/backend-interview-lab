@@ -127,6 +127,11 @@ def homepage():
     return FileResponse(ROOT / "index.html")
 
 
+@app.get("/paper.css", include_in_schema=False)
+def paper_stylesheet():
+    return FileResponse(ROOT / "paper.css", media_type="text/css")
+
+
 @app.get("/styles.css", include_in_schema=False)
 def stylesheet():
     return FileResponse(ROOT / "styles.css", media_type="text/css")

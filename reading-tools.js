@@ -13,15 +13,12 @@
     if (!response.ok) throw Error("读取书签失败");
     const { document: doc, bookmark } = await response.json();
     const card = document.createElement("section");
-    card.style.cssText =
-      "margin:18px 0;padding:14px 18px;border:1px solid #cad9c7;border-radius:12px;background:#f3f7f0;color:#264735";
+    card.className = "reading-card";
     card.append(element("strong", "通读书签"));
     const controls = document.createElement("div");
-    controls.style.cssText =
-      "display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0";
+    controls.className = "reading-buttons";
     const select = document.createElement("select");
     select.setAttribute("aria-label", "选择书签小节");
-    select.style.maxWidth = "100%";
     select.add(new Option("文档开头", "0"));
     doc.headings.forEach((h, i) => select.add(new Option(h, String(i + 1))));
     const hash = /^#s(\d+)$/.exec(location.hash);
@@ -40,12 +37,12 @@
     save.type = done.type = "button";
     controls.append(select, jump, save, done);
     const note = element("p", "");
+    note.className = "reading-note";
     note.setAttribute("role", "status");
     card.append(controls, note);
     const floatSave = element("button", "保存当前小节");
     floatSave.type = "button";
-    floatSave.style.cssText =
-      "position:fixed;bottom:14px;right:16px;z-index:10;background:#234b37;color:white;border:1px solid #6e8e73;padding:9px 14px;border-radius:8px;cursor:pointer";
+    floatSave.className = "floating-bookmark";
     function show(complete, section) {
       const label = section ? doc.headings[section - 1] : "文档开头";
       note.textContent = complete ? "已读完 · " + label : "已存书签 · " + label;
@@ -94,7 +91,7 @@
         element("summary", "关联课堂（" + doc.lessons.length + "）"),
       );
       const group = document.createElement("div");
-      group.style.cssText = "display:flex;gap:8px;flex-wrap:wrap";
+      group.className = "related-links";
       doc.lessons.forEach((l) => {
         const a = element("a", l.title + " ↗");
         a.href = "/#learn/" + encodeURIComponent(l.id);
@@ -107,6 +104,7 @@
       explain = element("button", "用中文讲解所选小节"),
       result = element("div", "");
     explain.type = "button";
+    result.className = "explanation";
     result.setAttribute("aria-live", "polite");
     tutorial.append(
       element(

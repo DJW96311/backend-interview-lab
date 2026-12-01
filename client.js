@@ -51,9 +51,11 @@
     ["home", "学习工作台", "home"],
     ["path", "课程路线", "path"],
     ["concepts", "知识导览", "book"],
+    ["plan", "学习计划", "date"],
     ["review", "复习与记录", "review"],
     ["workshop", "实战工坊", "work"],
     ["coverage", "原文通读", "source"],
+    ["chinese", "中文社区资料", "book"],
   ];
   const names = {
     ...Object.fromEntries(navigation.map(([k, v]) => [k, v])),
@@ -68,42 +70,59 @@
     mastered: "已掌握",
   };
   const ratings = ["暂不掌握", "需要提示", "能解释", "能迁移"];
-  const navHref = (key) =>
-    ["workshop", "coverage"].includes(key) ? "/" + key : `#${key}`;
+  const navHref = (key) => {
+    if (key === "chinese") return "/coverage?collection=cn";
+    return ["workshop", "coverage"].includes(key) ? "/" + key : `#${key}`;
+  };
   $("#nav").innerHTML = navigation
     .map(
       ([key, label, ico]) =>
-        `<a href="${navHref(key)}" data-nav="${key}" class="nav-item">${icon(ico)}${label}</a>`,
+        `${key === "coverage" ? '<div class="nav-label section-label">资料库</div>' : ""}<a href="${navHref(key)}" data-nav="${key}" class="nav-item">${icon(ico)}${label}</a>`,
     )
     .join("");
   $("#settings-link").innerHTML = `${icon("settings")}学习设置`;
   $("#settings-link").dataset.nav = "settings";
   $("#mobile-menu").innerHTML = icon("menu");
-  $("#bread-home").innerHTML = icon("home");
-  const setMenu = (open) => {
+  const desktop = window.matchMedia("(min-width:721px)");
+  const sidebar = $("#sidebar");
+  const menu = $("#mobile-menu");
+  const setMenu = (open, restoreFocus = false) => {
     document.body.classList.toggle("nav-open", open);
     $("#side-overlay").hidden = !open;
-    $("#mobile-menu").setAttribute("aria-expanded", String(open));
+    $(".workspace").inert = open;
+    sidebar.inert = !open && !desktop.matches;
+    menu.setAttribute("aria-expanded", String(open));
+    if (open) (sidebar.querySelector("[aria-current=page]") || $("#close-menu")).focus();
+    if (restoreFocus && !desktop.matches) menu.focus();
   };
-  $("#mobile-menu").addEventListener("click", () =>
-    setMenu(!document.body.classList.contains("nav-open")),
-  );
-  $("#side-overlay").addEventListener("click", () => setMenu(false));
-  $("#sidebar").addEventListener("click", (event) => {
-    if (event.target.closest("a")) setMenu(false);
-  });
-  document.addEventListener("keydown", (event) => {
-    if (
-      event.key === "Escape" &&
-      document.body.classList.contains("nav-open")
-    ) {
-      setMenu(false);
-      $("#mobile-menu").focus();
+  setMenu(false);
+  menu.addEventListener("click", () => setMenu(true));
+  $("#close-menu").addEventListener("click", () => setMenu(false, true));
+  $("#side-overlay").addEventListener("click", () => setMenu(false, true));
+  sidebar.addEventListener("click", (event) => {
+    if (document.body.classList.contains("nav-open") && event.target.closest("a")) {
+      setMenu(false, true);
     }
   });
-  window
-    .matchMedia("(min-width:721px)")
-    .addEventListener("change", () => setMenu(false));
+  document.addEventListener("keydown", (event) => {
+    if (!document.body.classList.contains("nav-open")) return;
+    if (event.key === "Escape") setMenu(false, true);
+    if (event.key !== "Tab") return;
+    const links = [...sidebar.querySelectorAll("a, button")];
+    const first = links[0], last = links.at(-1);
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+  desktop.addEventListener("change", () => setMenu(false));
+  $(".skip").addEventListener("click", (event) => {
+    event.preventDefault();
+    main.focus();
+  });
 
   let state = null,
     lessonById = new Map(),
@@ -270,16 +289,26 @@
     const mi = first?.mi || 0,
       modules = state.modules.slice(mi, mi + 3);
     const future = planned && planned.date > today();
-    const hero = first
-      ? `<div class="hero"><div class="stack-art" aria-hidden="true"><i class="art-grid"></i><i class="plate one"></i><i class="plate two"></i><i class="plate three"></i></div><div class="hero-meta"><span><i></i>${future ? "下次计划" : planned?.kind === "review" ? "今日复习" : "当前课程"}</span> MODULE ${String(mi + 1).padStart(2, "0")}</div><h2>${safe(first.m.title)}</h2><p><span class="hero-question">${safe(first.l.question.split(/(?<=[。！？])/u)[0])}</span><span class="hero-duration">${future ? prettyDate(planned.date) : `第 ${first.li + 1} 节 · ${safe(first.l.title)}`} · ${safe(planned?.minutes || 15)} 分钟</span></p><a class="btn lime" href="${attr(planned?.kind === "review" ? lessonHref(first.l.id, "transfer") : learningHref(first.l.id))}">${planned?.kind === "review" ? "开始复习" : "进入图解课堂"} ${icon("arrow")}</a></div>`
+    const opening = first
+      ? `<section class="current-lesson">
+          <div class="current-label">${icon("book")}${future ? "下次计划" : planned?.kind === "review" ? "今日复习" : "当前课程"}</div>
+          <h2>${safe(first.l.title)}</h2>
+          <p class="current-question">${safe(first.l.question.split(/(?<=[。！？])/u)[0])}</p>
+          <div class="current-foot"><span>${safe(first.m.title)} · 第 ${first.li + 1} 节 · ${future ? prettyDate(planned.date) + " · " : ""}${safe(planned?.minutes || 15)} 分钟</span>
+          <a class="btn primary" href="${attr(planned?.kind === "review" ? lessonHref(first.l.id, "transfer") : learningHref(first.l.id))}">${planned?.kind === "review" ? "开始复习" : "进入图解课堂"} ${icon("arrow")}</a></div>
+        </section>`
       : "";
+    const routeProgress = `<section class="panel progress-panel">
+      <div class="panel-head"><h2>路线进度</h2><span class="quiet">${state.modules.length} 个模块 · ${all.length} 节练习</span></div>
+      <div class="progress-values"><b>${pct}%</b><span>已掌握 ${mastered} 节</span><span>练习中 ${stats.length - mastered} 节</span><span>未开始 ${Math.max(0, all.length - stats.length)} 节</span></div>
+      <progress value="${pct}" max="100" aria-label="已掌握课时百分比">${pct}%</progress>
+    </section>`;
     return (
       pageHead(
         "学习工作台",
-        `${todayPlan.length ? `今天计划 ${todayPlan.length} 节，预计 ${minutes} 分钟。` : "今天的计划已完成。"}按自己的节奏准备 Python 后端实习。`,
+        todayPlan.length ? `今天计划 ${todayPlan.length} 节，预计 ${minutes} 分钟。` : "今天的计划已完成。",
         button("查看计划", "#plan", "date"),
-      ) +
-      `<div class="hero-grid">${hero}<section class="panel progress-panel"><div class="panel-head"><h2>路线进度</h2>${icon("path")}</div><div class="progress-body"><div class="ring" style="--fill:${pct}%"><div><b>${pct}%</b><small>已掌握</small></div></div><div class="stat-list"><div><i class="dot d1"></i>已掌握<b>${mastered}</b></div><div><i class="dot d2"></i>练习中<b>${stats.length - mastered}</b></div><div><i class="dot d3"></i>未开始<b>${Math.max(0, all.length - stats.length)}</b></div></div></div><div class="panel-foot">${state.modules.length} 个模块 · ${all.length} 节练习</div></section></div>` +
+      ) + opening +
       `<div class="dash-grid"><section class="panel"><div class="panel-head"><div class="row"><h2>今日任务</h2><span class="count">${todayPlan.length}</span></div><a class="link" href="#plan">全部计划 ${icon("arrow")}</a></div>${
         todayPlan.length
           ? todayPlan
@@ -287,7 +316,7 @@
               .map((p) => taskRow(p))
               .join("")
           : "<div class='empty'>今天没有剩余任务。可以开始下次练习，或回看自己的答题记录。</div>"
-      }${todayPlan.length > 4 ? `<a class="link" href="#plan">再看 ${todayPlan.length - 4} 节 ${icon("right")}</a>` : ""}${state.revision_note ? hint(state.revision_note) : ""}</section><section class="panel"><div class="panel-head"><h2>路线导航</h2><a class="link" href="#path">完整路线 ${icon("arrow")}</a></div>${modules.map((m, i) => moduleRow(m, mi + i)).join("")}</section></div>`
+      }${todayPlan.length > 4 ? `<a class="link" href="#plan">再看 ${todayPlan.length - 4} 节 ${icon("right")}</a>` : ""}${state.revision_note ? hint(state.revision_note) : ""}</section><section class="panel"><div class="panel-head"><h2>路线导航</h2><a class="link" href="#path">完整路线 ${icon("arrow")}</a></div>${modules.map((m, i) => moduleRow(m, mi + i)).join("")}</section></div>` + routeProgress
     );
   }
   function workedGuide(m) {
@@ -310,7 +339,7 @@
       state.modules
         .map(
           (m, mi) =>
-            `<details class="panel module-group" data-group ${String(m.id) === moduleId || (!moduleId && !mi) ? "open" : ""}><summary><span class="topic-icon ${color(mi)}">${icon(moduleIcon(mi))}</span><div><span class="small-head mono">MODULE ${String(mi + 1).padStart(2, "0")}</span><h2>${safe(m.title)}</h2></div><span class="module-progress">${(m.lessons || []).filter((l) => progress(l.id)?.stage === "mastered").length}/${m.lessons.length}</span>${icon("right", "caret")}</summary><p class="module-intro">${safe(m.summary)}</p>${workedGuide(m)}${m.lessons.map((l, li) => `<a class="path-row" data-search-row data-query="${attr(m.title + " " + l.title + " " + l.question)}" href="${attr(learningHref(l.id))}"><span class="path-num">${String(li + 1).padStart(2, "0")}</span><span class="path-title">${safe(l.title)}</span>${tag(stageNames[progress(l.id)?.stage] || "未开始", progress(l.id)?.stage === "mastered" ? "mastered" : "")}${icon("right", "ico-end")}</a>`).join("")}</details>`,
+            `<details class="panel module-group" data-group ${String(m.id) === moduleId || (!moduleId && !mi) ? "open" : ""}><summary><span class="topic-icon ${color(mi)}">${icon(moduleIcon(mi))}</span><div><span class="small-head mono">模块 ${String(mi + 1).padStart(2, "0")}</span><h2>${safe(m.title)}</h2></div><span class="module-progress">${(m.lessons || []).filter((l) => progress(l.id)?.stage === "mastered").length}/${m.lessons.length}</span>${icon("right", "caret")}</summary><p class="module-intro">${safe(m.summary)}</p>${workedGuide(m)}${m.lessons.map((l, li) => `<a class="path-row" data-search-row data-query="${attr(m.title + " " + l.title + " " + l.question)}" href="${attr(learningHref(l.id))}"><span class="path-num">${String(li + 1).padStart(2, "0")}</span><span class="path-title">${safe(l.title)}</span>${tag(stageNames[progress(l.id)?.stage] || "未开始", progress(l.id)?.stage === "mastered" ? "mastered" : "")}${icon("right", "ico-end")}</a>`).join("")}</details>`,
         )
         .join("") +
       `</div><p id="search-empty" class="empty" hidden>没有匹配的课程。</p>`
@@ -474,9 +503,7 @@
     const { view, id, practice } = route();
     const tab = ["lesson", "learn"].includes(view)
       ? "path"
-      : view === "plan"
-        ? "home"
-        : view;
+      : view;
     document.querySelectorAll("[data-nav]").forEach((link) => {
       const match = link.dataset.nav === tab;
       link.classList.toggle("active", match);

@@ -5,6 +5,8 @@ from functools import lru_cache
 from pathlib import Path
 from urllib.parse import unquote
 
+from reference_catalog import combined_manifest
+
 ROOT = Path(__file__).resolve().parent
 
 
@@ -16,7 +18,7 @@ def read_json(path):
 def documents():
     return {
         doc["id"]: doc
-        for doc in read_json(ROOT / "references" / "manifest.json")["documents"]
+        for doc in combined_manifest()["documents"]
     }
 
 

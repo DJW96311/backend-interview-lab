@@ -1,0 +1,130 @@
+{
+  "window": {
+    "timezone": "Asia/Shanghai",
+    "from": "2025-12-02",
+    "through": "2026-12-01",
+    "rule": "每个仓库至少核验一篇本地收录的中文正文在窗口内的内容变更。日期使用提交时间（北京时间）；Stars 记录 GitHub 仓库页核验当日的公开计数。"
+  },
+  "sources": [
+    {
+      "repo": "itwanger/toBeBetterJavaer",
+      "title": "二哥的 Java 进阶之路 · 面渣逆袭",
+      "repo_url": "https://github.com/itwanger/toBeBetterJavaer",
+      "stars": 17870,
+      "stars_checked_at": "2026-12-01",
+      "branch": "master",
+      "snapshot_sha": "52c4119a1460276ce94ed19e79c8e68170f34222",
+      "snapshot_date": "2026-11-30",
+      "snapshot_committed_at": "2026-11-30T14:26:34+08:00",
+      "snapshot_url": "https://github.com/itwanger/toBeBetterJavaer/tree/52c4119a1460276ce94ed19e79c8e68170f34222",
+      "evidence": {
+        "commit": "bf16e3c74fca82273b6c1c3239cbb31b35c16070",
+        "path": "docs/src/sidebar/sanfene/ai-agent.md",
+        "date": "2026-04-03",
+        "committed_at": "2026-04-03T16:59:26+08:00",
+        "summary": "新增完整的 Agent 面试章，通过工具调用、MCP、RAG 和智能报价项目追问讲清代理系统的实现选择。",
+        "commit_url": "https://github.com/itwanger/toBeBetterJavaer/commit/bf16e3c74fca82273b6c1c3239cbb31b35c16070",
+        "file_url": "https://github.com/itwanger/toBeBetterJavaer/blob/bf16e3c74fca82273b6c1c3239cbb31b35c16070/docs/src/sidebar/sanfene/ai-agent.md",
+        "snapshot_file_url": "https://github.com/itwanger/toBeBetterJavaer/blob/52c4119a1460276ce94ed19e79c8e68170f34222/docs/src/sidebar/sanfene/ai-agent.md",
+        "doc_id": "c47fa0dcf9009ce1",
+        "local_url": "/library/doc/c47fa0dcf9009ce1"
+      }
+    },
+    {
+      "repo": "jackfrued/Python-100-Days",
+      "title": "Python - 100 天从新手到大师",
+      "repo_url": "https://github.com/jackfrued/Python-100-Days",
+      "stars": 188090,
+      "stars_checked_at": "2026-12-01",
+      "branch": "master",
+      "snapshot_sha": "44b2575bf42a02d0a38d9dada3f60335c95c5ec2",
+      "snapshot_date": "2026-07-29",
+      "snapshot_committed_at": "2026-07-29T23:18:19+08:00",
+      "snapshot_url": "https://github.com/jackfrued/Python-100-Days/tree/44b2575bf42a02d0a38d9dada3f60335c95c5ec2",
+      "evidence": {
+        "commit": "48a00f2e6e3a1aaf360f2ab7330bfeeb1bb64528",
+        "path": "Day36-45/45.Hive实战.md",
+        "date": "2026-01-15",
+        "committed_at": "2026-01-15T12:56:21+08:00",
+        "summary": "重写第 45 天数仓实战，解释 Hive 建表、写入、窗口函数、分组聚合以及 HiveSQL 和 MySQL 的差异，作为数据库扩展阅读。7 月快照中的并发章仅调整小标题。",
+        "commit_url": "https://github.com/jackfrued/Python-100-Days/commit/48a00f2e6e3a1aaf360f2ab7330bfeeb1bb64528",
+        "file_url": "https://github.com/jackfrued/Python-100-Days/blob/48a00f2e6e3a1aaf360f2ab7330bfeeb1bb64528/Day36-45/45.Hive%E5%AE%9E%E6%88%98.md",
+        "snapshot_file_url": "https://github.com/jackfrued/Python-100-Days/blob/44b2575bf42a02d0a38d9dada3f60335c95c5ec2/Day36-45/45.Hive%E5%AE%9E%E6%88%98.md",
+        "doc_id": "f926f9b4685c88f6",
+        "local_url": "/library/doc/f926f9b4685c88f6"
+      }
+    },
+    {
+      "repo": "CyC2018/CS-Notes",
+      "title": "CS-Notes 技术面试基础",
+      "repo_url": "https://github.com/CyC2018/CS-Notes",
+      "stars": 186629,
+      "stars_checked_at": "2026-12-01",
+      "branch": "master",
+      "snapshot_sha": "fee5d2f7394c75bd5fb61b110c05a12a1b64c30c",
+      "snapshot_date": "2026-11-28",
+      "snapshot_committed_at": "2026-11-28T03:44:23+08:00",
+      "snapshot_url": "https://github.com/CyC2018/CS-Notes/tree/fee5d2f7394c75bd5fb61b110c05a12a1b64c30c",
+      "evidence": {
+        "commit": "458ee532562af2e49a10bc6aa60c3225b74f80e6",
+        "path": "notes/Socket.md",
+        "date": "2026-11-28",
+        "committed_at": "2026-11-28T01:59:07+08:00",
+        "summary": "补充 epoll_wait 如何重新检查就绪事件、超时为零时的行为，以及边缘触发模式下哪些变化会通知应用。",
+        "commit_url": "https://github.com/CyC2018/CS-Notes/commit/458ee532562af2e49a10bc6aa60c3225b74f80e6",
+        "file_url": "https://github.com/CyC2018/CS-Notes/blob/458ee532562af2e49a10bc6aa60c3225b74f80e6/notes/Socket.md",
+        "snapshot_file_url": "https://github.com/CyC2018/CS-Notes/blob/fee5d2f7394c75bd5fb61b110c05a12a1b64c30c/notes/Socket.md",
+        "doc_id": "11cb9defe9cc4fa7",
+        "local_url": "/library/doc/11cb9defe9cc4fa7"
+      }
+    },
+    {
+      "repo": "huihut/interview",
+      "title": "C/C++ 技术面试基础知识总结",
+      "repo_url": "https://github.com/huihut/interview",
+      "stars": 38341,
+      "stars_checked_at": "2026-12-01",
+      "branch": "master",
+      "snapshot_sha": "7a7166804a0ffc8f156e906bf4c1a94bb9f6a94b",
+      "snapshot_date": "2026-09-17",
+      "snapshot_committed_at": "2026-09-17T15:18:50+08:00",
+      "snapshot_url": "https://github.com/huihut/interview/tree/7a7166804a0ffc8f156e906bf4c1a94bb9f6a94b",
+      "evidence": {
+        "commit": "7a7166804a0ffc8f156e906bf4c1a94bb9f6a94b",
+        "path": "README.md",
+        "date": "2026-09-17",
+        "committed_at": "2026-09-17T15:18:50+08:00",
+        "summary": "修正中文面试笔记中 B 树与 B+ 树对记录指针存放位置的描述，补充分辨栈和队列底层容器的依据。",
+        "commit_url": "https://github.com/huihut/interview/commit/7a7166804a0ffc8f156e906bf4c1a94bb9f6a94b",
+        "file_url": "https://github.com/huihut/interview/blob/7a7166804a0ffc8f156e906bf4c1a94bb9f6a94b/README.md",
+        "snapshot_file_url": "https://github.com/huihut/interview/blob/7a7166804a0ffc8f156e906bf4c1a94bb9f6a94b/README.md",
+        "doc_id": "e37e592f5ffc12e0",
+        "local_url": "/library/doc/e37e592f5ffc12e0"
+      }
+    },
+    {
+      "repo": "golang-design/Go-Questions",
+      "title": "Go 语言问题集",
+      "repo_url": "https://github.com/golang-design/Go-Questions",
+      "stars": 6411,
+      "stars_checked_at": "2026-12-01",
+      "branch": "main",
+      "snapshot_sha": "741cb94826279e6879338565f09b3e71650278f6",
+      "snapshot_date": "2026-06-07",
+      "snapshot_committed_at": "2026-06-07T01:33:13+08:00",
+      "snapshot_url": "https://github.com/golang-design/Go-Questions/tree/741cb94826279e6879338565f09b3e71650278f6",
+      "evidence": {
+        "commit": "5c2db6a72a4376200adfc669e57b15b6584b48d9",
+        "path": "content/sched/3-goroutine 调度时机有哪些.md",
+        "date": "2026-06-07",
+        "committed_at": "2026-06-07T00:54:42+08:00",
+        "summary": "在 goroutine 调度场景中加入函数调用时的协作式抢占，解释无函数调用的紧密循环为何需要 Go 1.14 引入的异步抢占。",
+        "commit_url": "https://github.com/golang-design/Go-Questions/commit/5c2db6a72a4376200adfc669e57b15b6584b48d9",
+        "file_url": "https://github.com/golang-design/Go-Questions/blob/5c2db6a72a4376200adfc669e57b15b6584b48d9/content/sched/3-goroutine%20%E8%B0%83%E5%BA%A6%E6%97%B6%E6%9C%BA%E6%9C%89%E5%93%AA%E4%BA%9B.md",
+        "snapshot_file_url": "https://github.com/golang-design/Go-Questions/blob/741cb94826279e6879338565f09b3e71650278f6/content/sched/3-goroutine%20%E8%B0%83%E5%BA%A6%E6%97%B6%E6%9C%BA%E6%9C%89%E5%93%AA%E4%BA%9B.md",
+        "doc_id": "4ad252ce5639fcfe",
+        "local_url": "/library/doc/4ad252ce5639fcfe"
+      }
+    }
+  ]
+}

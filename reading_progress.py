@@ -7,6 +7,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from breadth import ROOT, documents, read_json
+from reference_catalog import CN, REFERENCES, load_json, repo_info
 from storage import database
 
 
@@ -32,6 +33,9 @@ def reading_router(catalog):
     def index():
         docs = documents()
         evidence = read_json(ROOT / "references" / "window.json")["repos"]
+        if (CN / "window.json").exists():
+            evidence.update(load_json(CN / "window.json")["repos"])
+        languages = load_json(REFERENCES / "languages.json")
         course, items = catalog()
         sources = {s["id"]: s.get("doc_id") for s in course["sources"]}
         links = {}
@@ -47,7 +51,15 @@ def reading_router(catalog):
             row = {
                 k: d[k] for k in ("id", "repo", "path", "title", "category", "headings")
             }
-            row["window"] = evidence[d["repo"]]["paths"].get(d["path"], "unknown")
+            row["window"] = (
+                evidence.get(d["repo"], {}).get("paths", {}).get(d["path"], "unknown")
+            )
+            row["language"] = languages.get(key, "mixed")
+            row["collection"] = (
+                "cn" if repo_info()[d["repo"]].get("storage_key") else "original"
+            )
+            row["local_navigation"] = bool(d.get("local_navigation"))
+            row["duplicate_of"] = d.get("duplicate_of")
             row["lessons"] = links.get(key, [])
             rows[key] = row
         return rows
@@ -73,6 +85,7 @@ def reading_router(catalog):
             }
         return {
             "documents": list(index().values()),
+            "chinese_sources": load_json(CN / "provenance.json")["sources"],
             "state": state,
             "lesson_count": len(catalog()[1]),
         }

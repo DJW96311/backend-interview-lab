@@ -4,213 +4,45 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>实战工坊 · 栈间</title>
+    <link rel="stylesheet" href="/paper.css">
     <style>
-      :root {
-        font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif;
-        color: #1d382f;
-        background: #f7f8f4;
-        font-size: 16px;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-      }
-      header {
-        background: #1d382f;
-        color: #f5f7f2;
-      }
-      header > div,
-      main {
-        max-width: 1080px;
-        margin: auto;
-        padding: 24px clamp(16px, 4vw, 48px);
-      }
-      header > div {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 14px;
-      }
-      a {
-        color: inherit;
-      }
-      header a {
-        text-decoration: none;
-        color: #ddf4c7;
-      }
-      .brand {
-        font-weight: 750;
-        letter-spacing: 0.06em;
-      }
-      .hero {
-        padding: 35px 0 22px;
-      }
-      .hero h1 {
-        font-size: clamp(30px, 5vw, 50px);
-        letter-spacing: -0.06em;
-        margin: 0 0 10px;
-      }
-      .hero p {
-        color: #52665c;
-        line-height: 1.8;
-      }
-      .tabs,
-      .actions {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin: 15px 0;
-      }
-      button,
-      select,
-      textarea {
-        font: inherit;
-      }
-      button,
-      select {
-        padding: 10px 15px;
-        border-radius: 8px;
-        border: 1px solid #cbd7cb;
-        background: white;
-        color: inherit;
-      }
-      button {
-        cursor: pointer;
-        font-weight: 600;
-      }
-      button:hover {
-        border-color: #64846a;
-      }
-      button.active,
-      button.primary {
-        background: #213e32;
-        color: white;
-        border-color: #213e32;
-      }
-      button:disabled {
-        opacity: 0.55;
-        cursor: wait;
-      }
-      button:focus-visible,
-      a:focus-visible,
-      textarea:focus-visible,
-      select:focus-visible {
-        outline: 3px solid #669a3b;
-        outline-offset: 2px;
-      }
-      .panel {
-        padding: clamp(18px, 4vw, 35px);
-        border: 1px solid #d8e0d6;
-        border-radius: 18px;
-        background: white;
-        margin: 16px 0;
-      }
-      h2 {
-        margin-top: 0;
-        letter-spacing: -0.04em;
-      }
-      h3 {
-        font-size: 17px;
-      }
-      p,
-      li,
-      summary {
-        line-height: 1.8;
-      }
-      textarea {
-        display: block;
-        min-height: 115px;
-        width: 100%;
-        padding: 15px;
-        resize: vertical;
-        border: 1px solid #bdcebd;
-        border-radius: 9px;
-        margin-top: 9px;
-        color: #203b2d;
-        background: #fbfcf9;
-      }
-      .code,
-      code,
-      pre,
-      th,
-      td {
-        font-family: Consolas, monospace;
-      }
-      pre {
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-      }
-      table {
-        border-collapse: collapse;
-        font-size: 0.9rem;
-      }
-      td,
-      th {
-        padding: 7px 12px;
-        border: 1px solid #dae1d8;
-      }
-      th {
-        background: #eef3e8;
-      }
-      .scroll {
-        overflow-x: auto;
-      }
-      summary {
-        cursor: pointer;
-        color: #46633e;
-      }
-      details {
-        margin: 13px 0;
-      }
-      .notice {
-        background: #edf6e3;
-        border-left: 3px solid #78a34f;
-        padding: 10px 15px;
-        border-radius: 4px;
-      }
-      .muted {
-        color: #52675b;
-        font-size: 0.92rem;
-      }
-      .item {
-        border-top: 1px solid #dee5dc;
-        padding: 12px 0;
-      }
-      .label {
-        font:
-          600 0.8rem Consolas,
-          monospace;
-        letter-spacing: 0.05em;
-        color: #52675b;
-      }
-      select {
-        max-width: 100%;
-      }
-      label {
-        font-weight: 600;
-      }
-      #error:not(:empty) {
-        padding: 12px;
-        background: #f9e7de;
-        border-radius: 8px;
-      }
-      button,
-      a,
-      select {
-        touch-action: manipulation;
-      }
+      main { padding: 48px 0 64px; }
+      .hero h1 { margin: 0 0 12px; }
+      .hero p { margin: 0; }
+      .tabs,.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0; }
+      .tabs { border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+      button.active, button.primary { background: var(--hover); font-weight: 600; }
+      button.active { border-bottom-color: var(--ink); }
+      button.primary { border: 1px solid var(--line); }
+      button.primary:hover { background: #e3e1db; }
+      .panel + .panel { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 24px; }
+      h2 { margin: 0 0 12px; }
+      h3 { margin: 16px 0 8px; }
+      details { margin: 16px 0; }
+      label { font-weight: 500; }
+      select { max-width: 100%; background: var(--paper); }
+      textarea { display: block; width: 100%; min-height: 116px; padding: 12px; margin-top: 8px; resize: vertical; }
+      .code { font-family: var(--mono); font-size: 14px; }
+      pre { background: var(--hover); white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; }
+      .scroll { overflow-x: auto; }
+      table { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+      th,td { text-align: left; padding: 4px 12px; border: 1px solid var(--line); }
+      th { background: var(--hover); }
+      .item { border-top: 1px solid var(--line); padding: 12px 0; }
+      .notice { background: var(--hover); padding: 12px 16px; border-radius: 4px; }
+      .label,.muted { color: var(--muted); font-size: 14px; }
+      #error:not(:empty) { border-left: 2px solid var(--color-marker-red); padding-left: 12px; margin-bottom: 16px; }
+      @media(max-width:600px) { main { padding-top: 32px; } }
     </style>
   </head>
   <body>
-    <header>
-      <div>
+    <header class="paper-top">
+      <div class="paper-column paper-nav">
         <span class="brand">栈间 / Backend Studio</span
         ><a href="/">← 返回学习台</a>
       </div>
     </header>
-    <main>
+    <main class="paper-column">
       <section class="hero">
         <h1>实战工坊</h1>
         <p>

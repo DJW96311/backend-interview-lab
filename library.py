@@ -5,7 +5,7 @@ import math
 import posixpath
 import re
 from collections import Counter
-from functools import lru_cache
+from functools import cache, lru_cache
 from html import escape
 from pathlib import Path
 from urllib.parse import quote, unquote, urlencode, urlsplit
@@ -15,43 +15,53 @@ from fastapi.responses import FileResponse, HTMLResponse
 from markdown_it import MarkdownIt
 
 from archive_references import PICTURES
-from reference_text import source_text
+from reference_catalog import combined_manifest, doc_location, doc_root
+from reference_text import heading_text, source_text
 
 router = APIRouter()
 ROOT = Path(__file__).resolve().parent / "references"
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+LAYOUT_MARKUP = re.compile(
+    r'(<br\s*/?>|<div\s+(?:align="center"|style="text-align: center; margin: 20px 0;")\s*>|'
+    r"</div>|<!--\s*GFM-TOC\s*-->)",
+    re.IGNORECASE,
+)
 
 
 @lru_cache
 def catalog():
-    manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf8"))
+    manifest = combined_manifest()
     by_id = {row["id"]: row for row in manifest["documents"]}
     by_path = {(row["repo"], row["path"]): row for row in by_id.values()}
     return manifest, by_id, by_path
 
 
 def location(d):
-    return ROOT / "content" / d["repo"].split("/")[0] / d["path"]
+    return doc_location(d)
 
 
-@lru_cache(maxsize=2)
-def loaded_figures(stamp):
+@lru_cache(maxsize=4)
+def loaded_figures(path, stamp):
     if not stamp:
         return {}
-    return json.loads((ROOT / "figures.json").read_text(encoding="utf8"))
+    return json.loads(path.read_text(encoding="utf8"))
 
 
-def media_map():
-    path = ROOT / "figures.json"
-    return loaded_figures(path.stat().st_mtime_ns if path.exists() else 0)
+def media_map(base=ROOT):
+    path = base / "figures.json"
+    return loaded_figures(path, path.stat().st_mtime_ns if path.exists() else 0)
 
 
-@lru_cache(maxsize=600)
+@lru_cache(maxsize=128)
 def body(doc_id):
-    return source_text(location(catalog()[1][doc_id]))[1]
+    doc = catalog()[1][doc_id]
+    text = source_text(location(doc))[1]
+    if doc.get("local_navigation"):
+        text = text.replace("<!-- backend-studio-navigation -->", "")
+    return text
 
 
-@lru_cache(maxsize=600)
+@cache
 def searchable(doc_id):
     return body(doc_id).casefold()
 
@@ -77,6 +87,21 @@ def doc_url(d, fragment=""):
     return "/library/doc/" + d["id"] + ("#" + quote(suffix) if suffix else "")
 
 
+@lru_cache
+def repo_names():
+    return {r["repo"].casefold(): r["repo"] for r in catalog()[0]["repos"]}
+
+
+def local_picture(repo, path):
+    if repo not in repo_names().values() or Path(path).suffix.lower() not in PICTURES:
+        return None
+    base = doc_root(repo).resolve()
+    candidate = (base / path).resolve()
+    if not candidate.is_relative_to(base) or not candidate.is_file():
+        return None
+    return candidate
+
+
 def mapped_target(d, raw, image=False):
     raw = raw.strip()
     try:
@@ -89,22 +114,44 @@ def mapped_target(d, raw, image=False):
     original_repo = d["repo"]
     repo = original_repo
     path = unquote(u.path)
-    docs_site = u.hostname in {"javaguide.cn", "www.javaguide.cn"}
     if absolute and image:
-        asset = media_map().get(unquote(raw))
-        if asset and (ROOT / "media" / asset).is_file():
-            return "/library/media/" + asset
+        for directory in (ROOT, ROOT / "chinese"):
+            asset = media_map(directory).get(unquote(raw))
+            if asset and any(
+                (base / "media" / asset).is_file() for base in (directory, ROOT)
+            ):
+                return "/library/media/" + asset
     if absolute:
-        if docs_site:
+        if u.hostname in {"javaguide.cn", "www.javaguide.cn"}:
             repo = "Snailclimb/JavaGuide"
             path = "docs/" + path.lstrip("/")
-        elif u.hostname == "github.com":
-            match = re.match(r"^/([^/]+/[^/]+)/(?:blob|tree|raw)/[^/]+/(.+)", path)
+        elif u.hostname in {
+            "javabetter.cn",
+            "www.javabetter.cn",
+            "tobebetterjavaer.com",
+        }:
+            repo = "itwanger/toBeBetterJavaer"
+            path = "docs/src/" + path.lstrip("/") if path.strip("/") else "README.md"
+        elif u.hostname == "interview.huihut.com" and not path.strip("/"):
+            repo, path = "huihut/interview", "README.md"
+        elif u.hostname in {"github.com", "gitee.com"}:
+            match = re.match(
+                r"^/([^/]+/[^/]+)/(?:blob|tree|raw)/(?:refs/heads/)?[^/]+/(.+)", path
+            )
             if not match:
                 return raw if not image else None
             repo, path = match.groups()
         elif u.hostname == "raw.githubusercontent.com":
-            match = re.match(r"^/([^/]+/[^/]+)/[^/]+/(.+)", path)
+            match = re.match(r"^/([^/]+/[^/]+)/(?:refs/heads/)?[^/]+/(.+)", path)
+            if not match:
+                return raw if not image else None
+            repo, path = match.groups()
+        elif u.hostname in {
+            "cdn.jsdelivr.net",
+            "fastly.jsdelivr.net",
+            "testingcf.jsdelivr.net",
+        }:
+            match = re.match(r"^/gh/([^/]+/[^/@]+)(?:@[^/]+)?/(.+)", path)
             if not match:
                 return raw if not image else None
             repo, path = match.groups()
@@ -120,11 +167,25 @@ def mapped_target(d, raw, image=False):
     if path.startswith(("../", "/")) or "\\" in path:
         return None
     _, _, by_path = catalog()
+    repo = repo_names().get(repo.casefold(), repo)
     candidates = [path]
     if not absolute:
         candidates += ["docs/" + path]
         if original_repo == "Snailclimb/JavaGuide":
             candidates += ["docs/.vuepress/public/" + path]
+        if original_repo == "itwanger/toBeBetterJavaer" and u.path.startswith("/"):
+            candidates.append("docs/src/" + path)
+        if (
+            original_repo == "golang-design/Go-Questions"
+            and image
+            and u.path.startswith("../assets/")
+        ):
+            # Hugo resolves these against the generated article directory.
+            candidates.append(
+                posixpath.join(
+                    posixpath.dirname(d["path"]), "assets", unquote(u.path[10:])
+                )
+            )
     for p in list(candidates):
         if p.endswith(".html"):
             candidates.append(p[:-5] + ".md")
@@ -133,10 +194,8 @@ def mapped_target(d, raw, image=False):
         dest = by_path.get((repo, p))
         if dest and not image:
             return doc_url(dest, u.fragment)
-        if image and Path(p).suffix.lower() in PICTURES:
-            source_name = repo.split("/")[0]
-            if (ROOT / "content" / source_name / p).is_file():
-                return f"/library/asset/{quote(source_name)}/{quote(p)}"
+        if image and local_picture(repo, p):
+            return f"/library/asset-repo/{quote(repo)}/{quote(p)}"
     if image:
         return None
     if absolute:
@@ -152,15 +211,37 @@ def mapped_target(d, raw, image=False):
     )
 
 
-def render_document(d, text=None):
+def render_document(d, text=None, figure_counts=None):
     md = MarkdownIt("commonmark", {"html": False}).enable(["table", "strikethrough"])
     tokens = md.parse(body(d["id"]) if text is None else text)
     count = 0
-    for token in tokens:
+    for i, token in enumerate(tokens):
         if token.type == "heading_open":
             count += 1
             token.attrSet("id", f"s{count}")
+            if (
+                i == 0
+                and token.tag == "h1"
+                and heading_text(tokens[i + 1]) == d["title"]
+            ):
+                token.attrSet("class", "repeated-title")
+                token.attrSet("aria-hidden", "true")
         for child in token.children or ():
+            if (
+                child.type == "text"
+                and d.get("storage_key")
+                and LAYOUT_MARKUP.search(child.content)
+            ):
+                # These printed books wrap figures in decorative HTML. Keep
+                # arbitrary source text escaped and literal code tokens intact.
+                parts = LAYOUT_MARKUP.split(child.content)
+                child.type = "html_inline"
+                child.content = "".join(
+                    escape(part, quote=False)
+                    if i % 2 == 0
+                    else ("<br>" if part.lower().startswith("<br") else "")
+                    for i, part in enumerate(parts)
+                )
             if child.type == "link_open":
                 href = mapped_target(d, child.attrGet("href") or "")
                 child.attrSet("href", href or "#")
@@ -169,6 +250,8 @@ def render_document(d, text=None):
             if child.type == "image":
                 raw = child.attrGet("src") or ""
                 local = mapped_target(d, raw, image=True)
+                if figure_counts is not None:
+                    figure_counts[raw] = bool(local)
                 if local:
                     child.attrSet("src", local)
                     child.attrSet("loading", "lazy")
@@ -189,7 +272,68 @@ def render_document(d, text=None):
 
 
 CSS = """
-:root{font:16px/1.75 "Microsoft YaHei UI",system-ui,sans-serif;color:#21392e;background:#f5f7f2}*{box-sizing:border-box}body{margin:0}header{background:#1e3e32;color:white}header>div,main{max-width:1140px;margin:auto;padding:20px clamp(16px,4vw,46px)}header>div{display:flex;gap:24px;align-items:center;flex-wrap:wrap}header strong{font-size:19px;margin-right:auto}a{color:#326943;text-underline-offset:3px;overflow-wrap:anywhere}header a{color:#e4f0dd;text-decoration:none}h1,h2,h3{line-height:1.4;overflow-wrap:anywhere}h1{font-size:clamp(26px,4vw,40px);margin:20px 0 8px}p{overflow-wrap:anywhere}.meta,small{color:#516355}form,.card,.toc,article{background:white;border:1px solid #d6dfd4;border-radius:13px;padding:20px;margin:16px 0}form{display:flex;align-items:end;gap:12px;flex-wrap:wrap}label{display:grid;font-size:14px;gap:4px;flex:1 1 120px}input,select,button{font:inherit;min-width:0;width:100%;border:1px solid #a8bba9;border-radius:6px;padding:8px;background:#fff}button{width:auto;cursor:pointer;background:#284c37;color:white;border-color:#284c37}.rows{list-style:none;padding:0}.rows li{padding:14px 0;border-top:1px solid #d8e0d7}.rows a{font-size:18px;font-weight:650}.rows small{display:block}.rows p{margin:4px 0}.pager{display:flex;gap:20px;align-items:center;flex-wrap:wrap}article{font-size:16px;line-height:1.9;overflow-wrap:anywhere;padding:clamp(18px,4vw,40px)}article img{max-width:100%;height:auto;display:block}article pre{background:#f0f4ec;padding:14px;border-radius:8px;max-width:100%;overflow:auto}article code{font-family:Consolas,monospace}article blockquote{border-left:3px solid #7b9c74;margin:12px 0;padding-left:14px;color:#435b48}article table{display:block;overflow:auto;border-collapse:collapse}td,th{border:1px solid #ccd8c9;padding:6px 12px}th{background:#e8efdf}.toc summary{cursor:pointer;font-weight:650}.toc ul{max-height:280px;overflow:auto}.outside{font-size:14px}.eyebrow{font-size:13px;color:#627363}.crumb{margin-top:12px}label,details,main,article,.card{min-width:0}.rows li,.meta,.crumb{overflow-wrap:anywhere}select{max-width:100%}@media(max-width:600px){form{display:grid;grid-template-columns:minmax(0,1fr)}form>button{justify-self:start}header>div{gap:7px 14px}.rows small{word-break:break-word}article pre code{white-space:pre-wrap;overflow-wrap:anywhere}article table{max-width:100%}}details{overflow-wrap:anywhere}mark{background:#daecc5}
+.library-paper { margin:0; background:#f7f6f3; color:#37352f; font:14px/1.6 ui-sans-serif,system-ui,"Segoe UI","PingFang SC",sans-serif }
+.library-paper * { box-sizing:border-box }
+.library-paper header { border-bottom:1px solid #e9e7e4 }
+.library-paper header>nav,.library-paper main { width:min(708px,calc(100% - 48px)); margin-inline:auto }
+.library-paper header>nav,.library-paper .pager,.reading-buttons,.related-links { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+.library-paper header>nav { min-height:56px; padding:8px 0 }
+.library-paper header strong { margin-right:auto; font-weight:600 }
+.library-paper main { padding:48px 0 96px; overflow-wrap:anywhere }
+.library-paper a { color:#2eaadc; text-underline-offset:3px; overflow-wrap:anywhere }
+.library-paper header a,.library-paper .pager a,.library-paper button { border:0; border-radius:4px; padding:4px 8px; background:transparent; color:inherit; font-weight:500; text-decoration:none; cursor:pointer }
+.library-paper header a:hover,.library-paper .pager a:hover,.library-paper button:hover,.library-paper .rows li:hover,.library-paper summary:hover { background:#efedea }
+.library-paper button:disabled { cursor:wait; opacity:.6 }
+.library-paper :is(a,button,summary,select):focus-visible { outline:2px solid currentColor; outline-offset:2px }
+.library-paper h1,.library-paper h2,.library-paper h3 { font-weight:600; line-height:1.3; scroll-margin-top:24px }
+.library-paper h1 { margin:0 0 12px; font-size:32px; line-height:1.2; letter-spacing:-.01em }
+.library-paper h2 { font-size:24px }
+.library-paper h3 { font-size:20px }
+.library-paper .crumb,.library-paper .meta,.library-paper small,.reading-note { color:#66635c; font-size:12px }
+.library-paper .crumb { margin:0 0 24px }
+.library-paper form { display:flex; flex-wrap:wrap; align-items:end; gap:12px; margin:24px 0 }
+.library-paper label { display:grid; flex:1 1 130px; min-width:0; gap:4px; font-size:12px }
+.library-paper label:first-child { flex-basis:100% }
+.library-paper :is(input,select,button) { font-family:inherit; font-size:14px; line-height:1.6; color:inherit }
+.library-paper :is(input,select) { min-width:0; max-width:100%; border:0; border-bottom:1px solid #e9e7e4; border-radius:0; padding:4px 8px; background:transparent }
+.library-paper :is(input,select):focus-visible { outline:0; border-bottom-color:#37352f }
+.library-paper .toc,.library-paper .reading-card { padding:12px 16px; background:#efedea; border-radius:4px; margin:16px 0 }
+.library-paper details summary { cursor:pointer; font-weight:500; border-radius:4px }
+.library-paper .toc ul { max-height:280px; overflow:auto; margin-bottom:0 }
+.library-paper .card,.library-paper article { margin:48px 0 0 }
+.library-paper .rows { padding:0; list-style:none }
+.library-paper .rows li { padding:8px; border-top:1px solid #e9e7e4; border-radius:4px }
+.library-paper .rows a { font-size:16px; font-weight:500 }
+.library-paper .rows small { display:block }
+.library-paper .rows p { margin:4px 0 }
+.library-paper .pager { margin-top:24px }
+.library-paper article { font-size:16px; line-height:1.6; min-width:0 }
+.library-paper article :is(h1,h2,h3) { margin:32px 0 12px }
+.library-paper article .repeated-title { width:1px; height:1px; overflow:hidden; clip-path:inset(50%); margin:0 }
+.library-paper article img { max-width:100%; height:auto; display:block; margin:16px 0; border-radius:4px }
+.library-paper article pre { overflow:auto; padding:12px 16px; background:#efedea; border-radius:4px; max-width:100% }
+.library-paper article code { font-family:ui-monospace,Consolas,monospace; font-size:.9em }
+.library-paper article blockquote { border-left:2px solid #e9e7e4; padding-left:16px; margin-inline:0 }
+.library-paper article table { display:block; max-width:100%; overflow-x:auto; border-collapse:collapse }
+.library-paper article :is(th,td) { padding:6px 12px; border:1px solid #e9e7e4; text-align:left }
+.library-paper article th { background:#efedea }
+.library-paper hr { border:0; border-top:1px solid #e9e7e4; margin:24px 0 }
+.library-paper .outside { font-size:14px }
+.reading-buttons { margin:8px 0 }
+.reading-buttons select { flex:1 1 160px }
+.reading-card summary,.reading-card p { margin:8px 0 }
+.reading-card .explanation:not(:empty) { margin:12px 0; padding:12px 16px; background:#fff; border-radius:4px }
+.reading-card .explanation :is(h3,p) { margin:4px 0 12px }
+.reading-card .explanation small { display:block; margin-bottom:12px }
+.library-paper .floating-bookmark { position:fixed; right:16px; bottom:12px; z-index:2; background:#f7f6f3; border:1px solid #e9e7e4; padding:6px 12px }
+@media (max-width:600px) {
+  .library-paper main { padding-top:32px }
+  .library-paper header>nav { gap:4px }
+  .library-paper header strong { flex-basis:100% }
+  .library-paper header a { padding-inline:4px }
+  .library-paper .reading-buttons select { flex-basis:100% }
+  .library-paper .floating-bookmark { bottom:max(8px,env(safe-area-inset-bottom)); right:8px }
+}
 """
 
 
@@ -200,9 +344,9 @@ def page(title, body_html, script=False):
         + escape(title)
         + " · 栈间</title><style>"
         + CSS
-        + "</style>"
+        + '</style><link rel="stylesheet" href="/paper.css">'
         + scripts
-        + '</head><body><header><div><strong>栈间 · 本地资料库</strong><a href="/">学习台</a><a href="/coverage">覆盖与阅读进度</a><a href="/library">资料检索</a></div></header><main>'
+        + '</head><body class="library-paper"><header><nav aria-label="学习导航"><strong>栈间 · 本地资料库</strong><a href="/">学习台</a><a href="/coverage">覆盖与阅读进度</a><a href="/library">资料检索</a></nav></header><main>'
         + body_html
         + "</main></body></html>",
         headers={"Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff"},
@@ -226,12 +370,17 @@ def library(
     q: str = Query("", max_length=160),
     repo: str = "",
     category: str = "",
+    collection: str = "",
     p: int = Query(1, ge=1),
 ):
     store, docs, _ = catalog()
     terms = q.casefold().split()
     hits = []
     for d in docs.values():
+        if collection == "中文社区增补" and not d.get("storage_key"):
+            continue
+        if collection == "原始归档" and d.get("storage_key"):
+            continue
         if (repo and repo != d["repo"]) or (category and category != d["category"]):
             continue
         label = (d["title"] + " " + d["path"] + " " + d["category"]).casefold()
@@ -267,7 +416,7 @@ def library(
             + "</li>"
         )
     prev_next = "".join(
-        f'<a href="/library?{escape(urlencode({"q": q, "repo": repo, "category": category, "p": i}))}">{label}</a>'
+        f'<a href="/library?{escape(urlencode({"q": q, "repo": repo, "category": category, "collection": collection, "p": i}))}">{label}</a>'
         for i, label in ((p - 1, "← 上一页"), (p + 1, "下一页 →"))
         if 1 <= i <= pages
     )
@@ -276,6 +425,7 @@ def library(
         + escape(q, quote=True)
         + '" placeholder="例如 MVCC、epoll、decorator"></label>'
         + select("repo", "仓库", [r["repo"] for r in store["repos"]], repo)
+        + select("collection", "归档批次", {"中文社区增补", "原始归档"}, collection)
         + select("category", "主题", {d["category"] for d in docs.values()}, category)
         + "<button>查询</button></form>"
     )
@@ -309,15 +459,23 @@ def document(doc_id: str):
         f'<li><a href="#s{i}">{escape(title)}</a></li>'
         for i, title in enumerate(d["headings"], 1)
     )
-    message = (
-        "防御性主题整理"
-        if d["adapted"]
-        else (
-            "Notebook 阅读版，展示文字与代码单元"
-            if d["path"].endswith(".ipynb")
-            else "Markdown 原文"
-        )
-    )
+    message = "Markdown 原文"
+    if d["adapted"]:
+        message = "防御性主题整理"
+    elif d.get("local_navigation"):
+        message = "本地章节导航"
+    elif d["path"].endswith(".ipynb"):
+        message = "Notebook 阅读版，展示文字与代码单元"
+    figures = {}
+    article = render_document(d, figure_counts=figures)
+    image_note = ""
+    if figures:
+        local = sum(figures.values())
+        external = len(figures) - local
+        image_note = f'<p class="meta">配图 · {local} 张可离线查看'
+        if external:
+            image_note += f"，{external} 张提供原图链接"
+        image_note += "。</p>"
     return page(
         d["title"],
         '<p class="crumb"><a href="/library">← 返回资料索引</a></p><h1>'
@@ -329,6 +487,7 @@ def document(doc_id: str):
         + '">GitHub 固定版本</a> · <a href="/library/text/'
         + d["id"]
         + '">本地文件全文</a></p>'
+        + image_note
         + (
             '<details class="toc"><summary>本文目录（'
             + str(len(d["headings"]))
@@ -339,7 +498,7 @@ def document(doc_id: str):
             else ""
         )
         + '<div id="reading-controls"></div><article>'
-        + render_document(d)
+        + article
         + "</article>",
         True,
     )
@@ -347,34 +506,35 @@ def document(doc_id: str):
 
 @router.get("/library/asset/{owner}/{file_path:path}", include_in_schema=False)
 def asset(owner: str, file_path: str):
-    owners = {r["repo"].split("/")[0] for r in catalog()[0]["repos"]}
-    base = (ROOT / "content" / owner).resolve()
-    p = (base / file_path).resolve()
-    if (
-        owner not in owners
-        or not p.is_relative_to(base)
-        or p.suffix.lower() not in PICTURES
-        or not p.is_file()
-    ):
+    for r in catalog()[0]["repos"]:
+        if not r.get("storage_key") and r["repo"].split("/")[0] == owner:
+            return repo_asset(*r["repo"].split("/"), file_path)
+    raise HTTPException(404)
+
+
+@router.get(
+    "/library/asset-repo/{owner}/{repo}/{file_path:path}", include_in_schema=False
+)
+def repo_asset(owner: str, repo: str, file_path: str):
+    p = local_picture(owner + "/" + repo, file_path)
+    if p is None:
         raise HTTPException(404)
-    return FileResponse(
-        p,
-        headers={
-            "Content-Security-Policy": "sandbox; default-src 'none'; style-src 'unsafe-inline'",
-            "X-Content-Type-Options": "nosniff",
-        },
-    )
+    return image_file(p)
 
 
 @router.get("/library/media/{name}", include_in_schema=False)
 def figure(name: str):
-    if (
-        not re.fullmatch(r"[a-f0-9]{64}\.(?:png|jpg|gif|webp|svg)", name)
-        or not (ROOT / "media" / name).is_file()
-    ):
-        raise HTTPException(404)
+    if re.fullmatch(r"[a-f0-9]{64}\.(?:png|jpg|gif|webp|svg)", name):
+        for base in (ROOT, ROOT / "chinese"):
+            path = base / "media" / name
+            if path.is_file():
+                return image_file(path)
+    raise HTTPException(404)
+
+
+def image_file(path):
     return FileResponse(
-        ROOT / "media" / name,
+        path,
         headers={
             "X-Content-Type-Options": "nosniff",
             "Content-Security-Policy": "sandbox; default-src 'none'; style-src 'unsafe-inline'",
@@ -398,7 +558,12 @@ def course_source(source_id: str):
     if not version:
         raise HTTPException(404, "没有对应的课程引用版本")
     doc = catalog()[1][version["doc_id"]]
-    original = {**doc, "url": version["url"], "headings": version["headings"]}
+    original = {
+        **doc,
+        "title": version["title"],
+        "url": version["url"],
+        "headings": version["headings"],
+    }
     text = source_text(ROOT / "course_versions" / version["file"])[1]
     toc = "".join(
         f'<li><a href="#s{i}">{escape(h)}</a></li>'

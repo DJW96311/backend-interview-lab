@@ -49,6 +49,40 @@ class LibraryStudyTests(unittest.TestCase):
         )
         self.assertEqual(self.client.get("/api/state").json()["attempts"], [])
 
+    def test_chinese_collection_and_evidence_are_readable(self):
+        from reference_catalog import combined_manifest, doc_location
+
+        snapshot = self.client.get("/api/coverage").json()
+        original = [d for d in snapshot["documents"] if d["collection"] == "original"]
+        chinese = [d for d in snapshot["documents"] if d["collection"] == "cn"]
+        self.assertEqual(len(original), 516)
+        self.assertEqual(sum(d["language"] == "zh" for d in original), 458)
+        self.assertGreaterEqual(len(chinese), 779)
+        locations = {d["id"]: d for d in combined_manifest()["documents"]}
+        self.assertTrue(
+            all(doc_location(locations[d["id"]]).is_file() for d in chinese)
+        )
+        self.assertEqual(
+            {s["repo"] for s in snapshot["chinese_sources"]},
+            {d["repo"] for d in chinese},
+        )
+        for source in snapshot["chinese_sources"]:
+            with self.subTest(repo=source["repo"]):
+                evidence = source["evidence"]
+                row = locations[evidence["doc_id"]]
+                self.assertEqual(
+                    (row["repo"], row["path"]), (source["repo"], evidence["path"])
+                )
+                self.assertIn(
+                    "reading-controls", self.client.get(evidence["local_url"]).text
+                )
+                self.assertGreaterEqual(source["stars"], 6000)
+        css = self.client.get("/paper.css")
+        self.assertEqual(css.status_code, 200)
+        self.assertIn("#f7f6f3", css.text)
+        for path in ("/", "/coverage", "/workshop", "/library"):
+            self.assertIn('href="/paper.css"', self.client.get(path).text)
+
     def test_section_guides_use_selected_source_and_reuse_cache(self):
         doc = next(
             d

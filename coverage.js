@@ -10,7 +10,7 @@ const esc = (v) =>
   );
 const statusName = {
   added: "新增路径",
-  changed: "正文有变",
+  changed: "文件内容有变",
   same: "两端内容相同",
   unknown: "未核实",
 };
@@ -18,6 +18,77 @@ let docs = [],
   records = {},
   page = 0;
 const limit = 24;
+const filters = [
+  "collection",
+  "language",
+  "query",
+  "repo",
+  "category",
+  "period",
+  "linkage",
+  "tracking",
+];
+const languageNames = {
+  zh: "中文",
+  en: "英文",
+  ja: "日文",
+  mixed: "混合或文字不足",
+};
+let lessonCount = 0;
+function readFilters() {
+  const params = new URLSearchParams(location.search);
+  for (const id of filters) $(id).value = params.get(id) || "";
+  const current = Number(params.get("page") || 1);
+  page = Number.isSafeInteger(current) && current > 0 ? current - 1 : 0;
+}
+function saveFilters() {
+  const params = new URLSearchParams();
+  for (const id of filters) if ($(id).value) params.set(id, $(id).value);
+  if (page) params.set("page", page + 1);
+  history.replaceState(
+    null,
+    "",
+    location.pathname + (params.size ? "?" + params : ""),
+  );
+}
+function renderSources(sources) {
+  return sources
+    .map((s) => {
+      const evidence = s.evidence;
+      const count = docs.filter((doc) => doc.repo === s.repo).length;
+      const list =
+        "/coverage?" + new URLSearchParams({ collection: "cn", repo: s.repo });
+      return `<article class="source-row"><strong><a href="${esc(list)}">${esc(s.title)}</a></strong>
+      <span class="source-meta">${esc(s.repo)} · ${s.stars.toLocaleString("zh-CN")} Stars（${esc(s.stars_checked_at)}） · 本地 ${count} 份文件</span>
+      <p>${esc(evidence.date)} · ${esc(evidence.summary)}</p><a href="${esc(evidence.local_url)}">读本地章节</a><a href="${esc(evidence.commit_url)}">核对 GitHub 提交 ↗</a></article>`;
+    })
+    .join("");
+}
+function overview(scope) {
+  const complete = scope.filter((x) => records[x.id]?.complete).length;
+  const recent = scope.filter((x) =>
+    ["added", "changed"].includes(x.window),
+  ).length;
+  $("stats").innerHTML = [
+    [scope.length, "所选资料集文档"],
+    [recent, "其中近一年新增或有变"],
+    [lessonCount, "全站可练习课时"],
+    [complete, "资料集内已读完"],
+  ]
+    .map(([n, t]) => "<div><b>" + n + "</b><span>" + t + "</span></div>")
+    .join("");
+  const reading = scope
+    .filter((d) => phase(d.id) === "reading")
+    .sort((a, b) =>
+      records[b.id].updated_at.localeCompare(records[a.id].updated_at),
+    )[0];
+  const next = reading || scope.find((d) => phase(d.id) === "new");
+  $("resume").textContent = next
+    ? (reading ? "接着读 · " : "开始通读 · ") + next.title + " →"
+    : "";
+  if (next) $("resume").href = locationFor(next, records[next.id]?.section);
+  else $("resume").removeAttribute("href");
+}
 function locationFor(doc, section = 0) {
   return (
     "/library/doc/" +
@@ -35,8 +106,13 @@ function render() {
     period = $("period").value,
     link = $("linkage").value,
     track = $("tracking").value;
-  const list = docs.filter(
+  const scope = docs.filter(
+    (d) => !$("collection").value || $("collection").value === d.collection,
+  );
+  overview(scope);
+  const list = scope.filter(
     (d) =>
+      (!$("language").value || d.language === $("language").value) &&
       (!r || d.repo === r) &&
       (!c || d.category === c) &&
       (!period ||
@@ -54,6 +130,7 @@ function render() {
     list.length +
     " 份资料" +
     (pages ? " · 第 " + (page + 1) + " / " + pages + " 页" : "");
+  saveFilters();
   $("prev").disabled = !page;
   $("next").disabled = page + 1 >= pages;
   $("rows").innerHTML =
@@ -84,13 +161,17 @@ function render() {
           '</a></h3><div class="doc-meta">' +
           [
             d.repo,
+            languageNames[d.language],
             d.category,
+            d.local_navigation ? "含本地章节导航" : "",
+            d.duplicate_of ? "上游同文路径" : "",
             statusName[d.window],
             d.headings.length + " 个标题",
             { new: "未保存进度", reading: "阅读中", done: "已读完" }[
               phase(d.id)
             ],
           ]
+            .filter(Boolean)
             .map(esc)
             .join(" · ") +
           '</div><div class="doc-meta">' +
@@ -136,26 +217,9 @@ async function load() {
     ["category", docs.map((d) => d.category)],
   ])
     for (const v of [...new Set(values)].sort()) $(id).append(new Option(v, v));
-  const complete = Object.values(records).filter((x) => x.complete).length,
-    recent = docs.filter((x) => ["added", "changed"].includes(x.window)).length;
-  $("stats").innerHTML = [
-    [docs.length, "本地参考文档"],
-    [recent, "近一年新增或内容有变"],
-    [data.lesson_count, "可练习的课时"],
-    [complete, "已读完的文件"],
-  ]
-    .map(([n, t]) => "<div><b>" + n + "</b><span>" + t + "</span></div>")
-    .join("");
-  const last = Object.values(records)
-      .filter((s) => !s.complete)
-      .sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0],
-    doc = last && docs.find((d) => d.id === last.doc_id);
-  const nextDoc = doc || docs.find((d) => !records[d.id]?.complete);
-  if (nextDoc) {
-    $("resume").href = locationFor(nextDoc, doc ? last.section : 0);
-    $("resume").textContent =
-      (doc ? "接着读 · " : "从未读原文开始 · ") + nextDoc.title + " →";
-  }
+  lessonCount = data.lesson_count;
+  $("source-list").innerHTML = renderSources(data.chinese_sources);
+  readFilters();
   render();
 }
 $("prev").onclick = () => {
@@ -168,9 +232,10 @@ $("next").onclick = () => {
   render();
   $("query").scrollIntoView();
 };
-for (const id of ["query", "repo", "category", "period", "linkage", "tracking"])
+for (const id of filters)
   $(id).addEventListener(id === "query" ? "input" : "change", () => {
     page = 0;
+    if (id === "collection") $("repo").value = "";
     render();
   });
 load().catch((e) => ($("count").textContent = e.message));
