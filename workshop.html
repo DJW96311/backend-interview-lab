@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>实战工坊 · 栈间</title>
+    <style>
+      :root {
+        font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif;
+        color: #1d382f;
+        background: #f7f8f4;
+        font-size: 16px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      header {
+        background: #1d382f;
+        color: #f5f7f2;
+      }
+      header > div,
+      main {
+        max-width: 1080px;
+        margin: auto;
+        padding: 24px clamp(16px, 4vw, 48px);
+      }
+      header > div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      a {
+        color: inherit;
+      }
+      header a {
+        text-decoration: none;
+        color: #ddf4c7;
+      }
+      .brand {
+        font-weight: 750;
+        letter-spacing: 0.06em;
+      }
+      .hero {
+        padding: 35px 0 22px;
+      }
+      .hero h1 {
+        font-size: clamp(30px, 5vw, 50px);
+        letter-spacing: -0.06em;
+        margin: 0 0 10px;
+      }
+      .hero p {
+        color: #52665c;
+        line-height: 1.8;
+      }
+      .tabs,
+      .actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 15px 0;
+      }
+      button,
+      select,
+      textarea {
+        font: inherit;
+      }
+      button,
+      select {
+        padding: 10px 15px;
+        border-radius: 8px;
+        border: 1px solid #cbd7cb;
+        background: white;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      button:hover {
+        border-color: #64846a;
+      }
+      button.active,
+      button.primary {
+        background: #213e32;
+        color: white;
+        border-color: #213e32;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      textarea:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #669a3b;
+        outline-offset: 2px;
+      }
+      .panel {
+        padding: clamp(18px, 4vw, 35px);
+        border: 1px solid #d8e0d6;
+        border-radius: 18px;
+        background: white;
+        margin: 16px 0;
+      }
+      h2 {
+        margin-top: 0;
+        letter-spacing: -0.04em;
+      }
+      h3 {
+        font-size: 17px;
+      }
+      p,
+      li,
+      summary {
+        line-height: 1.8;
+      }
+      textarea {
+        display: block;
+        min-height: 115px;
+        width: 100%;
+        padding: 15px;
+        resize: vertical;
+        border: 1px solid #bdcebd;
+        border-radius: 9px;
+        margin-top: 9px;
+        color: #203b2d;
+        background: #fbfcf9;
+      }
+      .code,
+      code,
+      pre,
+      th,
+      td {
+        font-family: Consolas, monospace;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      table {
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+      td,
+      th {
+        padding: 7px 12px;
+        border: 1px solid #dae1d8;
+      }
+      th {
+        background: #eef3e8;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      summary {
+        cursor: pointer;
+        color: #46633e;
+      }
+      details {
+        margin: 13px 0;
+      }
+      .notice {
+        background: #edf6e3;
+        border-left: 3px solid #78a34f;
+        padding: 10px 15px;
+        border-radius: 4px;
+      }
+      .muted {
+        color: #52675b;
+        font-size: 0.92rem;
+      }
+      .item {
+        border-top: 1px solid #dee5dc;
+        padding: 12px 0;
+      }
+      .label {
+        font:
+          600 0.8rem Consolas,
+          monospace;
+        letter-spacing: 0.05em;
+        color: #52675b;
+      }
+      select {
+        max-width: 100%;
+      }
+      label {
+        font-weight: 600;
+      }
+      #error:not(:empty) {
+        padding: 12px;
+        background: #f9e7de;
+        border-radius: 8px;
+      }
+      button,
+      a,
+      select {
+        touch-action: manipulation;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <span class="brand">栈间 / Backend Studio</span
+        ><a href="/">← 返回学习台</a>
+      </div>
+    </header>
+    <main>
+      <section class="hero">
+        <h1>实战工坊</h1>
+        <p>
+          把口头回答落到一条能跑的 SQL、一份能复查的项目证据，再做三道闭卷题。
+        </p>
+      </section>
+      <nav class="tabs" aria-label="练习类别">
+        <button data-tab="sql">SQL 练习</button
+        ><button data-tab="project">项目实践</button
+        ><button data-tab="mock">模拟面试</button
+        ><button data-tab="history">练习记录</button>
+      </nav>
+      <div id="error" role="alert"></div>
+      <div id="content" aria-live="polite">正在读取本机练习记录…</div>
+    </main>
+    <script src="/workshop.js" defer></script>
+  </body>
+</html>

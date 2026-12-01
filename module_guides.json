@@ -1,0 +1,86 @@
+{
+  "m01": {
+    "title": "从两次请求看懂对象共享",
+    "scenario": "设想接口给新的学习记录附上标签。先遮住下面的推演，在纸上画出 a、b 和 tags 各自指向哪个对象，再用 Python 验证。",
+    "example": "def new_record():\n    return {\"tags\": []}\n\na = new_record()\nb = a.copy()\nb[\"tags\"].append(\"sql\")\nprint(a, b, a is b, a[\"tags\"] is b[\"tags\"])",
+    "walkthrough": "两个字典各有自己的键值槽，但槽里各装着同一个列表的引用。输出的两个 tags 都含 sql，最后两个布尔值依次为 False、True。改成 b = new_record() 再运行，两份标签才各自独立。这个现象可以解释浅拷贝、默认参数和跨请求污染。",
+    "check": "把 append 改成 b['tags'] = ['sql']。先说出 a 的值，再解释“修改对象”和“替换引用”各发生在哪里。"
+  },
+  "m02": {
+    "title": "手推一个只向右移动的窗口",
+    "scenario": "在字符串 abba 中找最长无重复子串。暴力法会反复检查同一段字符。只保存每个字符最后出现的位置，可以一次扫描完成。",
+    "example": "left = best = 0\nlast = {}\nfor right, ch in enumerate(\"abba\"):\n    left = max(left, last.get(ch, -1) + 1)\n    last[ch] = right\n    best = max(best, right - left + 1)\n    print(left, right, best)",
+    "walkthrough": "四行分别是 (0,0,1)、(0,1,2)、(2,2,2)、(2,3,2)。每轮结束时 [left,right] 内没有重复字符。最后一个 a 的上次位置 0 已在窗口外；max 让左边界保持在 2。时间 O(n)，额外空间与不同字符数成正比。",
+    "check": "删除 max 后用 abba 验证错误，再独立给出空串、全相同字符和全部不同字符的预期结果。"
+  },
+  "m03": {
+    "title": "用资源计数解释一次阻塞",
+    "scenario": "一个连接池只有一个连接。请求 A 拿到连接后等第三方服务 2 秒，请求 B 在 A 之后 100 毫秒到达，也想拿连接。先沿时间线推一遍，即使还有空闲 CPU，B 能否立刻运行查询？",
+    "example": "0.0 s   A 取走最后一个连接\n0.1 s   B 等待连接\n2.0 s   A 归还连接\n2.0 s   B 获取连接、开始查询",
+    "walkthrough": "B 仅排队就花约 1.9 秒。线程可能在等待队列里睡眠，调度器可以把 CPU 让给别的线程。区分请求墙钟时间、线程实际占用 CPU 时间与资源等待时间，是理解进程调度、阻塞和排障的起点。",
+    "check": "如果查库只需 10 毫秒，能否在等待第三方服务前归还连接？画出新的时间线，并说明事务需要跨越两个动作时有什么代价。"
+  },
+  "m04": {
+    "title": "亲手验证事件循环为什么会卡住",
+    "scenario": "下面有两个都要等 0.2 秒的任务。保存为 demo.py 运行。先预测同步计时器的读数，再把协程里的等待改为 time.sleep(0.2)。",
+    "example": "import asyncio\nimport time\n\nasync def fetch():\n    await asyncio.sleep(0.2)\n\nasync def main():\n    start = time.perf_counter()\n    await asyncio.gather(fetch(), fetch())\n    print(round(time.perf_counter() - start, 2))\n\nasyncio.run(main())",
+    "walkthrough": "异步等待把控制权交回事件循环，两个定时器可以一起倒计时，总时间约 0.2 秒。同步 sleep 会占住运行事件循环的线程，总时间接近 0.4 秒。这里模拟的是 I/O 等待。把纯 Python 的重计算写进 async def，也会占住事件循环。",
+    "check": "同步 SDK 只有阻塞调用时，把该调用改用 await asyncio.to_thread(...)，验证其他协程是否能继续推进。再讨论为什么还需要并发上限。"
+  },
+  "m05": {
+    "title": "从响应丢失推导安全重试",
+    "scenario": "客户端创建一个分析任务，服务端已经提交数据库事务，响应却在返回途中断开。客户端只看到超时。沿着下面四步判断，哪一步能证明任务是否创建成功。",
+    "example": "客户端 → POST /runs → 服务端\n                     INSERT run #42 → COMMIT\n客户端 ←           ×   201 Created\n客户端 → 再次 POST /runs → ?",
+    "walkthrough": "TCP 负责单条连接内的可靠有序传输。HTTP 客户端超时只说明它未及时收到完整响应；业务事务可能已经成功。重发请求会开启新的业务操作。服务端按租户和幂等键做唯一约束、保存原响应或任务号，可以让重复请求找到同一结果。",
+    "check": "如果客户端只重试 GET /runs/42，业务状态会怎样？再说出一个客户端可以重试、但仍要限制次数的理由。"
+  },
+  "m06": {
+    "title": "把接口的输入、输出和资源边界写清楚",
+    "scenario": "为学习记录设计一个按用户读取详情的接口。先用三条样例规定正确行为，再考虑路由和数据库各承担什么责任。",
+    "example": "GET /me/attempts/7    已登录且记录属于本人   → 200\nGET /me/attempts/8    已登录但查不到本人记录 → 404\nGET /me/attempts/7    未登录                → 401\n\nSELECT id, score FROM attempts\nWHERE id = :attempt_id AND owner_id = :current_user_id",
+    "walkthrough": "路径参数先通过类型验证，认证依赖提供当前用户，再按用户范围读库。这里选择 404 隐藏其他用户记录是否存在。可用两个测试用户创建两条记录，检查对自己的读取和对他人记录的读取。分离依赖后，测试里可以替换身份来源。",
+    "check": "给接口补一个无效整数 ID 的用例，再说明测试中如何证明服务端采用了认证得到的身份。"
+  },
+  "m07": {
+    "title": "手算一次 LEFT JOIN",
+    "scenario": "有用户 A、B、C。A 有两次成功作答，B 只有一次失败作答，C 还没作答。目标是列出每个用户的成功次数，包括零。",
+    "example": "SELECT u.id, COUNT(a.id) AS passed\nFROM users AS u\nLEFT JOIN attempts AS a\n  ON a.user_id = u.id AND a.passed = 1\nGROUP BY u.id\nORDER BY u.id;",
+    "walkthrough": "连接条件先挑出成功记录，LEFT JOIN 为 B 和 C 各保留一行右侧为 NULL 的结果。COUNT(a.id) 跳过 NULL，因此计数为 2、0、0。若改用 COUNT(*)，后两位会变成 1。把 a.passed 条件移入 WHERE 则会丢失这两人。",
+    "check": "在实战工坊的第一道 SQL 题复现这两个错误版本。逐行解释多出来或消失的是哪条记录。"
+  },
+  "m08": {
+    "title": "从真实的查询顺序倒推索引",
+    "scenario": "每个用户都有任务历史。需要按新到旧展示最近 20 条。多个任务可能共享同一个创建时间，要求分页稳定。",
+    "example": "CREATE INDEX idx_runs_owner_time\n    ON runs(owner_id, created_at, id);\n\nSELECT id, created_at FROM runs\nWHERE owner_id = 7\nORDER BY created_at DESC, id DESC\nLIMIT 20;",
+    "walkthrough": "先按 owner_id 定位到一段连续键，再沿相反方向扫描 created_at、id 并及早停下。若 InnoDB 的 id 是主键，二级索引叶子还带有主键值。实际是否使用索引取决于统计信息和查询列，应在相同数据量下用 EXPLAIN 检查访问方式与排序。",
+    "check": "加入 status='failed' 且失败任务非常少。对比两种索引列序，并说明怎样用真实分布测出哪一种更省扫描。"
+  },
+  "m09": {
+    "title": "画出一次缓存回填竞态",
+    "scenario": "数据库和缓存开始都保存 v1。读请求 R 在缓存过期后从库里读到 v1，写请求 W 随后把数据库改为 v2。把下面四步按顺序执行。",
+    "example": "R: cache miss → SELECT v1\nW: UPDATE v2 → COMMIT\nW: DEL cache\nR: SET cache v1 EX 60",
+    "walkthrough": "结束时数据库是 v2，缓存却回到了 v1。先更新库再删缓存能减少许多常见不一致，但仍有并发回填窗口。TTL 限制旧值存活时长；更严格的场景要用版本检测、可靠变更通知或从权威存储读。",
+    "check": "在纸上交换最后两步。分别说明两种顺序下，下一个读请求会返回什么，以及哪种业务能接受这个窗口。"
+  },
+  "m10": {
+    "title": "沿着崩溃点检查消息确认",
+    "scenario": "worker 收到生成报告的消息，成功写库后进程突然退出。用同一条消息的第二次投递检验消费者。",
+    "example": "收到 report.requested (event_id=17)\nBEGIN\n  INSERT INTO processed_events(event_id) VALUES (17)\n  写入报告结果\nCOMMIT\n向消息队列确认",
+    "walkthrough": "给 event_id 建唯一约束。第一次提交后未确认，队列可以再次投递。第二次命中已有标记，应跳过已经提交的业务动作并确认。去重标记和业务写入必须在同一个事务，否则中间崩溃可能造成漏处理。",
+    "check": "把业务动作改成调用第三方付费接口。解释事务为何不能回滚第三方副作用，以及下游幂等键应在哪一步建立。"
+  },
+  "m11": {
+    "title": "拆开一次端到端慢请求",
+    "scenario": "端到端 P95 突然变差时，先看一条慢请求的分段耗时。下面是同一条请求、串行步骤的观测值。",
+    "example": "等待 worker         800 ms\n获取数据库连接       15 ms\nSQL 执行             20 ms\n模型首次输出        650 ms\n后续生成            410 ms",
+    "walkthrough": "这条请求约 1.895 秒，排队和模型首包占大头。查 worker 在途任务数、到达速率和下游限额，再决定是否扩容。P95 描述一组样本的分位点，不能把不同请求各段的 P95 相加当成整体 P95。",
+    "check": "如果用户关心首字出现速度，哪些步骤算入首包？如果吞吐下降而 CPU 很低，优先补哪两项观测？"
+  },
+  "m12": {
+    "title": "把 Agent 项目讲成可验证的后端设计",
+    "scenario": "假设服务每秒接收 5 个任务，每个任务占用模型并发槽 4 秒。第三方只给 12 个并发槽。面试官请你估算排队是否会持续增长。",
+    "example": "所需平均在途数 ≈ 到达速率 × 平均占用时长\n5 次/秒 × 4 秒 = 20 个槽\n12 个槽 / 4 秒 ≈ 3 次/秒\n持续过载时积压约增加 2 个任务/秒",
+    "walkthrough": "先写清假设：每任务只调用一次模型，平均时长稳定，忽略重试及其他开销。此时增加接入层 worker 无法提高下游上限。给出有界队列、超时、限流和任务状态查询，再说明如何用指标检验这些假设。",
+    "check": "用自己做过的一个功能替换示例中的数字。把实测值、估计值和还未测量的量逐一标出，再回答为什么选择当前方案。"
+  }
+}

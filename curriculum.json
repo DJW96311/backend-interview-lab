@@ -1,0 +1,1705 @@
+{
+  "sources": [
+    {
+      "id": "py",
+      "title": "Python 对象与运行时",
+      "repo": "pkdubey/python-backend-interview-prep",
+      "date": "2026-11-13",
+      "url": "https://github.com/pkdubey/python-backend-interview-prep/blob/ff4615f0b0d6b6b94f65faf45d34adc9680c73c3/module-2-python-core.md"
+    },
+    {
+      "id": "sql",
+      "title": "MySQL 与 SQL 面试题",
+      "repo": "pkdubey/python-backend-interview-prep",
+      "date": "2026-11-13",
+      "url": "https://github.com/pkdubey/python-backend-interview-prep/blob/ff4615f0b0d6b6b94f65faf45d34adc9680c73c3/module-4-mysql-sql.md"
+    },
+    {
+      "id": "agent",
+      "title": "RAG 与后台任务",
+      "repo": "pkdubey/python-backend-interview-prep",
+      "date": "2026-11-13",
+      "url": "https://github.com/pkdubey/python-backend-interview-prep/blob/ff4615f0b0d6b6b94f65faf45d34adc9680c73c3/module-5-llm-huggingface-celery-aws.md"
+    },
+    {
+      "id": "dsa",
+      "title": "数据结构与算法练习",
+      "repo": "pkdubey/python-backend-interview-prep",
+      "date": "2026-11-13",
+      "url": "https://github.com/pkdubey/python-backend-interview-prep/blob/13944a694178c34068a0caaf6d1a10217ab34ce9/dsa-questions.md"
+    },
+    {
+      "id": "design",
+      "title": "服务设计与排障",
+      "repo": "pkdubey/python-backend-interview-prep",
+      "date": "2026-11-13",
+      "url": "https://github.com/pkdubey/python-backend-interview-prep/blob/ff4615f0b0d6b6b94f65faf45d34adc9680c73c3/module-6-system-design-coding.md"
+    },
+    {
+      "id": "api",
+      "title": "FastAPI 后端面试",
+      "repo": "RuipuCui/python-interview-preparation",
+      "date": "2026-05-06",
+      "url": "https://github.com/RuipuCui/python-interview-preparation/blob/94924892a289510e2e2b383431d73da99a8ca494/fastapi_backend_interview_questions.md"
+    },
+    {
+      "id": "road",
+      "title": "Python 后端工程路线",
+      "repo": "ErdemOzgen/Python-developer-roadmap",
+      "date": "2026-07-02",
+      "url": "https://github.com/ErdemOzgen/Python-developer-roadmap/blob/d8fccae7e3ce8819f53ba22d91a8375efa3d2850/docs/backend-roadmap-2026.md"
+    },
+    {
+      "id": "os",
+      "title": "操作系统与进程",
+      "repo": "Snailclimb/JavaGuide",
+      "date": "2026-07-21",
+      "url": "https://github.com/Snailclimb/JavaGuide/blob/2d652cdb980e735825d0beb186c63db56934661b/docs/cs-basics/operating-system/operating-system-basic-questions-01.md"
+    },
+    {
+      "id": "mem",
+      "title": "内存与分页",
+      "repo": "Snailclimb/JavaGuide",
+      "date": "2026-06-26",
+      "url": "https://github.com/Snailclimb/JavaGuide/blob/a8d1a5fde3490ee6e3a8eedaaae6989b4b35c241/docs/cs-basics/operating-system/memory-management.md"
+    },
+    {
+      "id": "net",
+      "title": "网络协议与 HTTP",
+      "repo": "Snailclimb/JavaGuide",
+      "date": "2026-10-25",
+      "url": "https://github.com/Snailclimb/JavaGuide/blob/6991084953b8d69a83b71464486c493707422e3b/docs/cs-basics/network/other-network-questions.md"
+    },
+    {
+      "id": "tcp",
+      "title": "TCP 连接管理",
+      "repo": "Snailclimb/JavaGuide",
+      "date": "2026-06-15",
+      "url": "https://github.com/Snailclimb/JavaGuide/blob/c37d53f50aef44e108d0acdf94e68f164528108c/docs/cs-basics/network/tcp-connection-and-disconnection.md"
+    },
+    {
+      "id": "redis",
+      "title": "Redis 数据结构与持久化",
+      "repo": "Snailclimb/JavaGuide",
+      "date": "2026-10-02",
+      "url": "https://github.com/Snailclimb/JavaGuide/blob/7e43ffa626819293ce1ece788ba8229d016bfd37/docs/database/redis/redis-questions-01.md"
+    },
+    {
+      "id": "cache",
+      "title": "缓存治理与一致性",
+      "repo": "Snailclimb/JavaGuide",
+      "date": "2026-10-02",
+      "url": "https://github.com/Snailclimb/JavaGuide/blob/b6d0f8fa23c09dead6762b36ec5e34eeb6769388/docs/database/redis/redis-questions-02.md"
+    },
+    {
+      "id": "mvcc",
+      "title": "InnoDB 可见性与 MVCC",
+      "repo": "Snailclimb/JavaGuide",
+      "date": "2026-05-08",
+      "url": "https://github.com/Snailclimb/JavaGuide/blob/87d30796898cc58f6dbaab6c14472ed1bb4e8165/docs/database/mysql/innodb-implementation-of-mvcc.md"
+    },
+    {
+      "id": "bindex",
+      "title": "MySQL 索引原理",
+      "repo": "Snailclimb/JavaGuide",
+      "date": "2026-11-17",
+      "url": "https://github.com/Snailclimb/JavaGuide/blob/95af3d53216c2285c5d6dfeb5d4a92c1ce8e337a/docs/database/mysql/mysql-index.md"
+    },
+    {
+      "id": "mq",
+      "title": "消息队列投递语义",
+      "repo": "Snailclimb/JavaGuide",
+      "date": "2026-06-29",
+      "url": "https://github.com/Snailclimb/JavaGuide/blob/fd4c37ab8f58a3c5520535d401adaf1adf72ed85/docs/high-performance/message-queue/rabbitmq-questions.md"
+    },
+    {
+      "id": "kafka",
+      "title": "Kafka 分区与消费模型",
+      "repo": "Snailclimb/JavaGuide",
+      "date": "2026-06-17",
+      "url": "https://github.com/Snailclimb/JavaGuide/blob/bb5397c657e31f0aa6a842921a329a86bdd91c64/docs/high-performance/message-queue/kafka-questions-01.md"
+    }
+  ],
+  "modules": [
+    {
+      "id": "m01",
+      "title": "Python 对象与运行时",
+      "summary": "用对象、引用和生命周期解释一段 Python 代码的真实行为。",
+      "lessons": [
+        {
+          "id": "m01-01",
+          "title": "共享引用",
+          "question": "为什么第二个请求看到了第一个请求留下的数据？请预测 def add(x, buf=[]): buf.append(x); return list(buf) 连续调用 add(1)、add(2) 的返回值。",
+          "teach": "先画一个列表，分别把两次调用的 buf 指向它。函数定义时只创建了一次默认列表；每次 return 虽复制了列表，但下次调用仍会修改原列表。可用 None 作哨兵，在函数内创建列表。",
+          "points": [
+            "依次得到 [1] 和 [1, 2]",
+            "默认表达式在定义时求值",
+            "用 None 并在调用内创建新对象"
+          ],
+          "followup": "把默认值改成一个包含列表的元组就安全了吗？",
+          "transfer": "配置模板里嵌套了一个 tags 列表。设计测试，证明两个请求完全隔离。",
+          "sources": [
+            "py"
+          ],
+          "followup_points": [
+            "元组只限制自身元素绑定",
+            "内部列表仍可修改且两次调用共享"
+          ],
+          "transfer_points": [
+            "对两个请求各自构造模板副本并修改第一份标签",
+            "断言第二份及原始模板的嵌套列表值保持原样"
+          ]
+        },
+        {
+          "id": "m01-02",
+          "title": "哈希与字典",
+          "question": "手写一个按用户去重的函数。为什么 set 查询通常很快，列表却要挨个找？",
+          "teach": "取哈希后在表中定位候选位置，再按相等性区分冲突。集合可维护已见 ID，另用列表保留首次出现顺序。哈希表的平均复杂度依赖哈希分布，扩容有额外成本。",
+          "points": [
+            "遍历并在首次出现时追加",
+            "平均 O(n) 时间和 O(u) 空间",
+            "作为键的对象需保持相等性与哈希一致"
+          ],
+          "followup": "把 [用户, 日期] 直接放进 set 为什么会报错？",
+          "transfer": "用字典对日志按 request_id 去重并保留首次对应的时间。说明输入为空时的结果。",
+          "sources": [
+            "py",
+            "dsa"
+          ],
+          "followup_points": [
+            "列表内容可变且列表不可哈希",
+            "可改用元素均可哈希的元组或不可变 ID"
+          ],
+          "transfer_points": [
+            "顺序遍历按 ID 首次写入时间或用 setdefault",
+            "重复 ID 留第一次，空输入返回空字典"
+          ]
+        },
+        {
+          "id": "m01-03",
+          "title": "迭代器与生成器",
+          "question": "读取 8 GB 日志，只取前十条错误。怎么写才可以提前停？",
+          "teach": "让生成器在文件的 with 作用域内逐行读取，遇到错误时 yield。调用方每次 next 才推动读取，拿够十条就停。用上下文保证提前返回时也关闭资源。",
+          "points": [
+            "按行消费并按需产出",
+            "停止迭代后不必读完文件",
+            "清楚文件句柄由谁关闭"
+          ],
+          "followup": "生成器表达式外再套 list() 会改变什么？",
+          "transfer": "写出按固定大小分批消费迭代器的思路，末尾不足一批时也要返回。",
+          "sources": [
+            "py",
+            "design"
+          ],
+          "followup_points": [
+            "list 会立刻耗尽生成器",
+            "失去提前停止和有界内存优势"
+          ],
+          "transfer_points": [
+            "累积到批大小立即 yield 并换新缓冲区",
+            "耗尽时产出非空剩余批，空输入不产出批次"
+          ]
+        },
+        {
+          "id": "m01-04",
+          "title": "对象回收与长期占用",
+          "question": "请求结束后对象应该没人用了，服务 RSS 却一直高。怎样区分泄漏和分配器复用？",
+          "teach": "CPython 的常见实现结合引用计数和循环垃圾回收。缓存、闭包或全局容器仍能持有引用。记录稳定负载下的存活对象和分配快照，再与进程 RSS 对照；释放对象后分配器可能留着内存供下次使用。",
+          "points": [
+            "区分可达对象和循环垃圾",
+            "比较多次负载后的快照或数量",
+            "RSS 单独不能证明对象泄漏"
+          ],
+          "followup": "缓存只设置 TTL、清理却只发生在访问时，会出现什么现象？",
+          "transfer": "为请求级缓存设计容量约束，说明要采集哪些指标来验证效果。",
+          "sources": [
+            "py",
+            "mem"
+          ],
+          "followup_points": [
+            "过期而再未访问的键可能继续占内存",
+            "按键惰性删除可能使驻留数量与有效数量分离"
+          ],
+          "transfer_points": [
+            "设置容量上限和清理或淘汰机制",
+            "同时观察条目数、占用、命中率和淘汰量"
+          ]
+        },
+        {
+          "id": "m01-05",
+          "title": "上下文与异常",
+          "question": "文件处理抛错后句柄还要释放，数据库写失败后还要回滚。with 如何帮助服务收尾？",
+          "teach": "进入时取得资源，退出时统一执行释放逻辑，异常也会经过退出钩子。事务上下文可在成功时提交、失败时回滚，行为取决于所用驱动。退出钩子返回真值会吞掉异常，需要明确上层是否要感知。",
+          "points": [
+            "说明进入和退出的时机",
+            "异常路径也收尾",
+            "区分关闭连接和提交事务"
+          ],
+          "followup": "在 finally 中 return 会怎样影响原异常？",
+          "transfer": "写一段伪代码，模拟在写入第二条记录时抛错，说明如何验证第一条也没落库。",
+          "sources": [
+            "py",
+            "sql"
+          ],
+          "followup_points": [
+            "finally 的 return 会改变最终返回值",
+            "未传播的异常会被该 return 遮蔽"
+          ],
+          "transfer_points": [
+            "同一事务写第一条，再在第二条后提交前制造错误并回滚",
+            "用独立连接检查两条记录均未持久化"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m02",
+      "title": "数据结构与手写题",
+      "summary": "在纸上跟踪不变量，再写 Python 或伪代码验证边界和复杂度。",
+      "lessons": [
+        {
+          "id": "m02-01",
+          "title": "哈希查找",
+          "question": "给定 [3, 3, 8] 和目标 6，返回两个不同位置。请写出单次扫描的 two_sum。",
+          "teach": "扫描到 x 时先问字典里有没有 target-x，再记录 x 的位置。这样命中一定来自更早的元素。用重复值和无解输入分别检查返回约定。",
+          "points": [
+            "先查补数再放入自身",
+            "返回不同下标",
+            "平均 O(n) 时间和 O(n) 空间"
+          ],
+          "followup": "如果要返回所有下标对，输出规模会如何影响复杂度？",
+          "transfer": "改成只返回存在性，并给 [3]、[3,3]、[-1,7] 写测试。",
+          "sources": [
+            "dsa"
+          ],
+          "followup_points": [
+            "多个重复值可产生二次数量级的下标对",
+            "列出 k 对至少耗时 O(k)，可维护值到全部已见下标"
+          ],
+          "transfer_points": [
+            "先查补数再插入并返回布尔值",
+            "目标 6 时三个样例依次为假、真、真"
+          ]
+        },
+        {
+          "id": "m02-02",
+          "title": "滑动窗口",
+          "question": "字符串 abba 的最长无重复连续子串多长？写出记录最近下标的解法。",
+          "teach": "维护当前窗口左边界和每个字符最后一次出现的位置。每次看到重复字符，把左端更新为 max(left, last[c]+1)。每轮更新最大长度；用 abba 的最后一个 a 检查左端是否倒退。",
+          "points": [
+            "答案为 2",
+            "左边界单调前进",
+            "O(n) 时间并说明字典空间"
+          ],
+          "followup": "将问题改成至多含两种字符时，为什么需要计数？",
+          "transfer": "手推 dvdf 和空串，写出每轮的窗口端点。",
+          "sources": [
+            "dsa"
+          ],
+          "followup_points": [
+            "窗口内需要知道每类字符剩余次数",
+            "种类超过二时移动左端，计数归零才移除类别"
+          ],
+          "transfer_points": [
+            "dvdf 左端依次为 0、0、1、1，最长为 vdf",
+            "空串没有窗口且返回 0"
+          ]
+        },
+        {
+          "id": "m02-03",
+          "title": "链表反转",
+          "question": "用迭代法反转单链表，并解释为什么一上来执行 cur.next = prev 可能丢节点。",
+          "teach": "改指针前先保存 nxt。让当前节点指回 prev，再把 prev、cur 向前推进。循环结束时 prev 指向新表头。不变量是已处理前缀反向连好，未处理后缀仍可从 cur 访问。",
+          "points": [
+            "保存原后继",
+            "正确推进并返回 prev",
+            "空表和单节点均正确，额外空间 O(1)"
+          ],
+          "followup": "若输入允许有环，循环还会保持原有语义吗？",
+          "transfer": "手画反转 1→2→3 的全部中间状态，并用快慢指针说明如何预检环。",
+          "sources": [
+            "dsa"
+          ],
+          "followup_points": [
+            "循环会重访节点并重写旧指针",
+            "无法保证产出以空节点终止的反向链表"
+          ],
+          "transfer_points": [
+            "每步标好 prev、cur、nxt 与改变的箭头",
+            "快慢指针同起点迈不同步长，相遇说明有环"
+          ]
+        },
+        {
+          "id": "m02-04",
+          "title": "二分边界",
+          "question": "给定有序延迟数组 [1, 3, 3, 8]，写出查找首个大于等于 3 的下标的函数。",
+          "teach": "搜索区间用 [lo, hi)，初始 hi=len(a)。若 a[mid] 太小，令 lo=mid+1，否则 hi=mid。循环停止时 lo 是插入点；当 lo 等于数组长度时没有合格元素。",
+          "points": [
+            "示例结果 1",
+            "每次严格缩小区间",
+            "处理空数组和大于最大元素的值"
+          ],
+          "followup": "要改成首个严格大于目标的下标，哪一个比较符号变化？",
+          "transfer": "为按时间戳开始读取的日志设计定位函数，并给出四类边界样例。",
+          "sources": [
+            "dsa"
+          ],
+          "followup_points": [
+            "将排除左段的条件从 a[mid] < x 改为 a[mid] <= x",
+            "其余半开区间边界与终止条件保持一致"
+          ],
+          "transfer_points": [
+            "按时间戳找第一个不小于阈值的位置",
+            "覆盖空数组、相同时间、早于最早及晚于最晚"
+          ]
+        },
+        {
+          "id": "m02-05",
+          "title": "依赖图与 BFS",
+          "question": "构建任务存在依赖，如何在执行前判断是否有环，并给出一种执行顺序？",
+          "teach": "以任务为点，先决任务指向依赖它的任务。记录入度并将零入度点入队；每弹出一点，减少其后继入度。输出不足总节点数时还有环或依赖环的节点。",
+          "points": [
+            "说明边方向及零入度",
+            "逐条删除出边",
+            "比较输出数量，时间 O(V+E)"
+          ],
+          "followup": "有多个零入度节点时结果唯一吗？",
+          "transfer": "手推 A→C、B→C、C→D，再添加 D→C，比较两次输出。",
+          "sources": [
+            "dsa"
+          ],
+          "followup_points": [
+            "多个可选零入度点可产生不同合法序列",
+            "只要每条边的起点在终点之前就有效"
+          ],
+          "transfer_points": [
+            "无环时 A、B 可互换但须在 C、D 之前",
+            "增加 D→C 后仅输出 A、B 即无零入度点"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m03",
+      "title": "操作系统与 Linux",
+      "summary": "从一个服务进程出发，解释调度、内存、阻塞和资源竞争。",
+      "lessons": [
+        {
+          "id": "m03-01",
+          "title": "进程与线程",
+          "question": "四个 API worker 各缓存了一个计数器，为何接口每次返回的计数跳来跳去？",
+          "teach": "典型多进程 worker 各有独立虚拟地址空间；同一进程里的线程共享堆，但拥有独立栈与调度状态。需要全局一致的计数可交给支持原子更新的共享存储。",
+          "points": [
+            "worker 内存隔离",
+            "线程共享进程内数据",
+            "共享更新要处理竞争"
+          ],
+          "followup": "Linux fork 后物理内存为什么不会立刻翻四倍？",
+          "transfer": "为每个 worker 的局部缓存设计失效策略，并说明一致性边界。",
+          "sources": [
+            "os",
+            "mem"
+          ],
+          "followup_points": [
+            "父子进程先共享部分物理页",
+            "可写页通常在写入时通过写时复制分离"
+          ],
+          "transfer_points": [
+            "让每个 worker 订阅版本或失效事件并设置过期兜底",
+            "说明通知丢失时仍可读旧值多久"
+          ]
+        },
+        {
+          "id": "m03-02",
+          "title": "虚拟内存与缺页",
+          "question": "申请了一大段地址空间，监控里的常驻内存变化很小。程序写入每个页面后会发生什么？",
+          "teach": "页表描述虚拟页到物理页的映射。按需分配可能把物理页分配延迟到第一次访问。缺页异常由内核处理，只有某些缺页需要磁盘 I/O。用虚拟大小、RSS 和缺页指标交叉判断。",
+          "points": [
+            "区分地址空间与常驻页",
+            "解释按需映射与首次写入",
+            "缺页不等于必读磁盘"
+          ],
+          "followup": "多进程共享库如何影响将各进程 RSS 相加的结果？",
+          "transfer": "大量并发上传使 RSS 陡增。比较一次性读入与分块处理的峰值。",
+          "sources": [
+            "mem"
+          ],
+          "followup_points": [
+            "同一物理页可计入多个进程的 RSS",
+            "比较 PSS 等按共享者分摊的指标"
+          ],
+          "transfer_points": [
+            "一次读入的内存随文件大小及并发数增长",
+            "限制每请求缓冲并实测不同并发下峰值"
+          ]
+        },
+        {
+          "id": "m03-03",
+          "title": "锁与死锁",
+          "question": "线程一持有 A 再等 B，线程二持有 B 再等 A。为什么它们不会自行推进？",
+          "teach": "两个线程形成循环等待。检查互斥、持有并等待、不可剥夺、循环等待四个条件。让所有调用者按同一顺序拿多把锁可打断等待环，持锁时还要避免慢 I/O。",
+          "points": [
+            "指出等待环与四个条件",
+            "说明固定顺序如何破环",
+            "异常也能释放已获锁"
+          ],
+          "followup": "只增加超时时间能解决什么，又留下什么问题？",
+          "transfer": "两个账户之间互转时为锁定义顺序，说明同账户转账的边界。",
+          "sources": [
+            "os",
+            "sql"
+          ],
+          "followup_points": [
+            "较长超时可能给正常等待更多机会但延长卡住时间",
+            "超时后需释放已有锁并显式回滚或有界重试"
+          ],
+          "transfer_points": [
+            "所有路径按账户 ID 的稳定顺序拿锁",
+            "同账户先处理业务语义，避免重复获取非重入锁"
+          ]
+        },
+        {
+          "id": "m03-04",
+          "title": "用户态与 I/O",
+          "question": "请求在读 socket 时 CPU 利用率很低，为什么延迟仍可能很高？",
+          "teach": "读操作通过系统调用进入内核。阻塞读取在数据到达前可以让出 CPU。服务可能被网络、连接池排队或下游响应占据；先按阶段计时，再查看线程状态和连接数。",
+          "points": [
+            "说明阻塞与调度的关系",
+            "区分等待时间和计算时间",
+            "提出至少两项能定位等待点的观测"
+          ],
+          "followup": "为什么盲目增加线程数有时会恶化尾延迟？",
+          "transfer": "设计一个对照实验，比较本地快速响应和模拟 200 ms 的下游。",
+          "sources": [
+            "os",
+            "design"
+          ],
+          "followup_points": [
+            "上下文切换、竞争和内存压力会随线程数增加",
+            "下游容量不变时更多请求只会排队"
+          ],
+          "transfer_points": [
+            "固定请求量、并发和响应体分别跑快慢下游",
+            "记录吞吐、阶段等待与分位延迟后对照假设"
+          ]
+        },
+        {
+          "id": "m03-05",
+          "title": "Linux 排障",
+          "question": "接口变慢，Linux load average 上升但总体 CPU 只有 30%。第一步看什么？",
+          "teach": "Linux 负载包含可运行任务以及不可中断睡眠任务。先按核、按进程查看 CPU 和队列，再结合 I/O 等待、磁盘延迟、内存压力与日志定位。记录相同时间窗，验证改动前后是否一致。",
+          "points": [
+            "说明负载和利用率含义",
+            "检查单核饱和与 D 状态/I/O",
+            "给出可证伪的假设与验证数据"
+          ],
+          "followup": "使用百分位延迟时，样本量太少会怎样？",
+          "transfer": "写一段排障记录，包含故障时间、一个假设、两项验证信号和排除条件。",
+          "sources": [
+            "os",
+            "mem",
+            "design"
+          ],
+          "followup_points": [
+            "高百分位由极少数样本决定，估计不稳定",
+            "扩大样本并保留样本量和时间范围"
+          ],
+          "transfer_points": [
+            "记录具体故障时间和可证伪假设",
+            "给出两项同时段信号以及与假设冲突时的排除标准"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m04",
+      "title": "并发与 asyncio",
+      "summary": "把线程、进程、协程和连接池放到同一条请求链路中选择。",
+      "lessons": [
+        {
+          "id": "m04-01",
+          "title": "GIL 与并行",
+          "question": "一个纯 Python 分词循环很慢，换成八个线程一定更快吗？",
+          "teach": "先说明解释器与构建。常规启用 GIL 的 CPython 同一时刻通常由一个线程执行 Python 字节码，等待 I/O 或部分扩展计算可释放 GIL。纯 Python 计算可比较多进程、向量化或算法改进，同时测量序列化成本。",
+          "points": [
+            "说明 GIL 前提",
+            "区分 I/O 与纯 Python 计算",
+            "比较吞吐、延迟和进程通信成本"
+          ],
+          "followup": "改用可释放 GIL 的原生库后，结论可能怎样变化？",
+          "transfer": "设计同一输入上的单线程、线程池、进程池小实验，固定总任务数。",
+          "sources": [
+            "py",
+            "road"
+          ],
+          "followup_points": [
+            "原生计算若释放 GIL 可在多个核并行",
+            "仍要测库内部线程与 CPU 饱和造成的争用"
+          ],
+          "transfer_points": [
+            "固定输入、任务总数和并行度并预热",
+            "比较墙钟时间与 CPU 利用率，计入进程传输开销"
+          ]
+        },
+        {
+          "id": "m04-02",
+          "title": "事件循环与让出执行权",
+          "question": "在 async def 路由里调用同步 SDK，其他用户的简单查询也变慢了。请沿执行顺序解释。",
+          "teach": "事件循环在协程等待未完成的异步操作时调度其他任务。同步函数在循环线程上直接运行，直到返回都可能占住线程。优先换异步客户端，或把阻塞 I/O 放进有容量限制的线程池。",
+          "points": [
+            "指出阻塞发生在循环线程",
+            "区分定义 async 与实际挂起",
+            "给出可控的隔离方案"
+          ],
+          "followup": "给同步代码外层套一个 async def，效果会改变吗？",
+          "transfer": "把 time.sleep(1) 和 await asyncio.sleep(1) 的两条请求时间线分别画出来。",
+          "sources": [
+            "api",
+            "road"
+          ],
+          "followup_points": [
+            "async 包装不会改变内部同步阻塞",
+            "须换异步 I/O 或把同步调用移出事件循环线程"
+          ],
+          "transfer_points": [
+            "同步 sleep 令同一循环内两个请求依次等待",
+            "异步 sleep 允许两个等待重叠并标明近似完成时间"
+          ]
+        },
+        {
+          "id": "m04-03",
+          "title": "并发上限与背压",
+          "question": "需要抓取 2 万条外部记录，对方只允许 20 个并发请求。怎么控制压力？",
+          "teach": "用有界队列和固定数量协程 worker，或对有限批次用信号量。信号量限制同时在途数，大量预建任务仍会占内存。若对方还有每秒限额，应另设速率控制。",
+          "points": [
+            "区分在途上限与每秒速率",
+            "限制待处理任务积压",
+            "超时和失败后释放名额"
+          ],
+          "followup": "并发上限为 20、平均耗时 0.5 秒，稳定时理论吞吐约多少？",
+          "transfer": "设计三个指标，判断积压来自生产过快、下游变慢还是 worker 不足。",
+          "sources": [
+            "road",
+            "api"
+          ],
+          "followup_points": [
+            "稳定且满载时约 20/0.5=40 次每秒",
+            "还受限流、额外耗时和其他资源约束"
+          ],
+          "transfer_points": [
+            "记录入队率和积压或排队时长",
+            "与 worker 忙碌率和下游耗时对照判断瓶颈"
+          ]
+        },
+        {
+          "id": "m04-04",
+          "title": "超时与取消",
+          "question": "一个请求需要并行查询两家服务。若其中一家超时，怎样保证客户端准时收到合理结果？",
+          "teach": "设总体截止时间，把剩余预算分配给下游。先决定允许部分成功还是必须全部成功。可用 asyncio.timeout 配合 TaskGroup 管理作用域；子任务在 finally 释放连接。取消本地等待不保证远端副作用终止。",
+          "points": [
+            "区分总预算和单次超时",
+            "明确部分成功策略",
+            "解释取消与资源清理"
+          ],
+          "followup": "线程池里已开始执行的同步函数会被任务取消自动杀掉吗？",
+          "transfer": "给总预算 800 ms 的查询安排一次可能的重试，并说明放弃重试的条件。",
+          "sources": [
+            "road",
+            "api"
+          ],
+          "followup_points": [
+            "取消等待通常不会终止已经开始的线程函数",
+            "用 SDK 超时、协作式停止或隔离来控制后续工作"
+          ],
+          "transfer_points": [
+            "各次请求与退避之和须在 800 ms 内并预留返回时间",
+            "剩余不足、不可重试错误或副作用不明时结束"
+          ]
+        },
+        {
+          "id": "m04-05",
+          "title": "并发正确性",
+          "question": "两个协程都先读取 remaining=1，再 await 写回 remaining-1，为何会接收两个订单？",
+          "teach": "协程共享状态时，读改写之间的挂起点允许其他协程插入。单进程可以用适当的异步锁保护临界区；多 worker 应在持久层执行带条件的原子更新，再检查受影响行数。",
+          "points": [
+            "给出具体交错顺序",
+            "说明锁的作用范围",
+            "数据库原子条件更新并检查结果"
+          ],
+          "followup": "删除 await 后，多进程写同一库存还安全吗？",
+          "transfer": "写出 UPDATE ... WHERE remaining>0 的扣减语句和失败分支。",
+          "sources": [
+            "sql",
+            "api",
+            "os"
+          ],
+          "followup_points": [
+            "多个进程的操作仍可交错且进程内锁不共享",
+            "需数据库约束或条件更新统筹并发"
+          ],
+          "transfer_points": [
+            "用 UPDATE ... SET remaining=remaining-1 WHERE id=? AND remaining>0",
+            "检查受影响行数，零行返回无库存或不存在"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m05",
+      "title": "计算机网络与 HTTP",
+      "summary": "从域名解析一路追到响应体，把协议机制和具体故障对应起来。",
+      "lessons": [
+        {
+          "id": "m05-01",
+          "title": "从 URL 到响应",
+          "question": "首次访问一个 HTTPS API，从域名到业务代码经历哪些关键步骤？假定使用 HTTP/1.1。",
+          "teach": "先看本地与递归 DNS 缓存，得到目标地址后建 TCP 连接，再做 TLS 握手与证书验证，然后才发送 HTTP 请求。代理或网关可转发到应用。复用连接时有些步骤被跳过。",
+          "points": [
+            "DNS、TCP、TLS、HTTP 顺序正确",
+            "说明证书身份校验",
+            "区分首次与复用连接"
+          ],
+          "followup": "如果 DNS 很快但首字节时间很长，你怎样细分耗时？",
+          "transfer": "对比首次访问和同连接第二次访问，画出减少的交互。",
+          "sources": [
+            "net",
+            "tcp"
+          ],
+          "followup_points": [
+            "先分解建连、TLS 和发送后的等待",
+            "通过网关、应用及下游计时和请求 ID 定位首字节延迟"
+          ],
+          "transfer_points": [
+            "首次画出 DNS、建连、TLS 和业务请求",
+            "复用同一连接时通常仅保留业务收发且仍需服务处理"
+          ]
+        },
+        {
+          "id": "m05-02",
+          "title": "握手与断连",
+          "question": "为什么建立 TCP 连接一般需要三次握手？服务端发现大量 CLOSE_WAIT 应先查哪里？",
+          "teach": "双方交换初始序列号，并确认对端收到自己的序列号。对端发 FIN 后，本端确认并进入 CLOSE_WAIT，等待本端应用关闭后再发送 FIN。检查连接归属、异常路径和关闭逻辑。",
+          "points": [
+            "说清 SYN、SYN+ACK、ACK",
+            "说明序列号确认",
+            "识别 CLOSE_WAIT 对应本地应用尚未关闭"
+          ],
+          "followup": "TIME_WAIT 通常在哪一端出现，为什么保留一段时间？",
+          "transfer": "服务端主动关闭连接时，标出 ACK 和 FIN 可能合并的位置。",
+          "sources": [
+            "tcp"
+          ],
+          "followup_points": [
+            "通常在主动关闭并发送最终 ACK 的一端",
+            "保留以便重发 ACK 并让旧报文失效"
+          ],
+          "transfer_points": [
+            "服务端先发 FIN，客户端确认并准备结束发送",
+            "客户端若已可关闭，其 ACK 和自己的 FIN 可以合并"
+          ]
+        },
+        {
+          "id": "m05-03",
+          "title": "字节流与消息边界",
+          "question": "客户端发两次 send，服务端一次 recv 读到了两条消息的一部分。怎样设计解析器？",
+          "teach": "TCP 提供有序字节流，应用写入与读取的边界可以不同。用长度前缀定义帧：先累积头部，校验长度上限，再等足负载。收到多帧时循环解析，留下不足一帧的尾部。",
+          "points": [
+            "字节流没有消息边界",
+            "处理不完整头、半包和多帧",
+            "长度校验与关闭时残帧处理"
+          ],
+          "followup": "按换行符分隔时，正文中也有换行怎么处理？",
+          "transfer": "手推前缀为 3 的 abc 帧分三次抵达的缓冲区状态。",
+          "sources": [
+            "net",
+            "tcp"
+          ],
+          "followup_points": [
+            "对分隔符转义并定义还原规则或改用长度前缀",
+            "处理分隔符跨多次读取的情况"
+          ],
+          "transfer_points": [
+            "写出三次读取后头部与负载累计字节数",
+            "未满三字节不交付，满后交付 abc 并保留多余数据"
+          ]
+        },
+        {
+          "id": "m05-04",
+          "title": "HTTP 语义与缓存",
+          "question": "用户刷新课程列表，服务端如何节省传输并确认客户端已有的副本有效？",
+          "teach": "响应附带 ETag，客户端下次携带 If-None-Match。资源匹配时 GET 可返回 304，不发送完整表示。Cache-Control 控制新鲜期和共享缓存策略，私有资源还要考虑身份及缓存键。",
+          "points": [
+            "说明 ETag 与条件请求",
+            "正确区分 200 和 304",
+            "考虑用户隔离与缓存期限"
+          ],
+          "followup": "内容编码或表示形式变化时，验证器和缓存键要注意什么？",
+          "transfer": "设计一个可缓存的公开目录和一个个人进度接口，分别说明缓存策略。",
+          "sources": [
+            "net",
+            "api"
+          ],
+          "followup_points": [
+            "不同表示应有相应验证器，强 ETag 要对应同一表示字节",
+            "通过 Vary 等让缓存区分协商维度"
+          ],
+          "transfer_points": [
+            "公开目录可设置共享新鲜期及验证器",
+            "个人进度使用私有或不存储策略并考虑账户切换"
+          ]
+        },
+        {
+          "id": "m05-05",
+          "title": "流式响应",
+          "question": "Agent 的长回复需要逐步显示。何时选 SSE，何时需要 WebSocket？",
+          "teach": "SSE 通过 HTTP 响应将事件从服务端推向客户端，适合增量输出；双向低延迟消息可考虑 WebSocket。明确事件编号、重连恢复、连接释放，并验证代理是否缓冲输出。",
+          "points": [
+            "按数据流向选择协议",
+            "解释断线续传与重复事件",
+            "说明代理缓冲或慢消费者问题"
+          ],
+          "followup": "只收到了半段输出就断开，怎样识别本轮未完成？",
+          "transfer": "给一次推理画出 token、完成、错误三类事件，并定义客户端如何恢复。",
+          "sources": [
+            "net",
+            "api"
+          ],
+          "followup_points": [
+            "协议内使用明确终止事件或可查询的服务端终态",
+            "断线而无终态时保留最后事件 ID 并尝试恢复"
+          ],
+          "transfer_points": [
+            "定义可排序或唯一的 token 事件 ID 与明确的完成、错误事件",
+            "重连使用游标续传并按 ID 去重"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m06",
+      "title": "FastAPI 与接口工程",
+      "summary": "设计可验证、可分页、可鉴权并能承受重复调用的 API。",
+      "lessons": [
+        {
+          "id": "m06-01",
+          "title": "请求生命周期",
+          "question": "POST /tasks 需要校验参数、识别用户并写入任务。请求如何经过 ASGI、路由和依赖进入处理函数？",
+          "teach": "ASGI 服务器接收请求并与应用交换事件。中间件包住下游执行；框架按路由解析参数、求解依赖并校验输入，处理函数组织业务调用，最后序列化响应。先区分框架负责的部分和你的事务边界。",
+          "points": [
+            "说明服务器与应用职责",
+            "说清校验、依赖与业务处理",
+            "限定事务开始和结束位置"
+          ],
+          "followup": "在处理函数中手工解析所有 JSON 会丢掉哪些能力？",
+          "transfer": "写出请求模型和响应模型各包含的字段，解释哪些字段只由服务端生成。",
+          "sources": [
+            "api"
+          ],
+          "followup_points": [
+            "失去自动类型校验、字段约束或清晰错误位置",
+            "接口文档与实际输入可能分离"
+          ],
+          "transfer_points": [
+            "请求只允许客户可提交字段",
+            "响应由服务端填充 ID、状态或时间，并隐藏内部敏感字段"
+          ]
+        },
+        {
+          "id": "m06-02",
+          "title": "身份与权限",
+          "question": "用户登录后请求 /tasks/103，为什么服务层还需要校验任务所属用户？",
+          "teach": "认证确认调用者身份，授权确认其能对该资源执行操作。用可信身份限定查询的 owner_id，不能相信请求体里的 owner_id。JWT 需验证签名、签发者、接收方和有效期，日志避开令牌。",
+          "points": [
+            "区分认证与对象级授权",
+            "身份来自可信验证",
+            "查询及测试覆盖跨用户访问"
+          ],
+          "followup": "管理员需要访问跨用户数据时，如何显式表达权限差异？",
+          "transfer": "列出匿名、本人、他人三类调用的测试断言，并解释 403/404 的约定。",
+          "sources": [
+            "api",
+            "net"
+          ],
+          "followup_points": [
+            "以角色或权限策略显式授予跨用户访问能力",
+            "审计管理员访问并测试普通身份无法获得同权限"
+          ],
+          "transfer_points": [
+            "匿名返回认证失败，本人成功",
+            "其他用户按约定返回 403 或用于隐藏存在性的 404，并验证未泄露资源"
+          ]
+        },
+        {
+          "id": "m06-03",
+          "title": "游标分页",
+          "question": "任务列表按创建时间倒序，新任务不断插入。为什么 OFFSET 翻页会跳过或重复记录？",
+          "teach": "偏移量依赖当前位置，插删会挪动后续记录。用 (created_at,id) 构成稳定唯一顺序，游标记录上一页最后一项，按相同排序和严格边界继续查询。写清是否承诺快照一致性。",
+          "points": [
+            "给出插入导致重复的例子",
+            "组合游标和对应联合索引",
+            "说明排序字段变化和快照语义"
+          ],
+          "followup": "同一秒内有十条任务时，只记时间戳会怎样？",
+          "transfer": "写出倒序取下一页的 WHERE 和 ORDER BY，手推两条同时间记录。",
+          "sources": [
+            "api",
+            "sql"
+          ],
+          "followup_points": [
+            "只记时间无法区分同时间戳的多条记录",
+            "严格条件会漏行，含等号又可能重复"
+          ],
+          "transfer_points": [
+            "WHERE created_at < :t OR (created_at=:t AND id<:id) 并按两列倒序",
+            "用同时间不同 ID 验证边界只取游标之后"
+          ]
+        },
+        {
+          "id": "m06-04",
+          "title": "接口幂等",
+          "question": "创建任务成功但返回包丢失，客户端重试。如果服务端再插入一条，怎么修？",
+          "teach": "由客户端为同一业务意图复用幂等键。服务端按用户与键建唯一约束，事务中记录请求摘要、任务和结果。并发重复遇到约束后查询原结果；同一键配不同请求应报告冲突。",
+          "points": [
+            "幂等键标识同一意图",
+            "数据库唯一约束与事务",
+            "重复、并发及参数冲突分别处理"
+          ],
+          "followup": "进程只在本地字典缓存幂等键，多 worker 时会出什么问题？",
+          "transfer": "给重复创建、超时后重试、不同参数复用键各写一个预期结果。",
+          "sources": [
+            "api",
+            "sql"
+          ],
+          "followup_points": [
+            "本地字典在进程间独立且重启会丢",
+            "相同请求落在不同 worker 会重复创建"
+          ],
+          "transfer_points": [
+            "同一请求重复与超时重试返回同一任务且只落一条",
+            "同键不同参数返回冲突且不改变原记录"
+          ]
+        },
+        {
+          "id": "m06-05",
+          "title": "接口测试",
+          "question": "如何验证一个创建任务接口能正确处理无效输入、数据库失败与重复请求？",
+          "teach": "用依赖替换隔离外部服务，在测试库保留真实约束与事务。分别断言状态码、响应字段、数据库行数及副作用次数。每个用例使用独立状态，结束后恢复替换。",
+          "points": [
+            "区分单元和集成测试边界",
+            "覆盖失败分支与持久化结果",
+            "清理覆盖依赖与测试数据"
+          ],
+          "followup": "全部 mock 数据库会漏掉哪一类缺陷？",
+          "transfer": "画出一条最小端到端测试链路，从提交开始到重启后查到同一任务为止。",
+          "sources": [
+            "api",
+            "road"
+          ],
+          "followup_points": [
+            "SQL 方言、唯一约束或外键行为可能与 mock 不同",
+            "事务和并发锁等待也需要真实存储验证"
+          ],
+          "transfer_points": [
+            "提交任务并记录 ID，等待或驱动结果持久化",
+            "重启使用同一数据库，再查同 ID 并核对状态和数量"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m07",
+      "title": "SQL 与关系建模",
+      "summary": "能自己写查询和约束，覆盖空集合、重复记录和分页中的相同值。",
+      "lessons": [
+        {
+          "id": "m07-01",
+          "title": "表关系与约束",
+          "question": "要保存用户、题目、作答和复习计划。一道题可多次作答，应该怎样划分主键和外键？",
+          "teach": "每次作答都是独立事实，用 attempt_id 标识，关联用户和题目。当前复习状态可按 (user_id,lesson_id) 唯一定位。约束体现允许的基数；删除课程时需明确历史记录的处置。",
+          "points": [
+            "作答历史与当前状态分开",
+            "主外键能表达归属",
+            "说明唯一性和历史保留策略"
+          ],
+          "followup": "把分数直接存在题目表会丢失哪些信息？",
+          "transfer": "写出查某用户在一道题上最近三次得分需要的字段、排序及索引。",
+          "sources": [
+            "sql"
+          ],
+          "followup_points": [
+            "无法区分不同用户的分数",
+            "一次覆盖前一次，也不能还原各次作答时间"
+          ],
+          "transfer_points": [
+            "过滤 user_id 与 lesson_id 并按时间、唯一 ID 倒序 LIMIT 3",
+            "候选复合索引包含过滤列、排序列"
+          ]
+        },
+        {
+          "id": "m07-02",
+          "title": "连接与空值",
+          "question": "要列出所有题目及每题作答次数，无人作答的也显示 0。LEFT JOIN 后使用 COUNT(*) 会怎样？",
+          "teach": "以题目表为左表连接作答表，按题目标识分组。没有匹配时右侧字段为 NULL，但外连接仍保留一行。用 COUNT(a.id) 统计实际存在的作答。限定用户时把右表条件放在 ON 子句中。",
+          "points": [
+            "LEFT JOIN 保留未匹配题",
+            "COUNT 非空右表主键",
+            "解释 WHERE 过滤右表带来的影响"
+          ],
+          "followup": "同一查询再关联多条标签后为什么会重复计数？",
+          "transfer": "写出按一个用户统计的完整查询，用一条有作答、一条无作答的题验证。",
+          "sources": [
+            "sql"
+          ],
+          "followup_points": [
+            "一题多标签与多作答产生乘积行",
+            "先独立聚合或 COUNT(DISTINCT attempt_id) 再连接"
+          ],
+          "transfer_points": [
+            "在 ON 中限定指定用户，按题分组统计非空作答 ID",
+            "样例两题应分别为实际次数和 0"
+          ]
+        },
+        {
+          "id": "m07-03",
+          "title": "聚合与窗口函数",
+          "question": "每位用户只取最近一次作答，MAX(score) 和 MAX(created_at) 放一起能保证来自同一行吗？",
+          "teach": "各个聚合独立计算。按用户分区，用 ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created_at DESC,id DESC) 编号，再在外层过滤第一行。同一时间戳用唯一字段打破平局。",
+          "points": [
+            "解释独立聚合的反例",
+            "分区、排序和过滤正确",
+            "并列规则明确"
+          ],
+          "followup": "如果要求保留同一最高分的所有并列作答，要换成什么排名语义？",
+          "transfer": "写一个包含三行数据的反例，再写出每个用户最近两次作答的 SQL。",
+          "sources": [
+            "sql"
+          ],
+          "followup_points": [
+            "使用 RANK 或 DENSE_RANK 按分数倒序再取第一名",
+            "排名表达式不能加入消除并列的唯一 ID"
+          ],
+          "transfer_points": [
+            "例子包含较早高分与较晚低分以拆开两个最大值",
+            "ROW_NUMBER 按时间和 ID 倒序取 rn<=2"
+          ]
+        },
+        {
+          "id": "m07-04",
+          "title": "事务与约束",
+          "question": "写入作答记录成功后更新计划失败，用户重试会留下两条记录。怎样界定事务？",
+          "teach": "将属于同一提交的历史写入与计划更新放入一个事务，任何失败都回滚。对一次提交的业务标识设唯一约束，同一标识重试时返回既有结果。慢速模型调用应移到短事务之外，单独存处理状态。",
+          "points": [
+            "说明两项写入共同成功或回滚",
+            "重试由持久业务标识去重",
+            "事务内避免长期网络等待"
+          ],
+          "followup": "模型反馈稍晚到达，该怎么关联之前的那次作答？",
+          "transfer": "写失败注入用例，在第二步抛异常并检查两张表及重试结果。",
+          "sources": [
+            "sql",
+            "api"
+          ],
+          "followup_points": [
+            "用不可变 attempt_id 关联异步反馈",
+            "校验状态或版本避免同次重复反馈污染其他记录"
+          ],
+          "transfer_points": [
+            "第二步写入时抛错后用独立连接检查两张表",
+            "重试同一提交标识后恰有一条历史且计划只更新一次"
+          ]
+        },
+        {
+          "id": "m07-05",
+          "title": "SQL 性能诊断",
+          "question": "列表展示一页 30 道题却发出 31 条查询。如何确认与修复？",
+          "teach": "按一次请求汇总 SQL 次数、总耗时与返回行数。若先查一页题目，再逐题取关联属性，就是 N+1。按基数选连接或按 ID 批量加载；检查多值连接的重复行与分页语义。",
+          "points": [
+            "用日志或 trace 定位重复查询",
+            "给出批量方案",
+            "检查修复后的语义和执行次数"
+          ],
+          "followup": "直接把一对多关系全部 JOIN 后 LIMIT 30，分页单位是什么？",
+          "transfer": "为每题附带最近一次学习记录，写出有界查询次数的实现思路。",
+          "sources": [
+            "bindex",
+            "sql",
+            "design"
+          ],
+          "followup_points": [
+            "LIMIT 限制连接展开后的行数",
+            "同一主实体占多行会使一页题数不足且结果不完整"
+          ],
+          "transfer_points": [
+            "先按题分页再使用这页 ID 批量查询最近记录或窗口排名",
+            "用查询计数与并列时间样例验证"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m08",
+      "title": "MySQL 索引与并发事务",
+      "summary": "以 InnoDB 为例，把执行计划、快照和锁联系到具体语句。",
+      "lessons": [
+        {
+          "id": "m08-01",
+          "title": "B+ 树与回表",
+          "question": "InnoDB 用二级索引按 email 查用户，SELECT id 与 SELECT * 的访问路径有何不同？",
+          "teach": "聚簇索引叶子存放整行。二级索引叶子通常携带主键；若查询列已被该索引覆盖，可以从索引完成读取，否则常需用主键回到聚簇索引取其余列。实际路径应看执行计划。",
+          "points": [
+            "解释聚簇与二级索引叶子",
+            "说明覆盖索引与回表",
+            "认识索引占空间并增加写入维护"
+          ],
+          "followup": "为什么把很多长字符串都放进索引可能得不偿失？",
+          "transfer": "为 WHERE tenant_id=? ORDER BY created_at DESC LIMIT 20 设计候选索引并说明如何验证。",
+          "sources": [
+            "bindex",
+            "sql"
+          ],
+          "followup_points": [
+            "索引页可容纳条目数减少并提高占用或访问成本",
+            "写入、缓存和维护也需要额外代价"
+          ],
+          "transfer_points": [
+            "候选用 (tenant_id,created_at) 支撑过滤和排序",
+            "用实际数据查看访问类型、扫描量及排序"
+          ]
+        },
+        {
+          "id": "m08-02",
+          "title": "联合索引与 EXPLAIN",
+          "question": "查询某用户近七天的失败任务，按时间倒序显示 20 条，索引 (user_id,status,created_at) 能帮上什么？",
+          "teach": "相等条件确定键前缀，时间范围在这一段索引内查找。检查选用的 key、估计扫描行数与额外排序，再用受控的实际执行或慢查询数据验证。不同分布会影响优化器的选择。",
+          "points": [
+            "解释等值前缀与范围",
+            "关注扫描量和排序",
+            "对照真实数据而非仅看是否出现索引"
+          ],
+          "followup": "只过滤 status 时，这个索引通常会失去什么优势？",
+          "transfer": "比较有无 status 条件两种查询，写下各自推荐的候选索引及写入代价。",
+          "sources": [
+            "bindex",
+            "sql",
+            "design"
+          ],
+          "followup_points": [
+            "只有中间列条件通常无法定位特定前缀的连续小范围",
+            "需用执行计划判断索引扫描或其他策略"
+          ],
+          "transfer_points": [
+            "含状态试 (user_id,status,created_at)，不含状态试 (user_id,created_at)",
+            "补充索引会增加写入与空间成本"
+          ]
+        },
+        {
+          "id": "m08-03",
+          "title": "隔离级别与 MVCC",
+          "question": "InnoDB 普通一致性读中，同一事务两次 SELECT 之间另一个事务提交更新。为何 RC 和 RR 可能看见不同结果？",
+          "teach": "MVCC 借助版本信息和 undo 历史重建可见行。RC 通常每次一致性读建立新视图，RR 通常复用第一次一致性读建立的视图。锁定读和写操作使用不同读取规则，须说明读的类型。",
+          "points": [
+            "明确 InnoDB 和普通一致性读",
+            "区分语句快照和事务快照",
+            "区分一致性读与锁定读"
+          ],
+          "followup": "为什么长事务会令旧版本清理变慢？",
+          "transfer": "写出两个会话的操作序列，预测 RC 与 RR 第二次 SELECT 的结果。",
+          "sources": [
+            "mvcc",
+            "sql"
+          ],
+          "followup_points": [
+            "存活的早期读视图可能仍需旧行版本",
+            "清理线程不能回收这些版本而导致 undo 积累"
+          ],
+          "transfer_points": [
+            "先在会话 A 做一致性读，再让 B 更新并提交，A 再读",
+            "同条件下 RC 读新值而 RR 仍见原快照"
+          ]
+        },
+        {
+          "id": "m08-04",
+          "title": "条件更新与行锁",
+          "question": "库存是 1，两个事务同时下单。先 SELECT 再 UPDATE 为什么可能超卖？",
+          "teach": "普通读和写之间可能有其他事务提交。用 UPDATE stock SET n=n-1 WHERE id=? AND n>0，把条件和扣减交给同一条写语句，再检查影响行数。订单插入与扣减同事务，并给重复订单设置唯一标识。",
+          "points": [
+            "展示双读相同库存的交错",
+            "条件更新并检查影响行数",
+            "订单和库存统一提交并处理重试"
+          ],
+          "followup": "什么时候需要 SELECT ... FOR UPDATE，事务应多长？",
+          "transfer": "设计并发用例，两次请求同时争最后一份库存并核对最终行数。",
+          "sources": [
+            "mvcc",
+            "sql",
+            "api"
+          ],
+          "followup_points": [
+            "先读再做依赖该值的更新且需要排斥其他写入时可锁定读",
+            "保持事务短并避免在持锁期间做远端调用"
+          ],
+          "transfer_points": [
+            "预置库存 1 后同步释放两个请求并等待提交",
+            "断言只一个订单成功、库存恰好为 0"
+          ]
+        },
+        {
+          "id": "m08-05",
+          "title": "死锁与安全重试",
+          "question": "两批任务以相反顺序更新 A、B 两条记录，出现数据库死锁。如何处理正在失败的请求并减少重现？",
+          "teach": "数据库可检测等待环并回滚其中一个事务。应用需从事务边界开始有限次重试；按一致顺序锁定记录、减少扫描范围和缩短事务，可降低死锁概率。外部副作用需可重放。",
+          "points": [
+            "查锁依赖与具体 SQL",
+            "以完整事务为重试单位",
+            "固定顺序、限制重试、处理外部副作用"
+          ],
+          "followup": "为什么只在失败的 UPDATE 外套 while True 不可靠？",
+          "transfer": "设计一次转账重试测试，使账户总额守恒且通知不会重复发出。",
+          "sources": [
+            "sql",
+            "os"
+          ],
+          "followup_points": [
+            "事务可能已整体回滚，单语句重试缺失前置业务步骤",
+            "无限重试会放大冲突并可能重复副作用"
+          ],
+          "transfer_points": [
+            "制造锁竞争并仅重放完整且有界的转账事务",
+            "断言余额和守恒、转账唯一、通知按业务键去重"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m09",
+      "title": "Redis 与缓存",
+      "summary": "用可重建的数据练缓存设计，并明确可接受的陈旧窗口。",
+      "lessons": [
+        {
+          "id": "m09-01",
+          "title": "数据结构选择",
+          "question": "排行榜要更新分数并查询前十；每天是否打卡则只关心一个布尔值。各用什么结构？",
+          "teach": "有序集合用成员标识用户，以分数排序，适合增量更新和按排名取范围。稠密连续 ID 的布尔标记适合 bitmap。需要先约定并列排名、ID 稀疏度、时间分桶和过期策略。",
+          "points": [
+            "匹配有序集合与排名查询",
+            "说明位图的适用前提",
+            "考虑并列和内存上界"
+          ],
+          "followup": "稀疏的巨大用户 ID 直接做 bitmap 偏移会怎样？",
+          "transfer": "为每门课程每周排行榜设计键、写操作和清理时机。",
+          "sources": [
+            "redis"
+          ],
+          "followup_points": [
+            "偏移由最大 ID 决定，大 ID 可迫使分配很大的位图",
+            "采用稠密映射、分桶或换集合结构"
+          ],
+          "transfer_points": [
+            "键含课程 ID 与周标识，ZADD 或 ZINCRBY 更新成员",
+            "查询对应周排名并按保留周期设置过期"
+          ]
+        },
+        {
+          "id": "m09-02",
+          "title": "缓存一致性",
+          "question": "更新数据库后删缓存失败，用户仍看到旧简介。Cache Aside 中怎样理解这个窗口？",
+          "teach": "典型读路径先查缓存，未命中时读库并回填。写路径先提交数据库，再删缓存。删除失败可记录可重试的失效事件并设 TTL 兜底；并发旧读仍可能回填旧值，严格一致需要不同读写约束。",
+          "points": [
+            "描述读写顺序",
+            "指出至少一个失败或并发窗口",
+            "给出可验证的陈旧时间策略"
+          ],
+          "followup": "为什么只把“先删缓存再写库”换个顺序还不够？",
+          "transfer": "画出慢读和更新交错导致旧值回填的时间线，再说明版本校验如何缓解。",
+          "sources": [
+            "cache",
+            "redis"
+          ],
+          "followup_points": [
+            "提交后删除失败仍可读旧值",
+            "慢读旧值也可能在删除完成后重新回填"
+          ],
+          "transfer_points": [
+            "读者取旧值后写者提交并删缓存，随后读者回填",
+            "使填充与版本比较原子化或使用版本化键拒绝过时结果"
+          ]
+        },
+        {
+          "id": "m09-03",
+          "title": "穿透、击穿与雪崩",
+          "question": "无效 ID 持续查库、一个超热门键过期、成批键同时过期，三种情况如何分别处置？",
+          "teach": "先看未命中请求指向不存在的数据、单个热点还是许多键。不存在的数据可短时缓存空值；热点可合并同键重建、短暂使用旧值；批量过期用 TTL 抖动、预热及限流。还要保护数据库连接池。",
+          "points": [
+            "准确区分三种访问分布",
+            "为各自给出合适措施",
+            "说明空值缓存的失效时机或限流代价"
+          ],
+          "followup": "新增了一个刚被缓存为空的资源，用户会看到什么？",
+          "transfer": "设计命中率以外的两项指标，区分一次热点失效和整个缓存层故障。",
+          "sources": [
+            "cache"
+          ],
+          "followup_points": [
+            "空值仍在缓存期内会暂时返回不存在",
+            "创建成功时主动失效或控制较短 TTL"
+          ],
+          "transfer_points": [
+            "看热点键的未命中集中度",
+            "与缓存连接错误、全局超时及回源分布对照"
+          ]
+        },
+        {
+          "id": "m09-04",
+          "title": "过期、淘汰与持久化",
+          "question": "所有 key 都有 TTL，Redis 是否仍可能内存不足？RDB 和 AOF 各有什么恢复代价？",
+          "teach": "过期时间描述数据有效期，内存压力的淘汰策略与其独立。大量仍有效的键、超大值和内存开销都可能触及上限。快照按时间点恢复，AOF 记录写操作并受刷盘策略影响；恢复速度和数据损失窗口须实测。",
+          "points": [
+            "区分到期删除与 maxmemory 淘汰",
+            "比较快照与日志的恢复窗口",
+            "缓存应能从权威来源重建"
+          ],
+          "followup": "如果队列和可淘汰缓存共用一套实例，可能影响什么？",
+          "transfer": "对可重建题库缓存与只能写入一次的业务记录，分别选择持久化位置。",
+          "sources": [
+            "redis",
+            "cache"
+          ],
+          "followup_points": [
+            "共用容量及淘汰策略可能影响队列数据或拒绝入队",
+            "缓存突增也会拖慢消费与确认"
+          ],
+          "transfer_points": [
+            "可重建题库数据由缓存加 TTL 并保留源",
+            "业务事实放入有事务、备份和恢复验证的持久数据库"
+          ]
+        },
+        {
+          "id": "m09-05",
+          "title": "锁的所有者与过期",
+          "question": "缓存重建使用 SET key token NX PX 5000，重建耗时超过五秒，直接 DEL 有何风险？",
+          "teach": "第一把锁过期后第二个执行者可获得同名锁。早到的执行者结束时若无条件 DEL 会删除别人的锁。用唯一 token，并以原子比较后删除释放。过期也会造成重叠执行，关键写入还需要版本校验或持久层约束。",
+          "points": [
+            "说明锁过期后的交错",
+            "原子验证所有者再释放",
+            "承认租约过期不能单独保证外部写安全"
+          ],
+          "followup": "扩大 TTL 能否消除进程暂停带来的重叠执行？",
+          "transfer": "为缓存刷新设计允许重复计算但防止旧版本覆盖新值的方案。",
+          "sources": [
+            "redis",
+            "cache"
+          ],
+          "followup_points": [
+            "长停顿或网络延迟仍可超过任意固定租期",
+            "可延迟恢复但不能证明独占永远有效"
+          ],
+          "transfer_points": [
+            "结果写入携带单调版本并由存储原子比较",
+            "迟来的旧刷新可被忽略，重复计算只消耗资源"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m10",
+      "title": "消息队列与后台任务",
+      "summary": "沿生产、投递、消费、确认逐步分析消息在哪一步可能丢失或重复。",
+      "lessons": [
+        {
+          "id": "m10-01",
+          "title": "后台任务的边界",
+          "question": "API 要启动耗时两分钟的文件分析，直接等待、进程内后台任务与独立 worker 如何选择？",
+          "teach": "先问用户是否必须同步拿到结果以及任务能否丢失。长任务可持久化任务 ID 后尽快返回 202，令 worker 执行并记录状态。进程内任务随进程退出可能丢失，队列仍需正确配置确认和持久化。",
+          "points": [
+            "区分响应完成与任务完成",
+            "说明持久化及状态查询",
+            "交代异常恢复"
+          ],
+          "followup": "如果队列不可用，HTTP 接口什么时候仍能安全返回已受理？",
+          "transfer": "写出提交、查询、失败重试的最小接口与各自响应。",
+          "sources": [
+            "agent",
+            "api",
+            "mq"
+          ],
+          "followup_points": [
+            "本地已持久保存可恢复的任务与待投递事件",
+            "有补发机制并让“受理”响应清楚表示尚未执行"
+          ],
+          "transfer_points": [
+            "提交返回任务 ID 和 202，查询区分处理中与成功或失败",
+            "重试端点只接受允许重试的状态且防重复"
+          ]
+        },
+        {
+          "id": "m10-02",
+          "title": "确认与重复消费",
+          "question": "worker 写完结果后崩溃，未发送 ACK。消息重新投递，业务会怎样？",
+          "teach": "业务落库后确认可避免“先确认、后崩溃”造成丢处理，却留下重复消费窗口。用业务 ID 约束重复写入，在同一事务保存结果和处理标记；外部有副作用的 API 也需要幂等键或对账。",
+          "points": [
+            "分别说明提前和延后 ACK 的失败窗口",
+            "幂等落库",
+            "外部副作用单独处理"
+          ],
+          "followup": "只在 Redis 里先写 processed=true，再调用外部服务有什么问题？",
+          "transfer": "画出收消息、插结果、确认的三个崩溃点并给出恢复结果。",
+          "sources": [
+            "mq",
+            "kafka",
+            "agent"
+          ],
+          "followup_points": [
+            "先写成功标记后调用失败会造成永久跳过",
+            "需区分处理中与完成并使用下游幂等键或对账"
+          ],
+          "transfer_points": [
+            "收后写前崩溃会重投，写后确认前崩溃会重复且须去重",
+            "确认后结果已持久化则无需再次处理"
+          ]
+        },
+        {
+          "id": "m10-03",
+          "title": "重试与死信",
+          "question": "模型供应商返回 429，另一次返回参数无效。为什么不该对两者做相同重试？",
+          "teach": "限流或临时不可用可按截止时间、Retry-After 和带抖动退避重试。参数无效应记录原因并快速失败。设次数和时长预算，耗尽后进入失败状态或死信队列，人工修复后按业务 ID 重放。",
+          "points": [
+            "分类临时与永久失败",
+            "限次、退避及抖动",
+            "可追踪失败且重放幂等"
+          ],
+          "followup": "请求超时但远端可能已成功，应如何决定是否重试？",
+          "transfer": "为任务状态图补上“等待重试”和“终态失败”，并说明用户能看到什么。",
+          "sources": [
+            "agent",
+            "mq"
+          ],
+          "followup_points": [
+            "超时代表结果未知，要查下游状态或使用稳定幂等键",
+            "不支持查证时转入对账并避免盲重试"
+          ],
+          "transfer_points": [
+            "状态图应有失败分类、次数与下一次重试时间",
+            "返回明确终态失败原因并区分等待与正在执行"
+          ]
+        },
+        {
+          "id": "m10-04",
+          "title": "事务发件箱",
+          "question": "先写任务表再发消息，如果第一次成功、第二次失败，怎么避免任务永远挂起？",
+          "teach": "把业务记录与待投递事件写进同一个本地事务。独立投递器轮询发件箱，发送并得到 broker 确认后再标记已发。发送成功到标记之间崩溃会产生重复，消费者按事件 ID 去重。",
+          "points": [
+            "指出数据库与 broker 双写缺口",
+            "同事务写入业务和事件",
+            "投递重试与消费去重"
+          ],
+          "followup": "如何监控“所有 API 都返回成功，实际任务却一直没开始”的情况？",
+          "transfer": "给发件箱设计状态字段与索引，说明多个投递器如何避免无界重复投递。",
+          "sources": [
+            "mq",
+            "kafka",
+            "sql"
+          ],
+          "followup_points": [
+            "观察未投递事件最老年龄和积压",
+            "跟踪受理到开始的延迟与创建后长期未启动的记录"
+          ],
+          "transfer_points": [
+            "记录 event_id、状态、到期时间、尝试次数并为可领取记录建索引",
+            "使用条件领取或有期限租约加消费者去重"
+          ]
+        },
+        {
+          "id": "m10-05",
+          "title": "分区与有序性",
+          "question": "Kafka 上同一任务的 running、done 事件偶尔颠倒到达界面，能否靠增加分区解决？",
+          "teach": "分区内日志有序，不同分区之间没有全局顺序。以任务 ID 作为稳定分区键，并约束单任务的生产与消费并发。界面或数据库还可检查单调版本，忽略重复或过期更新。",
+          "points": [
+            "说明顺序的范围",
+            "稳定分区键与执行顺序",
+            "使用版本防止状态回退"
+          ],
+          "followup": "热任务都落在同一分区时，加消费者的收益受什么限制？",
+          "transfer": "设计按任务分区的消费流程，手推 done(v3) 后收到 running(v2) 时的处理结果。",
+          "sources": [
+            "kafka"
+          ],
+          "followup_points": [
+            "同消费组的一个分区同一时刻由一个消费者负责",
+            "需处理热点倾斜并评估拆分键对顺序的影响"
+          ],
+          "transfer_points": [
+            "按任务键分区并保存已应用版本",
+            "v3 后到的 v2 被忽略且不将 done 改回 running"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m11",
+      "title": "服务交付与可观测性",
+      "summary": "在压力、错误和发布变更下验证一个服务是否仍然可用。",
+      "lessons": [
+        {
+          "id": "m11-01",
+          "title": "连接池与容量预算",
+          "question": "每个 worker 有 20 个数据库连接，开 8 个 worker，数据库最多允许 100 个连接，问题何时出现？",
+          "teach": "池上限可能按进程乘算。满负载时仅这组服务理论上就可能请求 160 个连接，还要留给其他客户端和运维。按预算限制每池容量与溢出连接，观察获取等待、活跃连接和查询耗时。",
+          "points": [
+            "算出理论 160",
+            "给其他连接预留容量",
+            "区分等连接与执行 SQL 的时间"
+          ],
+          "followup": "平均持有连接 50 ms、每秒 200 次持有，平均在用连接大约多少？",
+          "transfer": "用并发压测对比两种池大小，写出既关注服务也保护数据库的验收指标。",
+          "sources": [
+            "api",
+            "design"
+          ],
+          "followup_points": [
+            "由平均到达率乘持有时间得 200×0.05=10",
+            "仅为稳定状态均值，还需给峰值和其他请求留余量"
+          ],
+          "transfer_points": [
+            "固定负载比较连接获取等待和完成延迟",
+            "同时监测活跃连接、数据库饱和和错误率"
+          ]
+        },
+        {
+          "id": "m11-02",
+          "title": "指标与追踪",
+          "question": "平均延迟几乎没变，但部分用户等待五秒。需要哪些数据定位？",
+          "teach": "用直方图或分位数区分长尾，按路由与状态聚合请求量、错误率和延迟。trace 串起队列等待、数据库和下游调用；日志用请求 ID 对齐。避免把用户 ID 放进高基数指标标签。",
+          "points": [
+            "说明平均值掩盖长尾",
+            "至少两类信号互证",
+            "定位具体慢阶段且控制标签基数"
+          ],
+          "followup": "只有失败请求才采样会给正常慢请求留下什么盲区？",
+          "transfer": "为一次流式问答分别定义首 token 时间、完整响应时间与错误率。",
+          "sources": [
+            "design",
+            "road"
+          ],
+          "followup_points": [
+            "成功但延迟高的请求可能完全未采到",
+            "结合延迟触发采样、基线随机采样与指标分布"
+          ],
+          "transfer_points": [
+            "首 token 计时从接收到首次有效输出，完整延迟到终态",
+            "定义错误与中断的分母及统计时间窗口"
+          ]
+        },
+        {
+          "id": "m11-03",
+          "title": "限流与过载保护",
+          "question": "某个租户短时间打满服务，其他租户开始超时。如何既允许小突发又限制长期速率？",
+          "teach": "令牌桶以固定速率补充令牌，用容量控制可吸收的突发，按租户或凭据分桶。还要限制全局在途工作，防止慢请求占满资源。拒绝时返回明确限流语义，并观察误拒与依赖饱和度。",
+          "points": [
+            "区分速率与桶容量",
+            "租户公平性与全局保护",
+            "说明拒绝、重试与观测"
+          ],
+          "followup": "四个 worker 各持一份独立令牌桶时，实际总配额如何变化？",
+          "transfer": "为便宜的状态查询与昂贵的推理请求设置不同配额单位，解释原因。",
+          "sources": [
+            "api",
+            "road"
+          ],
+          "followup_points": [
+            "四个独立桶的总补充速率及可用突发上限可达单桶四倍",
+            "需共享计数或分配分片配额"
+          ],
+          "transfer_points": [
+            "查询按每请求低权重、推理按 token 或工作量赋更高成本",
+            "另设全局并发限制保护共同依赖"
+          ]
+        },
+        {
+          "id": "m11-04",
+          "title": "健康检查与发布",
+          "question": "新实例进程已启动但还没完成初始化，旧实例正处理长请求。如何发布才少丢请求？",
+          "teach": "存活检查用于识别进程是否需要重启，就绪检查决定是否接收新流量。新实例先完成初始化再就绪，旧实例先停止接收新请求，再等待在途请求结束或达到退出期限。数据库迁移应考虑新旧版本共存。",
+          "points": [
+            "区分存活与就绪",
+            "排空在途请求",
+            "说明回滚及兼容迁移"
+          ],
+          "followup": "把共享数据库的小故障放进所有实例的存活检查可能发生什么？",
+          "transfer": "为新增字段设计“先加列、再迁移读写、最后收紧约束”的上线顺序。",
+          "sources": [
+            "api",
+            "road"
+          ],
+          "followup_points": [
+            "共享依赖抖动可能同时触发大量实例重启",
+            "重启风暴进一步放大依赖压力并拖慢恢复"
+          ],
+          "transfer_points": [
+            "先加兼容的可空列，再部署可兼容的读写并回填",
+            "确认旧版本退出和数据齐全后收紧约束"
+          ]
+        },
+        {
+          "id": "m11-05",
+          "title": "测试与故障演练",
+          "question": "给文件处理服务设计发布验收，怎样证明本次修改真的改善了超时？",
+          "teach": "固定输入分布、并发度、依赖行为与资源上限，采集变更前基线。分别测正常、慢依赖和失败重试，比较延迟分布、通过率、错误类型与资源开销。写清样本数和测量区间。",
+          "points": [
+            "控制实验条件",
+            "包含故障路径",
+            "结果给出数据、约束和回滚门槛"
+          ],
+          "followup": "一次本地单请求变快，能代表高并发吞吐提高吗？",
+          "transfer": "写一个可执行验收表，至少覆盖并发重复请求、依赖超时、进程重启。",
+          "sources": [
+            "design",
+            "road"
+          ],
+          "followup_points": [
+            "单次延迟未测并发饱和和排队",
+            "应测固定并发或到达率下的吞吐、错误和尾延迟"
+          ],
+          "transfer_points": [
+            "每一项写出故障触发与可验证的业务不变量",
+            "核对重复只处理一次、超时有终态及重启后可恢复"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m12",
+      "title": "系统设计与 Agent 项目面试",
+      "summary": "把学过的接口、持久化和可靠性串在一个服务里，再讲清 Agent 的增量价值。",
+      "lessons": [
+        {
+          "id": "m12-01",
+          "title": "异步分析服务设计",
+          "question": "设计一个上传文本并生成分析报告的 API。先问清需求，再用五分钟讲完最小架构。",
+          "teach": "从文件大小、峰值提交率、完成时限与丢失容忍度开始。API 接收元数据并给出任务 ID，大文件进对象存储，数据库保存状态，队列解耦 worker。按成功、崩溃、重复提交三条路径检查接口与状态。",
+          "points": [
+            "先界定负载和验收",
+            "画出写入、消费、查询链路",
+            "解释恢复路径与取舍"
+          ],
+          "followup": "必须在两秒内返回时，是返回报告还是已受理？如何与产品约定？",
+          "transfer": "改为一个不调用模型的日志分析服务，指出哪些后端设计依旧必须保留。",
+          "sources": [
+            "design",
+            "api",
+            "agent"
+          ],
+          "followup_points": [
+            "先明确两秒指标针对受理还是完成",
+            "若报告无法按时算完，返回任务 ID 并约定查询或回调及完成时限"
+          ],
+          "transfer_points": [
+            "仍需 API、持久化、异步执行与重试",
+            "保留权限、可观测和容量设计，再移除模型调用相关部件"
+          ]
+        },
+        {
+          "id": "m12-02",
+          "title": "RAG 检索与评测",
+          "question": "用户说回答跑题，你如何判断是检索漏了材料，还是模型没有用好材料？",
+          "teach": "拆成入库切分、索引、查询检索、上下文组装和生成。给少量查询标注可用证据，测 top-k 的证据命中，再给模型正确证据评估引用与事实一致性。按语料、索引和提示词版本保留实验结果。",
+          "points": [
+            "分离检索与生成",
+            "构造带证据的验证集",
+            "版本化并说明指标及失败样本"
+          ],
+          "followup": "增加 top-k 一定能提高最终回答准确率吗？",
+          "transfer": "同一组问题分别使用人工证据和检索证据，列出能定位瓶颈的四种结果组合。",
+          "sources": [
+            "agent",
+            "road"
+          ],
+          "followup_points": [
+            "更多候选可能引入无关证据并挤压上下文预算",
+            "同时比较检索命中、答案质量、延迟和费用"
+          ],
+          "transfer_points": [
+            "正确证据对而检索证据错提示检索瓶颈，两者均错查生成",
+            "两者都对记录通过，检索证据对而人工证据错需复核标注与上下文"
+          ]
+        },
+        {
+          "id": "m12-03",
+          "title": "工具执行与恢复",
+          "question": "Agent 因为网络断线重复请求同一个写工具，如何让它恢复而不会重复新建工单？",
+          "teach": "服务端验证工具名、参数与权限，将一次业务意图关联稳定键，保存调用与结果。重试时先查已有结果并使用下游幂等接口；若下游返回不明，进入待核对状态。模型只提议操作，由服务端执行验证。",
+          "points": [
+            "工具参数与权限由服务端校验",
+            "持久保存稳定 ID、结果和状态",
+            "超时不明要对账或人工确认"
+          ],
+          "followup": "工具结果已经落库但模型没看到，恢复时要重做哪一步？",
+          "transfer": "画出一次只读检索和一次写入工单的恢复流程，比较重复调用的代价。",
+          "sources": [
+            "api",
+            "agent",
+            "design"
+          ],
+          "followup_points": [
+            "从已保存工具结果恢复到模型后续步骤",
+            "不重新触发已完成的写入，验证结果关联同一意图"
+          ],
+          "transfer_points": [
+            "只读重放主要付出时间和费用且数据可能变化",
+            "写请求还会改变外部状态，要求幂等键、状态查询或对账"
+          ]
+        },
+        {
+          "id": "m12-04",
+          "title": "系统设计估算",
+          "question": "每天处理 86,400 个任务，单次平均占 worker 2 秒。只看日均需要几个持续工作的并发槽？如何处理峰值？",
+          "teach": "日均到达率是 1 个/秒；稳定状态且忽略开销时，平均在途约 2 个。运行在满利用率难以消化波动。按峰值及耗时分布留余量，核对数据库、外部配额和排队时限，再压测。",
+          "points": [
+            "正确换算每日到每秒",
+            "用到达率乘处理时长估算平均并发",
+            "引入峰值、波动及下游容量"
+          ],
+          "followup": "峰值持续十分钟且 worker 处理能力低于到达速率，积压如何估算？",
+          "transfer": "分别估算每秒 5 个任务与每秒 20 个任务下的并发需求，并提出过载策略。",
+          "sources": [
+            "design",
+            "road"
+          ],
+          "followup_points": [
+            "积压增量约为 max(0,到达率-服务率)×600 秒",
+            "结合已存在积压及峰后可用余量计算等待和清空时间"
+          ],
+          "transfer_points": [
+            "平均占用分别约 10 和 40 个并发槽",
+            "留余量并提出有界队列、配额、降级或拒绝触发条件"
+          ]
+        },
+        {
+          "id": "m12-05",
+          "title": "项目答辩与模拟面试",
+          "question": "用三分钟讲你的 Python 后端项目。面试官接着问：最难的一处可靠性问题是什么，怎样证明你解决了？",
+          "teach": "选自己实际做过的一条链路，先交代用户需求和你负责的范围，再用一条请求解释数据模型、接口与失败恢复。用可复现记录支持结论；还没实测的指标就说明需要怎样测。最后讨论成本或仍存在的边界。",
+          "points": [
+            "清楚区分个人工作和上下游",
+            "用机制解释一次具体故障",
+            "提供可核实证据和剩余边界"
+          ],
+          "followup": "如果改用普通 CRUD 而去掉 Agent，你的后端工作还有哪些技术含量？",
+          "transfer": "闭卷进行 20 分钟模拟：讲项目 3 分钟、画故障链路 5 分钟、写 SQL 或 Python 8 分钟、复盘 4 分钟，记录两处薄弱点。",
+          "sources": [
+            "design",
+            "agent",
+            "road"
+          ],
+          "followup_points": [
+            "用具体请求链说明 API、事务、索引、队列和恢复机制",
+            "至少用一项可复查的测试或观测说明个人贡献"
+          ],
+          "transfer_points": [
+            "完成四段限时任务并留下图、代码或讲述记录",
+            "写下两处具体薄弱点、各自证据和下次练习"
+          ]
+        }
+      ]
+    }
+  ]
+}

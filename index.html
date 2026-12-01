@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1d382f" />
+    <meta name="description" content="面向 Python 后端实习的个人学习工作台。" />
+    <title>栈间 · 后端学习工作台</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script defer src="/client.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">跳到主要内容</a>
+    <div class="shell">
+      <aside class="sidebar" id="sidebar" aria-label="学习导航">
+        <a class="brand" href="#home"
+          ><span class="brand-mark" aria-hidden="true"
+            ><i></i><i></i><i></i></span
+          ><span><strong>栈间</strong><small>Backend Studio</small></span></a
+        >
+        <div class="nav-label">个人空间</div>
+        <nav id="nav"></nav>
+        <div class="side-bottom">
+          <a class="nav-item" href="#settings" id="settings-link"></a>
+          <div class="profile">
+            <span class="avatar">PY</span
+            ><span><b>我的学习空间</b><small>本机单用户</small></span
+            ><i aria-hidden="true"></i>
+          </div>
+        </div>
+      </aside>
+      <div class="side-overlay" id="side-overlay" hidden></div>
+      <div class="workspace">
+        <header class="topbar">
+          <div class="bread">
+            <button
+              class="icon-btn mobile-menu"
+              id="mobile-menu"
+              aria-label="打开导航"
+              aria-controls="sidebar"
+              aria-expanded="false"
+            ></button
+            ><span class="bread-home" id="bread-home"></span
+            ><span class="bread-delim">/</span><b id="breadcrumb">学习工作台</b>
+          </div>
+          <span class="date-label" id="top-date"></span>
+        </header>
+        <main id="main" tabindex="-1">
+          <div class="empty">正在载入学习计划…</div>
+        </main>
+      </div>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
