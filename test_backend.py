@@ -1,6 +1,7 @@
 import os
 import tempfile
 import unittest
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
@@ -274,6 +275,168 @@ class BackendTests(unittest.TestCase):
             )
             self.assertEqual(res.status_code, 503)
             self.assertEqual(self.state()["attempts"], [])
+
+
+class PredictionPlanTests(unittest.TestCase):
+    key = "m05-01"
+
+    def setUp(self):
+        directory = self.enterContext(tempfile.TemporaryDirectory())
+        path = str(Path(directory) / "study.db")
+        self.enterContext(patch.dict(os.environ, STUDY_DB=path))
+        # An installation predating assistance tracking can have correct predictions.
+        with app.database() as db:
+            db.execute("""CREATE TABLE classroom_checks (
+                id INTEGER PRIMARY KEY, event_id TEXT UNIQUE NOT NULL, lesson_id TEXT NOT NULL,
+                choice INTEGER NOT NULL, correct INTEGER NOT NULL, created_at TEXT NOT NULL)""")
+            db.execute(
+                "INSERT INTO classroom_checks VALUES (1,?,?,?,1,?)",
+                (str(uuid4()), "m04-01", app.activities()["m04-01"]["correct"],
+                 "2026-11-30T15:00:00+08:00"),
+            )
+        self.clock = self.enterContext(patch.object(app, "now"))
+        self.day(1)
+        self.client = self.enterContext(TestClient(app.app))
+
+    def day(self, day, hour=12):
+        self.clock.return_value = datetime(2026, 12, day, hour, tzinfo=app.LOCAL_TZ)
+
+    def predict(self, key, right, **fields):
+        answer = app.activities()[key]["correct"]
+        self.client.post(
+            f"/api/learning/{key}/checkpoint",
+            json={"event_id": str(uuid4()), "choice": answer if right else 1 - answer}
+            | fields,
+        ).raise_for_status()
+
+    def grade(self, key, score):
+        self.client.post(
+            "/api/attempts",
+            json={
+                "request_id": str(uuid4()),
+                "lesson_id": key,
+                "answer": "测试回答",
+                "mode": "self",
+                "score": score,
+            },
+        ).raise_for_status()
+
+    def plan(self):
+        state = self.client.get("/api/state").json()
+        rows = {row["lesson_id"]: row for row in state["plan"]}
+        self.assertEqual(len(rows), len(state["plan"]))
+        self.assertEqual(set(rows), set(app.catalog()[1]))
+        return state, rows
+
+    def test_real_lesson_error_correction_retry_and_newer_grade(self):
+        _, baseline = self.plan()
+        self.assertGreater(baseline[self.key]["date"], "2026-12-03")
+        self.client.put(
+            f"/api/learning/{self.key}/step", json={"step": 1}
+        ).raise_for_status()
+        self.assertEqual(baseline, self.plan()[1])
+        event = str(uuid4())
+        for _ in range(2):
+            self.predict(self.key, False, event_id=event)
+        state, rows = self.plan()
+        row = rows[self.key]
+        self.assertEqual(
+            (row["basis"], row["date"], row["interaction"], row["minutes"]),
+            ("prediction", "2026-12-02", "remedial", 10),
+        )
+        self.assertIn("还没改对", row["reason"])
+        self.assertEqual((state["attempts"], state["progress"]), ([], {}))
+        self.predict(self.key, True)
+        _, rows = self.plan()
+        self.assertEqual(rows[self.key]["date"], "2026-12-03")
+        self.assertIn("后来改对", rows[self.key]["reason"])
+        self.day(2)
+        self.assertEqual(self.plan()[1][self.key]["date"], "2026-12-03")
+        self.grade(self.key, 3)
+        state, rows = self.plan()
+        self.assertNotIn("basis", rows[self.key])
+        self.assertEqual(rows[self.key]["date"], "2026-12-09")
+        self.assertEqual(rows[self.key]["interaction"], "transfer")
+        self.assertEqual(state["progress"][self.key]["stage"], "review")
+        self.day(3)
+        self.predict(self.key, False)
+        state, rows = self.plan()
+        self.assertEqual(rows[self.key]["date"], "2026-12-04")
+        self.assertEqual(state["progress"][self.key]["due_date"], "2026-12-09")
+
+    def test_assisted_independent_legacy_and_expired_checks(self):
+        self.predict(self.key, True, assisted=True)
+        self.predict("m05-02", True)
+        state, rows = self.plan()
+        self.assertEqual(rows[self.key]["date"], "2026-12-03")
+        self.assertIn("提示", rows[self.key]["reason"])
+        self.assertIn("《握手与断连》", rows[self.key]["reason"])
+        self.assertIn("TCP", rows[self.key]["reason"])
+        self.assertNotIn("basis", rows["m05-02"])
+        self.assertNotIn("basis", rows["m04-01"])
+        self.assertIsNone(
+            self.client.get("/api/learning/m04-01").json()["checkpoint"]["used_help"]
+        )
+        self.assertEqual(state["progress"], {})
+        self.day(3)
+        self.predict(self.key, True)
+        self.assertNotIn("basis", self.plan()[1][self.key])
+        self.predict("m05-03", False)
+        self.day(11)
+        _, rows = self.plan()
+        self.assertNotIn("basis", rows["m05-03"])
+        self.assertEqual(rows["m05-03"]["kind"], "new")
+
+    def test_uncertain_correct_prediction_gets_a_brief_explanation_check(self):
+        self.predict(self.key, True, confidence="unsure")
+        self.predict("m05-02", True, confidence="sure")
+        state, rows = self.plan()
+        self.assertEqual(rows[self.key]["date"], "2026-12-03")
+        self.assertEqual(rows[self.key]["minutes"], 10)
+        self.assertEqual(rows[self.key]["basis"], "prediction")
+        self.assertIn("不确定", rows[self.key]["reason"])
+        self.assertIn("理由", rows[self.key]["reason"])
+        self.assertNotIn("basis", rows["m05-02"])
+        self.assertEqual((state["attempts"], state["progress"]), ([], {}))
+
+    def test_automatic_practice_shares_budget_with_manual_dates_and_formal_reviews(
+        self,
+    ):
+        self.client.put(
+            "/api/settings",
+            json={"weekday_minutes": 10, "weekend_minutes": 10, "goal_date": None},
+        ).raise_for_status()
+        for key in ("m05-01", "m05-02", "m05-03", "m05-04", "m05-05"):
+            self.predict(key, False)
+        self.grade("m01-01", 0)
+        self.client.put(
+            f"/api/schedule/{self.key}", json={"date": "2026-12-03"}
+        ).raise_for_status()
+        _, rows = self.plan()
+        self.assertEqual(rows["m01-01"]["date"], "2026-12-02")
+        self.assertEqual(
+            (rows[self.key]["manual"], rows[self.key]["date"]), (True, "2026-12-03")
+        )
+        used = Counter()
+        for row in rows.values():
+            used[row["date"]] += row["minutes"]
+        self.assertLessEqual(max(used.values()), 10)
+        practice_days = [row["date"] for row in rows.values() if row.get("basis")]
+        self.assertTrue(practice_days)
+        self.assertEqual(len(set(practice_days)), len(practice_days))
+        self.assertLessEqual(max(practice_days), "2026-12-08")
+        self.assertTrue(
+            any(
+                row["kind"] == "new"
+                and not row["manual"]
+                and row["date"] <= "2026-12-08"
+                for row in rows.values()
+            )
+        )
+        self.client.put(
+            f"/api/schedule/{self.key}", json={"date": None}
+        ).raise_for_status()
+        self.assertEqual(self.plan()[1][self.key]["basis"], "prediction")
 
 
 if __name__ == "__main__":

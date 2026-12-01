@@ -2,6 +2,7 @@
 
 import math
 from collections import defaultdict
+from dataclasses import dataclass
 from datetime import date, timedelta
 
 SCORES = ("暂不掌握", "需要提示", "能解释", "能迁移")
@@ -43,7 +44,46 @@ def learning_progress(attempts):
     return progress
 
 
-def make_plan(lessons, progress, attempts, overrides, settings, today):
+@dataclass(frozen=True)
+class PredictionPractice:
+    due: date
+    expires: date
+    answered_correctly: bool
+    reason: str
+
+
+def prediction_practice(checks, attempts, today):
+    latest_grade = {}
+    # Newest first, including formal scores retained on the calendar after forgetting.
+    for attempt in attempts:
+        latest_grade.setdefault(attempt["lesson_id"], attempt["created_at"])
+    practice = {}
+    for key, check in checks.items():
+        stamp = check["created_at"]
+        observed = date.fromisoformat(stamp[:10])
+        expires = observed + 7 * DAY
+        if latest_grade.get(key, "") >= stamp or not observed <= today <= expires:
+            continue
+        if not check["correct"]:
+            reason = "的预测还没改对，隔天再沿着图找出从哪一步开始和预期不同。"
+        elif check.get("had_error"):
+            reason = "先猜错、后来改对了，隔两天再独立解释一次原因。"
+        elif check.get("used_help"):
+            reason = "借助讲解或提示选对了，隔两天再自己预测，并说出理由。"
+        elif check.get("confidence") == "unsure":
+            reason = "选对了，但当时标了不确定。隔两天再说一次理由，确认是哪条条件决定了结果。"
+        else:
+            continue
+        practice[key] = PredictionPractice(
+            due=observed + (2 if check["correct"] else 1) * DAY,
+            expires=expires,
+            answered_correctly=check["correct"],
+            reason=f"{observed.month} 月 {observed.day} 日" + reason,
+        )
+    return practice
+
+
+def make_plan(lessons, progress, attempts, overrides, settings, today, checks=None):
     """Plan the next exposure of every lesson. Future scores are unknown."""
     new = [key for key in lessons if key not in progress and key not in overrides]
     review = sorted(
@@ -54,6 +94,11 @@ def make_plan(lessons, progress, attempts, overrides, settings, today):
     for key, value in overrides.items():
         if key in lessons:
             fixed[max(today, date.fromisoformat(value))].append(key)
+    practice = {
+        key: item
+        for key, item in prediction_practice(checks or {}, attempts, today).items()
+        if key in lessons and key not in overrides
+    }
 
     first_dates = {
         a["lesson_id"]: date.fromisoformat(a["created_at"][:10]) for a in attempts
@@ -72,29 +117,36 @@ def make_plan(lessons, progress, attempts, overrides, settings, today):
         next_new = today
     plan = []
     day = today
+    last_practice = None
 
-    def assign(key, reason, manual=False):
+    def assign(key, reason, manual=False, classroom=False):
         nonlocal spent, new_count
-        is_new = key not in progress
+        is_new = key not in progress and not classroom
         minutes = new_minutes if is_new else review_minutes
-        plan.append(
-            {
-                "lesson_id": key,
-                "date": day.isoformat(),
-                "kind": "new" if is_new else "review",
-                "minutes": minutes,
-                "reason": reason,
-                "manual": manual,
-            }
-        )
+        if classroom:
+            minutes = practice_minutes
+        row = {
+            "lesson_id": key,
+            "date": day.isoformat(),
+            "kind": "new" if is_new else "review",
+            "minutes": minutes,
+            "reason": reason,
+            "manual": manual,
+        }
+        if classroom:
+            row["basis"] = "prediction"
+        plan.append(row)
         spent += minutes
         new_count += int(is_new)
+        practice.pop(key, None)
 
     while new or review or fixed:
         capacity = settings[
             "weekend_minutes" if day.weekday() >= 5 else "weekday_minutes"
         ]
         new_minutes, review_minutes = min(30, capacity), min(15, capacity)
+        practice_minutes = min(10, capacity)
+        practice = {key: item for key, item in practice.items() if day <= item.expires}
         spent = 0
         new_count = 0
         if day == today:
@@ -122,11 +174,36 @@ def make_plan(lessons, progress, attempts, overrides, settings, today):
             if record["due_date"] < day.isoformat():
                 reason += f"；原定 {record['due_date']}，按可用时间顺延"
             assign(key, reason)
+        # On tight days alternate with new material when both cannot fit.
+        reserve_new = (
+            next_new <= day
+            and any(key not in practice for key in new)
+            and last_practice == day - DAY
+            and spent + practice_minutes + new_minutes > capacity
+        )
+        if practice and not reserve_new and spent + practice_minutes <= capacity:
+            ready = (key for key, item in practice.items() if item.due <= day)
+            key = min(
+                ready,
+                key=lambda k: (practice[k].answered_correctly, practice[k].due, k),
+                default=None,
+            )
+            if key is not None:
+                item = practice[key]
+                reason = item.reason
+                if item.due < day:
+                    reason += f" 原定 {item.due}，按可用时间顺延。"
+                (new if key not in progress else review).remove(key)
+                assign(key, reason, classroom=True)
+                last_practice = day
         if new and next_new <= day:
             while (
                 new and new_count < daily_new_limit and spent + new_minutes <= capacity
             ):
-                key = new.pop(0)
+                key = next((key for key in new if key not in practice), None)
+                if key is None:
+                    break
+                new.remove(key)
                 reason = (
                     "按课程先修顺序学习，留出隔天复述的时间"
                     if gap == 2
@@ -141,6 +218,8 @@ def make_plan(lessons, progress, attempts, overrides, settings, today):
             candidates.append(next_new)
         if review:
             candidates.append(date.fromisoformat(progress[review[0]]["due_date"]))
+        if practice:
+            candidates.append(min(item.due for item in practice.values()))
         if fixed:
             candidates.append(min(fixed))
         if candidates:

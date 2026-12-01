@@ -584,6 +584,7 @@ window.createLessonReader = function ({
         (s.busy ? ' disabled' : '') + '>' + label + '</button>').join('') + '</div>';
   }
   function predictionHint(s) {
+    if (s.recall) return s.hint;
     const preference = s.record.teacher_preference?.value;
     return s.hint || preference === "hint" || (s.record.mode === "remedial" && preference !== "predict");
   }
@@ -855,7 +856,17 @@ window.createLessonReader = function ({
     api("/api/learning/" + encodeURIComponent(id))
       .then((data) => {
         s.record = data;
-        s.step = suggestedStage(data);
+        const url = new URL(location.href);
+        if (active === s && activeId() === id && url.searchParams.get("redo") === "prediction") {
+          s.step = 2;
+          s.retry = true;
+          s.recall = true;
+          s.restore = null;
+          url.searchParams.delete("redo");
+          history.replaceState(history.state, "", url);
+        } else {
+          s.step = suggestedStage(data);
+        }
         if (s.step === 1) return markWalk(s);
       })
       .catch((err) => {
@@ -900,7 +911,7 @@ window.createLessonReader = function ({
         ? s.pendingChoice
         : {
             choice, confidence: s.confidence, event_id: crypto.randomUUID(),
-            assisted: Boolean(s.walked || predictionHint(s) || s.retry),
+            assisted: Boolean(s.walked || predictionHint(s) || (s.retry && !s.recall)),
           };
     s.pendingChoice = event;
     refreshUnit(s);
@@ -913,6 +924,7 @@ window.createLessonReader = function ({
       s.submitted = s.record.submitted;
       s.step = 2;
       s.retry = false;
+      s.recall = false;
       s.hint = false;
       s.confidence = null;
       s.pendingChoice = null;

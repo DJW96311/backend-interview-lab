@@ -257,6 +257,7 @@
     lessons: () => [...lessonById.values()], modules: () => state.modules, source: id => sourceById.get(id),
   });
   function interactionHref(id, item = plan().find((row) => row.lesson_id === id)) {
+    if (item?.basis === "prediction") return "/?redo=prediction" + learningHref(id);
     if (item?.interaction !== "transfer") return learningHref(id);
     const seen = new Set(attempts(id).map(a => a.prompt));
     const lesson = info(id)?.l;
@@ -271,7 +272,7 @@
     const entry = info(p.lesson_id);
     if (!entry) return "";
     const { l, m } = entry;
-    return `<a class="task" href="${attr(interactionHref(l.id, p))}"><span><span class="task-title">${safe(l.title)}</span><span class="task-sub">${tag(p.kind === "review" ? "复习" : "新学", p.kind === "review" ? "review" : "")} ${safe(m.title)} · ${safe(p.minutes)} 分钟</span>${showReason ? `<span class="task-sub">${safe(p.reason)}</span>` : ""}</span>${icon("right", "ico-end")}</a>`;
+    return `<a class="task" href="${attr(interactionHref(l.id, p))}"><span><span class="task-title">${safe(l.title)}</span><span class="task-sub">${tag(p.basis === "prediction" ? "课堂巩固" : p.kind === "review" ? "复习" : "新学", p.kind === "review" ? "review" : "")} ${safe(m.title)} · ${safe(p.minutes)} 分钟</span>${showReason || p.basis === "prediction" ? `<span class="task-sub">${safe(p.reason)}</span>` : ""}</span>${icon("right", "ico-end")}</a>`;
   }
   function moduleTrail(entry) {
     const { m, li } = entry;
@@ -362,7 +363,8 @@
           first
             ? `<section class="course-hero"><div class="hero-copy"><p class="hero-kicker"><i></i>${future ? "下次学习" : planned?.kind === "review" ? "今日复习" : "今日课程"}</p>
         <h2>${safe(first.l.title)}</h2><div class="hero-meta"><span>${icon("layers")}${safe(first.m.title)}</span><span>${icon("clock")}${safe(planned?.minutes ?? 15)} 分钟</span>${future ? `<span>${prettyDate(planned.date)}</span>` : ""}</div>
-        <a class="hero-start" href="${attr(interactionHref(first.l.id, planned))}">${planned?.kind === "review" ? "开始复习" : "进入图解课堂"} <span aria-hidden="true">→</span></a></div>${moduleTrail(first)}</section>`
+        ${planned?.basis === "prediction" ? `<p>${safe(planned.reason)}</p>` : ""}
+        <a class="hero-start" href="${attr(interactionHref(first.l.id, planned))}">${planned?.basis === "prediction" ? "开始课堂巩固" : planned?.kind === "review" ? "开始复习" : "进入图解课堂"} <span aria-hidden="true">→</span></a></div>${moduleTrail(first)}</section>`
             : '<p class="empty">暂无课程。</p>'
         }
         <div class="studio-charts">${weekChart(planByDay(schedule))}${progressChart(all)}</div>

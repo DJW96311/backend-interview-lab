@@ -316,7 +316,7 @@ def get_state():
     settings.pop("id")
     note = settings.pop("revision_note")
     progress = learning_progress(attempts)
-    plan = make_plan(lessons, progress, attempts, overrides, settings, today)
+    plan = make_plan(lessons, progress, attempts, overrides, settings, today, checks)
     groups = module_neighbors(course)
     for item in plan:
         key = item["lesson_id"]
@@ -324,6 +324,15 @@ def get_state():
         item["interaction"] = (
             "transfer" if item["kind"] == "review" and mode == "challenge" else mode
         )
+        if item.get("basis") == "prediction":
+            for link in tutorials().get(key, {}).get("related", []):
+                related, detail = (link, "") if isinstance(link, str) else link
+                if related in lessons and (related in grades or related in checks):
+                    item["reason"] += f" 可对照练过的《{lessons[related]['title']}》。"
+                    if detail:
+                        item["reason"] += detail.rstrip("。") + "。"
+                    break
+            continue
         if key in checks or item["kind"] == "review" or mode != "guided":
             item["reason"] += "。" + reason
     goal = settings["goal_date"]
@@ -489,7 +498,11 @@ def coach_plan():
                 "lesson_id": key,
                 "title": lessons[key]["title"],
                 "planned_date": row["date"],
-                "kind": row["kind"],
+                "kind": (
+                    "classroom_practice"
+                    if row.get("basis") == "prediction"
+                    else row["kind"]
+                ),
                 "minutes": row["minutes"],
                 "recent_scores": scores[key],
                 "due_date": state["progress"].get(key, {}).get("due_date"),
@@ -500,7 +513,8 @@ def coach_plan():
     instructions = (
         "你是 Python 后端实习学习教练。请从 candidates 中选 1 至 3 个不同 lesson_id，按接下来几次学习的优先级排序。"
         "结合可用时间、到期复习和已有成绩。分数范围 0 到 3，对应暂不掌握、需要提示、能解释、能迁移。"
-        "无成绩表示尚未学过。尊重已排日期，每项用中文说明选择原因，并给出一个可操作的练法。"
+        "无成绩表示没有可用的正式评分。classroom_practice 是根据课堂预测安排的短练习。"
+        "尊重已排日期，每项用中文说明选择原因，并给出一个可操作的练法。"
         "只返回 JSON 对象，字段 items 为数组，每项只有 lesson_id 和 reason。不要生成日期或虚构学习历史。"
     )
     proposals = request_coach(instructions, material, Suggestions)
