@@ -129,6 +129,20 @@ def client_js():
     return FileResponse(ROOT / "client.js", media_type="text/javascript")
 
 
+@app.get("/reader.js", include_in_schema=False)
+def reader_script():
+    return FileResponse(ROOT / "reader.js", media_type="text/javascript")
+
+
+@app.get("/api/tutorials")
+@lru_cache(maxsize=1)
+def tutorials():
+    result = {}
+    for path in sorted((ROOT / "tutorials").glob("*.json")):
+        result.update(json.loads(path.read_text(encoding="utf-8-sig")))
+    return result
+
+
 @app.get("/favicon.svg", include_in_schema=False)
 def favicon():
     path = ROOT / "favicon.svg"
@@ -258,8 +272,9 @@ def evaluate(lesson, prompt, answer):
         "你是 Python 后端实习面试老师。阅读 JSON 格式的原题、本轮问题、知识要点和学员回答。"
         "按本轮问题及其评分要点评分。若只提供原题背景，则按本轮问题的正确性、推理和边界条件独立评价。"
         "评分为整数：0 尚未理解或答偏；1 提示后能讲部分机制；2 能独立解释核心机制；"
-        "3 能解释并正确迁移到具体场景或辨析边界。用中文指出答对的内容、关键遗漏并给出简明补讲，"
-        "生成一道围绕薄弱点或应用场景的追问。只输出 JSON 对象，字段为 score、feedback、followup。"
+        "3 能解释并正确迁移到具体场景或辨析边界。面向初学者用中文指出答对的内容和关键遗漏。"
+        "用一个具体输入逐步推演到结果，首次使用术语时解释含义，再提出一道针对薄弱点的追问。"
+        "只输出 JSON 对象，字段为 score、feedback、followup。"
     )
     material = {
         "原题": lesson["question"],

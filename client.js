@@ -50,6 +50,7 @@
   const navigation = [
     ["home", "学习工作台", "home"],
     ["path", "课程路线", "path"],
+    ["concepts", "知识导览", "book"],
     ["review", "复习与记录", "review"],
     ["workshop", "实战工坊", "work"],
     ["sources", "资料索引", "source"],
@@ -57,6 +58,7 @@
   const names = {
     ...Object.fromEntries(navigation.map(([k, v]) => [k, v])),
     lesson: "逐题练习",
+    learn: "图解课堂",
     settings: "学习设置",
     plan: "学习计划",
   };
@@ -227,11 +229,25 @@
     $("#top-date").innerHTML = icon("date") + prettyDate(state.today, true);
     render();
   }
+  const learningHref = (id) => "#learn/" + encodeURIComponent(id);
+  const reader = window.createLessonReader({
+    safe,
+    info,
+    api,
+    learningHref,
+    lessonHref,
+    pageHead,
+    button,
+    main,
+    source: (id) => sourceById.get(id),
+    sourceRow,
+    lessons: () => [...lessonById.values()],
+  });
   function taskRow(p, showReason = false) {
     const entry = info(p.lesson_id);
     if (!entry) return "";
     const { l, m, mi } = entry;
-    return `<a class="task" href="${attr(lessonHref(l.id, p.kind === "review" ? "transfer" : "question"))}"><span class="topic-icon ${color(mi)}">${icon(moduleIcon(mi))}</span><span><span class="task-title">${safe(l.title)}</span><span class="task-sub">${tag(p.kind === "review" ? "复习" : "新学", p.kind === "review" ? "review" : "")} ${safe(m.title)} · ${safe(p.minutes)} 分钟</span>${showReason ? `<span class="task-sub">${safe(p.reason)}</span>` : ""}</span>${icon("right", "ico-end")}</a>`;
+    return `<a class="task" href="${attr(p.kind === "review" ? lessonHref(l.id, "transfer") : learningHref(l.id))}"><span class="topic-icon ${color(mi)}">${icon(moduleIcon(mi))}</span><span><span class="task-title">${safe(l.title)}</span><span class="task-sub">${tag(p.kind === "review" ? "复习" : "新学", p.kind === "review" ? "review" : "")} ${safe(m.title)} · ${safe(p.minutes)} 分钟</span>${showReason ? `<span class="task-sub">${safe(p.reason)}</span>` : ""}</span>${icon("right", "ico-end")}</a>`;
   }
   function moduleRow(m, index) {
     const num = (m.lessons || []).filter(
@@ -254,7 +270,7 @@
       modules = state.modules.slice(mi, mi + 3);
     const future = planned && planned.date > today();
     const hero = first
-      ? `<div class="hero"><div class="stack-art" aria-hidden="true"><i class="art-grid"></i><i class="plate one"></i><i class="plate two"></i><i class="plate three"></i></div><div class="hero-meta"><span><i></i>${future ? "下次计划" : planned?.kind === "review" ? "今日复习" : "当前课程"}</span> MODULE ${String(mi + 1).padStart(2, "0")}</div><h2>${safe(first.m.title)}</h2><p><span class="hero-question">${safe(first.l.question.split(/(?<=[。！？])/u)[0])}</span><span class="hero-duration">${future ? prettyDate(planned.date) : `第 ${first.li + 1} 节 · ${safe(first.l.title)}`} · ${safe(planned?.minutes || 15)} 分钟</span></p><a class="btn lime" href="${attr(lessonHref(first.l.id, planned?.kind === "review" ? "transfer" : "question"))}">${future ? "提前练习" : planned?.kind === "review" ? "开始复习" : "进入练习"} ${icon("arrow")}</a></div>`
+      ? `<div class="hero"><div class="stack-art" aria-hidden="true"><i class="art-grid"></i><i class="plate one"></i><i class="plate two"></i><i class="plate three"></i></div><div class="hero-meta"><span><i></i>${future ? "下次计划" : planned?.kind === "review" ? "今日复习" : "当前课程"}</span> MODULE ${String(mi + 1).padStart(2, "0")}</div><h2>${safe(first.m.title)}</h2><p><span class="hero-question">${safe(first.l.question.split(/(?<=[。！？])/u)[0])}</span><span class="hero-duration">${future ? prettyDate(planned.date) : `第 ${first.li + 1} 节 · ${safe(first.l.title)}`} · ${safe(planned?.minutes || 15)} 分钟</span></p><a class="btn lime" href="${attr(planned?.kind === "review" ? lessonHref(first.l.id, "transfer") : learningHref(first.l.id))}">${planned?.kind === "review" ? "开始复习" : "进入图解课堂"} ${icon("arrow")}</a></div>`
       : "";
     return (
       pageHead(
@@ -287,12 +303,13 @@
       pageHead(
         "课程路线",
         `${state.modules.length} 个模块，由基础原理走向后端服务设计。每节都可以独立进入。`,
+        button("刚入门？先看后端全景", "#concepts", "book"),
       ) +
       `<div class="toolbar"><label class="search">${icon("search")}<input data-search="modules" aria-label="搜索课程" placeholder="搜索课程或练习"></label></div><div id="module-list">` +
       state.modules
         .map(
           (m, mi) =>
-            `<details class="panel module-group" data-group ${String(m.id) === moduleId || (!moduleId && !mi) ? "open" : ""}><summary><span class="topic-icon ${color(mi)}">${icon(moduleIcon(mi))}</span><div><span class="small-head mono">MODULE ${String(mi + 1).padStart(2, "0")}</span><h2>${safe(m.title)}</h2></div><span class="module-progress">${(m.lessons || []).filter((l) => progress(l.id)?.stage === "mastered").length}/${m.lessons.length}</span>${icon("right", "caret")}</summary><p class="module-intro">${safe(m.summary)}</p>${workedGuide(m)}${m.lessons.map((l, li) => `<a class="path-row" data-search-row data-query="${attr(m.title + " " + l.title + " " + l.question)}" href="${attr(lessonHref(l.id))}"><span class="path-num">${String(li + 1).padStart(2, "0")}</span><span class="path-title">${safe(l.title)}</span>${tag(stageNames[progress(l.id)?.stage] || "未开始", progress(l.id)?.stage === "mastered" ? "mastered" : "")}${icon("right", "ico-end")}</a>`).join("")}</details>`,
+            `<details class="panel module-group" data-group ${String(m.id) === moduleId || (!moduleId && !mi) ? "open" : ""}><summary><span class="topic-icon ${color(mi)}">${icon(moduleIcon(mi))}</span><div><span class="small-head mono">MODULE ${String(mi + 1).padStart(2, "0")}</span><h2>${safe(m.title)}</h2></div><span class="module-progress">${(m.lessons || []).filter((l) => progress(l.id)?.stage === "mastered").length}/${m.lessons.length}</span>${icon("right", "caret")}</summary><p class="module-intro">${safe(m.summary)}</p>${workedGuide(m)}${m.lessons.map((l, li) => `<a class="path-row" data-search-row data-query="${attr(m.title + " " + l.title + " " + l.question)}" href="${attr(learningHref(l.id))}"><span class="path-num">${String(li + 1).padStart(2, "0")}</span><span class="path-title">${safe(l.title)}</span>${tag(stageNames[progress(l.id)?.stage] || "未开始", progress(l.id)?.stage === "mastered" ? "mastered" : "")}${icon("right", "ico-end")}</a>`).join("")}</details>`,
         )
         .join("") +
       `</div><p id="search-empty" class="empty" hidden>没有匹配的课程。</p>`
@@ -391,7 +408,7 @@
         )
         .join(
           "",
-        )}</div><h2 class="lesson-prompt lesson-text">${safe(prompt)}</h2><details class="guide"><summary>${practice === "question" ? "先教我" : "回顾原题原理"}</summary><div class="lesson-text">${safe(l.teach)}</div></details>${li === 0 ? workedGuide(m) : ""}<form id="answer-form" data-lesson="${attr(id)}" data-prompt="${attr(prompt)}"><label class="small-head" for="answer">我的回答</label><textarea class="writing-area" id="answer" required minlength="1" maxlength="12000" placeholder="先给结论，再解释原理、适用条件和一个具体例子。">${safe(loadDraft(dk))}</textarea><p class="help">草稿自动保存在此浏览器。提交后可在答题记录中回看。</p><div class="btn-row"><button class="btn primary" type="button" id="self-review">${icon("checklist")}对照要点自评</button>${state.ai.configured ? `<button class="btn outline" type="submit" data-mode="ai" ${inflight.has(id) ? "disabled" : ""}>${icon("bolt")}请 AI 评阅</button>` : `<a class="link" href="#settings">配置 AI 评阅 ${icon("right")}</a>`}</div><div id="self-panel" class="feedback" hidden><h3>对照本轮要点</h3><ul>${(points || []).map((t) => `<li>${safe(t)}</li>`).join("")}</ul><p class="help">根据本次独立表达程度选择评分，提交后更新复习安排。</p><div class="btn-row">${ratings.map((r, i) => `<button type="submit" data-mode="self" data-score="${i}" class="pill-button">${i} · ${r}</button>`).join("")}</div></div><div id="answer-error" role="alert"></div></form>${show ? `<div class="feedback" id="last-feedback"><h3>${result.mode === "ai" ? "AI 反馈" : "已记录本次作答"}　${tag(ratings[result.score])}</h3><p class="lesson-text">${safe(result.feedback)}</p>${result.followup ? `<p class="lesson-text"><b>追问</b>　${safe(result.followup)}</p>` : ""}<p class="help">下次复习 ${prettyDate(progress(id)?.due_date)} · ${safe(scheduled?.reason || state.revision_note || "已更新学习计划")}</p><div class="btn-row">${practice !== "followup" ? button("回答追问", lessonHref(id, "followup"), "chat") : result.followup && result.followup !== prompt ? `<button type="button" class="btn outline" id="next-followup">${icon("chat")}回答新追问</button>` : ""}${practice !== "transfer" ? button("换个场景再答", lessonHref(id, "transfer"), "bolt") : ""}${next ? button("下一节", lessonHref(next), "arrow") : ""}</div></div>` : ""}</section><section class="panel"><h2>本节答题记录</h2>${history.length ? history.map((a) => historyRow(a)).join("") : "<div class='empty'>提交第一份回答后，可在这里查看自己的原话与反馈。</div>"}</section></div><aside class="lesson-side"><section class="panel"><h2>学习安排</h2>${tag(stageNames[progress(id)?.stage] || "未开始")}<p class="help">${recent ? `上次表现 · ${safe(ratings[recent.score])}` : "完成练习后会生成复习安排。"}</p>${scheduled ? hint(`${prettyDate(scheduled.date)} · ${scheduled.reason}`) : ""}<form id="schedule-form" data-lesson="${attr(id)}"><label class="field" style="margin-top:12px">手动安排日期<input type="date" name="date" required min="${attr(today())}" value="${attr(scheduled?.date || today())}"></label><div class="btn-row"><button class="btn outline" type="submit">保存日期</button><button class="link" id="auto-schedule" type="button">恢复自动</button></div></form></section><section class="panel"><h2>本节资料</h2>${sourceHTML || "<small>本节为原创综合练习。</small>"}</section></aside></div>`
+        )}</div><h2 class="lesson-prompt lesson-text">${safe(prompt)}</h2>${button("从零学 · 图文讲解", learningHref(id), "book")}<details class="guide"><summary>${practice === "question" ? "先教我" : "回顾原题原理"}</summary><div class="lesson-text">${safe(l.teach)}</div></details>${li === 0 ? workedGuide(m) : ""}<form id="answer-form" data-lesson="${attr(id)}" data-prompt="${attr(prompt)}"><label class="small-head" for="answer">我的回答</label><textarea class="writing-area" id="answer" required minlength="1" maxlength="12000" placeholder="先给结论，再解释原理、适用条件和一个具体例子。">${safe(loadDraft(dk))}</textarea><p class="help">草稿自动保存在此浏览器。提交后可在答题记录中回看。</p><div class="btn-row"><button class="btn primary" type="button" id="self-review">${icon("checklist")}对照要点自评</button>${state.ai.configured ? `<button class="btn outline" type="submit" data-mode="ai" ${inflight.has(id) ? "disabled" : ""}>${icon("bolt")}请 AI 评阅</button>` : `<a class="link" href="#settings">配置 AI 评阅 ${icon("right")}</a>`}</div><div id="self-panel" class="feedback" hidden><h3>对照本轮要点</h3><ul>${(points || []).map((t) => `<li>${safe(t)}</li>`).join("")}</ul><p class="help">根据本次独立表达程度选择评分，提交后更新复习安排。</p><div class="btn-row">${ratings.map((r, i) => `<button type="submit" data-mode="self" data-score="${i}" class="pill-button">${i} · ${r}</button>`).join("")}</div></div><div id="answer-error" role="alert"></div></form>${show ? `<div class="feedback" id="last-feedback"><h3>${result.mode === "ai" ? "AI 反馈" : "已记录本次作答"}　${tag(ratings[result.score])}</h3><p class="lesson-text">${safe(result.feedback)}</p>${result.followup ? `<p class="lesson-text"><b>追问</b>　${safe(result.followup)}</p>` : ""}<p class="help">下次复习 ${prettyDate(progress(id)?.due_date)} · ${safe(scheduled?.reason || state.revision_note || "已更新学习计划")}</p><div class="btn-row">${practice !== "followup" ? button("回答追问", lessonHref(id, "followup"), "chat") : result.followup && result.followup !== prompt ? `<button type="button" class="btn outline" id="next-followup">${icon("chat")}回答新追问</button>` : ""}${practice !== "transfer" ? button("换个场景再答", lessonHref(id, "transfer"), "bolt") : ""}${next ? button("下一节", lessonHref(next), "arrow") : ""}</div></div>` : ""}</section><section class="panel"><h2>本节答题记录</h2>${history.length ? history.map((a) => historyRow(a)).join("") : "<div class='empty'>提交第一份回答后，可在这里查看自己的原话与反馈。</div>"}</section></div><aside class="lesson-side"><section class="panel"><h2>学习安排</h2>${tag(stageNames[progress(id)?.stage] || "未开始")}<p class="help">${recent ? `上次表现 · ${safe(ratings[recent.score])}` : "完成练习后会生成复习安排。"}</p>${scheduled ? hint(`${prettyDate(scheduled.date)} · ${scheduled.reason}`) : ""}<form id="schedule-form" data-lesson="${attr(id)}"><label class="field" style="margin-top:12px">手动安排日期<input type="date" name="date" required min="${attr(today())}" value="${attr(scheduled?.date || today())}"></label><div class="btn-row"><button class="btn outline" type="submit">保存日期</button><button class="link" id="auto-schedule" type="button">恢复自动</button></div></form></section><section class="panel"><h2>本节资料</h2>${sourceHTML || "<small>本节为原创综合练习。</small>"}</section></aside></div>`
     );
   }
   function reviewView(tab) {
@@ -450,7 +467,11 @@
   function render() {
     if (!state) return;
     const { view, id, practice } = route();
-    const tab = view === "lesson" ? "path" : view === "plan" ? "home" : view;
+    const tab = ["lesson", "learn"].includes(view)
+      ? "path"
+      : view === "plan"
+        ? "home"
+        : view;
     document.querySelectorAll("[data-nav]").forEach((link) => {
       const match = link.dataset.nav === tab;
       link.classList.toggle("active", match);
@@ -463,6 +484,8 @@
       home: dashboard,
       path: () => pathView(id),
       lesson: () => lessonView(id, practice),
+      learn: () => reader.page(id),
+      concepts: () => reader.page(null),
       review: () => reviewView(id),
       sources: sourcesView,
       settings: settingsView,
@@ -634,10 +657,37 @@
       toggleBusy(f, false);
     }
   });
+  let pendingOrigin = null;
+  main.addEventListener("click", (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (
+      !link ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      link.hash === location.hash
+    )
+      return;
+    history.replaceState({ ...history.state, readingY: window.scrollY }, "");
+    if (!link.hash.startsWith("#learn/")) return;
+    pendingOrigin = {
+      hash: location.hash || "#home",
+      title: main.querySelector("h1")?.textContent || "学习工作台",
+      target: link.hash,
+    };
+  });
   window.addEventListener("hashchange", () => {
+    if (pendingOrigin?.target === location.hash)
+      history.replaceState(
+        { ...history.state, readingOrigin: pendingOrigin },
+        "",
+      );
+    pendingOrigin = null;
     openFollowup = "";
     render();
-    window.scrollTo(0, 0);
+    window.scrollTo(0, history.state?.readingY || 0);
     main.focus({ preventScroll: true });
   });
   async function start() {
